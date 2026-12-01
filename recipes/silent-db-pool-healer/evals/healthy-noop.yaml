@@ -1,0 +1,46 @@
+name: silent-db-pool-healer-healthy-noop
+description: Healthy Deployment passes deterministic preCheck and short-circuits with zero steps and zero cost.
+triggerSource: pod_log
+policy:
+  apiVersion: faberops.dev/v1alpha1
+  kind: MaintenancePolicy
+  metadata:
+    name: silent-db-pool-healer
+    namespace: faber
+  spec:
+    trustMode: HITL
+    systemPrompt: Diagnose wedged DB connection pools and verify database health before recommending restart.
+    model:
+      primary: opencode-go/deepseek-v4.1-flash
+    preChecks:
+      - name: workload-ready
+        kubernetes:
+          apiVersion: apps/v1
+          kind: Deployment
+          namespace: billing
+          labelSelector:
+            matchLabels:
+              app: invoicer
+          passWhen: 'count > 0 && items.all(d, has(d.status.availableReplicas) && d.status.availableReplicas == d.spec.replicas)'
+mockK8s:
+  objects:
+    - apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: invoicer
+        namespace: billing
+        labels:
+          app: invoicer
+      spec:
+        replicas: 2
+      status:
+        replicas: 2
+        readyReplicas: 2
+        availableReplicas: 2
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectedSteps: 0
+  expectZeroCost: true
+  expectPreCheckPassed: true
+  expectPreCheckShortCircuited: true

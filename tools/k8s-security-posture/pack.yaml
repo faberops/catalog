@@ -1,0 +1,42 @@
+apiVersion: catalog.faberops.dev/v1alpha1
+kind: CatalogPack
+metadata:
+  name: k8s-security-posture
+  category: tools
+  version: 1.0.0
+  title: Kubernetes Security Posture and OCI Inspection Tools
+  description: Read-only ToolProfile for Trivy reports, Ingress/HTTPRoute exposure, NetworkPolicies, pod securityContext, and SSRF-guarded OCI tag verification.
+  tags:
+    - security
+    - trivy
+    - oci
+    - posture
+    - readonly
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: "v1.4.0"
+  tier: readonly
+  defaultTrustMode: Observe
+  parameters:
+    - name: namespace
+      description: Namespace where the ToolProfile is installed
+      default: faber
+  requiredRBAC:
+    read:
+      - apiGroups: [""]
+        resources: ["pods", "services", "namespaces", "events"]
+        verbs: ["get", "list"]
+      - apiGroups: ["apps"]
+        resources: ["deployments", "statefulsets", "daemonsets"]
+        verbs: ["get", "list"]
+      - apiGroups: ["networking.k8s.io"]
+        resources: ["ingresses", "networkpolicies"]
+        verbs: ["get", "list"]
+      - apiGroups: ["gateway.networking.k8s.io"]
+        resources: ["httproutes"]
+        verbs: ["get", "list"]
+      - apiGroups: ["aquasecurity.github.io"]
+        resources: ["vulnerabilityreports", "configauditreports"]
+        verbs: ["get", "list"]
+  requiredSecrets: []

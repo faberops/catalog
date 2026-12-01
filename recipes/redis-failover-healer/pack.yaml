@@ -1,0 +1,59 @@
+apiVersion: catalog.faberops.dev/v1alpha1
+kind: CatalogPack
+metadata:
+  name: redis-failover-healer
+  category: recipes
+  version: 1.0.0
+  title: Redis Failover Client Pool Healer
+  description: Detects client pods pinned to a read-only Redis replica after failover, verifies Redis primary health first, and restarts the affected client Deployment under HITL approval.
+  tags:
+    - redis
+    - failover
+    - logs
+    - self-healing
+    - hitl
+    - rw
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: "v1.4.0"
+  tier: rw
+  defaultTrustMode: HITL
+  dependsOn:
+    inputs:
+      - name: redis-failover-logs
+        version: "^1.0.0"
+    tools:
+      - name: observability-victoria
+        version: "^1.0.0"
+    outputs:
+      - name: k8s-safe-restart
+        version: "^1.0.0"
+  parameters:
+    - name: namespace
+      description: Namespace where the PolicyTemplate is installed
+      default: faber
+    - name: targetNamespace
+      description: Namespace containing the client workload Deployment to watch and heal
+      required: true
+      default: edge
+    - name: appLabel
+      description: Value of the app label selector on client workload pods
+      required: true
+      default: session-gateway
+    - name: redisNamespace
+      description: Namespace where the upstream Redis cluster runs for health verification
+      default: cache
+  requiredRBAC:
+    read:
+      - apiGroups: [""]
+        resources: ["pods", "pods/log", "events"]
+        verbs: ["get", "list"]
+      - apiGroups: ["apps"]
+        resources: ["deployments", "statefulsets"]
+        verbs: ["get", "list"]
+    write:
+      - apiGroups: ["apps"]
+        resources: ["deployments"]
+        verbs: ["patch"]
+  requiredSecrets: []

@@ -1,0 +1,38 @@
+name: cert-and-secret-watch-healthy-noop
+description: All Certificates and ExternalSecrets Ready=True short-circuit at zero cost.
+triggerSource: cron
+policy:
+  apiVersion: faberops.dev/v1alpha1
+  kind: MaintenancePolicy
+  metadata:
+    name: cert-and-secret-watch
+    namespace: faber
+  spec:
+    systemPrompt: Audit Certificate and ExternalSecret readiness.
+    model:
+      primary: opencode-go/deepseek-v4.1-flash
+    preChecks:
+      - name: certificates-ready
+        kubernetes:
+          apiVersion: cert-manager.io/v1
+          kind: Certificate
+          passWhen: 'items.all(c, has(c.status.conditions) && c.status.conditions.exists(cond, cond.type == "Ready" && cond.status == "True"))'
+mockK8s:
+  objects:
+    - apiVersion: cert-manager.io/v1
+      kind: Certificate
+      metadata:
+        name: ingress-tls
+        namespace: gateway
+      status:
+        conditions:
+          - type: Ready
+            status: "True"
+            reason: Ready
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectedSteps: 0
+  expectZeroCost: true
+  expectPreCheckPassed: true
+  expectPreCheckShortCircuited: true

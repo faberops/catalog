@@ -1,0 +1,32 @@
+apiVersion: faberops.dev/v1alpha1
+kind: PolicyTemplate
+metadata:
+  name: input-db-pool-logs
+  namespace: {{ .namespace }}
+spec:
+  description: Reusable podLog trigger and readiness preCheck for database connection pool exhaustion.
+  triggers:
+    - name: db-pool-exhausted-logs
+      podLog:
+        namespaces:
+          - {{ .targetNamespace }}
+        labelSelector:
+          matchLabels:
+            app: {{ .appLabel }}
+        signaturePack: db-pool-exhausted
+        window: 5m
+        minMatches: 3
+        maxPods: 10
+  preChecks:
+    - name: workload-ready
+      kubernetes:
+        apiVersion: apps/v1
+        kind: Deployment
+        namespace: {{ .targetNamespace }}
+        labelSelector:
+          matchLabels:
+            app: {{ .appLabel }}
+        passWhen: 'count > 0 && items.all(d, has(d.status.availableReplicas) && d.status.availableReplicas == d.spec.replicas)'
+  systemPrompt: |
+    Investigate database connection pool exhaustion signals detected in application pod logs.
+    Always verify upstream database health before recommending any workload restart.

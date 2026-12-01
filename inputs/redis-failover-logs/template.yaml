@@ -1,0 +1,32 @@
+apiVersion: faberops.dev/v1alpha1
+kind: PolicyTemplate
+metadata:
+  name: input-redis-failover-logs
+  namespace: {{ .namespace }}
+spec:
+  description: Reusable podLog trigger and readiness preCheck for Redis read-only replica failover errors.
+  triggers:
+    - name: redis-readonly-failover-logs
+      podLog:
+        namespaces:
+          - {{ .targetNamespace }}
+        labelSelector:
+          matchLabels:
+            app: {{ .appLabel }}
+        signaturePack: redis-readonly-failover
+        window: 5m
+        minMatches: 3
+        maxPods: 10
+  preChecks:
+    - name: workload-ready
+      kubernetes:
+        apiVersion: apps/v1
+        kind: Deployment
+        namespace: {{ .targetNamespace }}
+        labelSelector:
+          matchLabels:
+            app: {{ .appLabel }}
+        passWhen: 'count > 0 && items.all(d, has(d.status.availableReplicas) && d.status.availableReplicas == d.spec.replicas)'
+  systemPrompt: |
+    Investigate Redis READONLY, CLUSTERDOWN, or MASTERDOWN errors in client pod logs.
+    Verify that the Redis primary is healthy and elected before recommending any client workload restart.

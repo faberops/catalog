@@ -1,0 +1,58 @@
+apiVersion: catalog.faberops.dev/v1alpha1
+kind: CatalogPack
+metadata:
+  name: cis-configaudit-fixer
+  category: recipes
+  version: 1.0.0
+  title: CIS ConfigAudit Security Hardening Fixer
+  description: Watches Trivy ConfigAuditReports for CRITICAL and HIGH posture regressions and opens validated GitOps PRs applying pod securityContext and NetworkPolicy hardening.
+  tags:
+    - security
+    - cis
+    - trivy
+    - hardening
+    - gitops-pr
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: "v1.4.0"
+  tier: gitops-pr
+  defaultTrustMode: HITL
+  dependsOn:
+    inputs:
+      - name: trivy-configaudit-watch
+        version: "^1.0.0"
+    tools:
+      - name: k8s-security-posture
+        version: "^1.0.0"
+      - name: sandbox-trivy-config
+        version: "^1.0.0"
+    outputs:
+      - name: gitops-draft-pr
+        version: "^1.0.0"
+  parameters:
+    - name: namespace
+      description: Namespace where the PolicyTemplate is installed
+      default: faber
+    - name: targetNamespace
+      description: Namespace containing Trivy ConfigAuditReport resources
+      required: true
+      default: default
+    - name: allowPath
+      description: Repository glob restricting which manifest paths may be hardened
+      default: kubernetes/apps/**
+  requiredRBAC:
+    read:
+      - apiGroups: [""]
+        resources: ["pods", "namespaces", "events"]
+        verbs: ["get", "list"]
+      - apiGroups: ["apps"]
+        resources: ["deployments", "statefulsets", "daemonsets"]
+        verbs: ["get", "list"]
+      - apiGroups: ["networking.k8s.io"]
+        resources: ["networkpolicies"]
+        verbs: ["get", "list"]
+      - apiGroups: ["aquasecurity.github.io"]
+        resources: ["configauditreports"]
+        verbs: ["get", "list", "watch"]
+  requiredSecrets: []

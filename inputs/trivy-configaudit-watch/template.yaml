@@ -1,0 +1,25 @@
+apiVersion: faberops.dev/v1alpha1
+kind: PolicyTemplate
+metadata:
+  name: input-trivy-configaudit-watch
+  namespace: {{ .namespace }}
+spec:
+  description: Watches Trivy ConfigAuditReport CRDs for CRITICAL and HIGH posture regressions.
+  triggers:
+    - name: trivy-configaudit-regression
+      kubernetes:
+        apiVersion: aquasecurity.github.io/v1alpha1
+        kind: ConfigAuditReport
+        namespaces:
+          - {{ .targetNamespace }}
+        match: 'has(object.report) && has(object.report.summary) && ((has(object.report.summary.criticalCount) && object.report.summary.criticalCount > 0) || (has(object.report.summary.highCount) && object.report.summary.highCount > 0))'
+  preChecks:
+    - name: configaudit-clean
+      kubernetes:
+        apiVersion: aquasecurity.github.io/v1alpha1
+        kind: ConfigAuditReport
+        namespace: {{ .targetNamespace }}
+        passWhen: 'items.all(r, !has(r.report) || !has(r.report.summary) || ((!has(r.report.summary.criticalCount) || r.report.summary.criticalCount == 0) && (!has(r.report.summary.highCount) || r.report.summary.highCount == 0)))'
+  systemPrompt: |
+    Investigate CRITICAL and HIGH Kubernetes misconfigurations reported in Trivy ConfigAuditReport objects.
+    Focus on container privilege escalation, root execution, missing seccomp profiles, and missing NetworkPolicies.

@@ -1,0 +1,32 @@
+apiVersion: catalog.faberops.dev/v1alpha1
+kind: CatalogPack
+metadata:
+  name: argocd-watch
+  category: inputs
+  version: 1.0.0
+  title: Argo CD Application Drift and Health Watch
+  description: Watches Argo CD Application resources entering Degraded health or OutOfSync sync state.
+  tags:
+    - argocd
+    - gitops
+    - k8s-watch
+    - readonly
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: "v1.4.0"
+  tier: readonly
+  defaultTrustMode: Observe
+  parameters:
+    - name: namespace
+      description: Namespace where the PolicyTemplate is installed
+      default: faber
+    - name: argocdNamespace
+      description: Namespace containing Argo CD Application resources
+      default: argocd
+  requiredRBAC:
+    read:
+      - apiGroups: ["argoproj.io"]
+        resources: ["applications"]
+        verbs: ["get", "list", "watch"]
+  requiredSecrets: []

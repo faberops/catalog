@@ -1,0 +1,100 @@
+apiVersion: faberops.dev/v1alpha1
+kind: PolicyTemplate
+metadata:
+  name: cis-configaudit-fixer
+  namespace: {{ .namespace }}
+spec:
+  description: Hardens Kubernetes workload manifests in response to CRITICAL and HIGH Trivy ConfigAuditReport regressions.
+  trustMode: HITL
+  triggers:
+    - name: trivy-configaudit-regression
+      kubernetes:
+        apiVersion: aquasecurity.github.io/v1alpha1
+        kind: ConfigAuditReport
+        namespaces:
+          - {{ .targetNamespace }}
+        match: 'has(object.report) && has(object.report.summary) && ((has(object.report.summary.criticalCount) && object.report.summary.criticalCount > 0) || (has(object.report.summary.highCount) && object.report.summary.highCount > 0))'
+  preChecks:
+    - name: configaudit-clean
+      kubernetes:
+        apiVersion: aquasecurity.github.io/v1alpha1
+        kind: ConfigAuditReport
+        namespace: {{ .targetNamespace }}
+        passWhen: 'items.all(r, !has(r.report) || !has(r.report.summary) || ((!has(r.report.summary.criticalCount) || r.report.summary.criticalCount == 0) && (!has(r.report.summary.highCount) || r.report.summary.highCount == 0)))'
+  policy:
+    settleWindow: 2m
+    cooldown: 6h
+    maxConcurrent: 1
+    closeStalePRs: true
+  limits:
+    maxSteps: 12
+    maxCostUsd: "0.15"
+    timeout: 8m
+  tools:
+    kubernetes:
+      - apiGroups: ["aquasecurity.github.io"]
+        resources: ["configauditreports"]
+        namespaces:
+          - {{ .targetNamespace }}
+        verbs: ["get", "list"]
+      - apiGroups: ["apps"]
+        resources: ["deployments", "statefulsets"]
+        namespaces:
+          - {{ .targetNamespace }}
+        verbs: ["get", "list"]
+      - apiGroups: ["networking.k8s.io"]
+        resources: ["networkpolicies"]
+        namespaces:
+          - {{ .targetNamespace }}
+        verbs: ["get", "list"]
+    sandbox:
+      enabled: true
+      timeout: 10m
+      validationProfiles:
+        - kubeconform
+  diffPolicy:
+    allowPaths:
+      - {{ .allowPath }}
+    denyPaths:
+      - flux/**
+      - .github/**
+    maxChangedFiles: 4
+    maxChangedLines: 150
+    requireValidation: true
+  systemPrompt: |
+    Investigate CRITICAL and HIGH findings in Trivy ConfigAuditReport objects.
+    Apply minimal, non-breaking Kubernetes hardening to workload manifests under allowed paths:
+    - Set runAsNonRoot: true and allowPrivilegeEscalation: false
+    - Drop ALL Linux capabilities and set seccompProfile.type: RuntimeDefault
+    - Preserve existing mounts, ports, and app requirements
+    Validate edited manifests offline before opening a draft PR.
+  outputSchema:
+    type: object
+    additionalProperties: false
+    required:
+      - action
+      - summary
+      - checksFixed
+    properties:
+      action:
+        type: string
+        enum: ["open_pr", "noop"]
+      summary:
+        type: string
+      checksFixed:
+        type: array
+        items:
+          type: string
+      prTitle:
+        type: string
+      targetPath:
+        type: string
+  routes:
+    - name: open-hardening-pr
+      when: 'output.action == "open_pr"'
+      action: OpenPR
+      draft: true
+      requireApproval: true
+      labels:
+        - security
+        - cis-hardening

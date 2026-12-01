@@ -1,0 +1,27 @@
+apiVersion: faberops.dev/v1alpha1
+kind: ToolProfile
+metadata:
+  name: observability-loki
+  namespace: {{ .namespace }}
+spec:
+  mcp:
+    - name: loki
+      url: {{ .lokiURL }}
+      allowTools:
+        - query_loki
+        - list_labels
+        - list_label_values
+    - name: prometheus
+      url: {{ .prometheusURL }}
+      allowTools:
+        - execute_query
+        - execute_range_query
+  kubernetes:
+    - apiGroups: [""]
+      resources:
+        - pods
+        - pods/log
+        - events
+      verbs:
+        - get
+        - list

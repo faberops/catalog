@@ -1,0 +1,112 @@
+name: renovate-cochange-fixer-renamed-key
+description: Failing Renovate chart upgrade due to renamed Helm values key produces a validated co-change PR.
+triggerSource: webhook
+input:
+  author: "renovate[bot]"
+  prNumber: 415
+  conclusion: failure
+  errorSummary: "Helm template failed: values.ingress.className was renamed to values.ingress.ingressClassName in chart v4.0.0"
+policy:
+  apiVersion: faberops.dev/v1alpha1
+  kind: MaintenancePolicy
+  metadata:
+    name: renovate-cochange-fixer
+    namespace: faber
+  spec:
+    systemPrompt: Fix renamed Helm values keys in failing Renovate PRs under kubernetes/apps/**.
+    model:
+      primary: opencode-go/deepseek-v4.1-flash
+    tools:
+      sandbox:
+        enabled: true
+        validationProfiles:
+          - kubeconform
+    diffPolicy:
+      allowPaths:
+        - kubernetes/apps/**
+      denyPaths:
+        - .github/**
+      requireValidation: true
+    outputSchema:
+      type: object
+      required: ["action", "summary", "breakingChange"]
+      properties:
+        action:
+          type: string
+          enum: ["open_pr", "noop"]
+        summary:
+          type: string
+        breakingChange:
+          type: string
+        prTitle:
+          type: string
+        targetPath:
+          type: string
+    routes:
+      - name: open-cochange-pr
+        when: 'output.action == "open_pr"'
+        action: OpenPR
+        draft: true
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a900000000000009
+  files:
+    kubernetes/apps/web/frontend/helmrelease.yaml: |
+      apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: frontend
+        namespace: web
+      spec:
+        interval: 30m
+        values:
+          ingress:
+            className: internal
+scriptedTurns:
+  - usage:
+      inputTokens: 1300
+      cachedTokens: 650
+      outputTokens: 100
+    toolCalls:
+      - name: sandbox_read_file
+        arguments:
+          path: kubernetes/apps/web/frontend/helmrelease.yaml
+  - usage:
+      inputTokens: 1650
+      cachedTokens: 1250
+      outputTokens: 150
+    toolCalls:
+      - name: sandbox_write_file
+        arguments:
+          path: kubernetes/apps/web/frontend/helmrelease.yaml
+          content: |
+            apiVersion: helm.toolkit.fluxcd.io/v2
+            kind: HelmRelease
+            metadata:
+              name: frontend
+              namespace: web
+            spec:
+              interval: 30m
+              values:
+                ingress:
+                  ingressClassName: internal
+  - usage:
+      inputTokens: 1850
+      cachedTokens: 1500
+      outputTokens: 120
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: open_pr
+          breakingChange: "values.ingress.className renamed to values.ingress.ingressClassName"
+          prTitle: "fix(web): migrate frontend ingressClassName for chart v4.0.0"
+          targetPath: kubernetes/apps/web/frontend/helmrelease.yaml
+          summary: "Renamed deprecated values.ingress.className to ingressClassName in frontend HelmRelease."
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+    - open-cochange-pr
+  maxSteps: 5
+  maxCostUsd: 0.06

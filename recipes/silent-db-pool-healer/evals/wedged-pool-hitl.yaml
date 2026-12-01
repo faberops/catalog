@@ -1,0 +1,175 @@
+name: silent-db-pool-healer-wedged-pool-hitl
+description: Wedged DB connection pool with healthy upstream Postgres pauses at HITL approval gate for bounded rollout-restart.
+triggerSource: pod_log
+input:
+  kind: Deployment
+  namespace: billing
+  name: invoicer
+  signaturePack: db-pool-exhausted
+  matchCount: 4
+policy:
+  apiVersion: faberops.dev/v1alpha1
+  kind: MaintenancePolicy
+  metadata:
+    name: silent-db-pool-healer
+    namespace: faber
+  spec:
+    trustMode: HITL
+    systemPrompt: Verify upstream Postgres health first and propose bounded rollout-restart when only the app pool is wedged.
+    model:
+      primary: opencode-go/deepseek-v4.1-flash
+    preChecks:
+      - name: workload-ready
+        kubernetes:
+          apiVersion: apps/v1
+          kind: Deployment
+          namespace: billing
+          labelSelector:
+            matchLabels:
+              app: invoicer
+          passWhen: 'count > 0 && items.all(d, has(d.status.availableReplicas) && d.status.availableReplicas == d.spec.replicas)'
+    tools:
+      kubernetes:
+        - apiGroups: [""]
+          resources: ["pods", "pods/log"]
+          namespaces: ["billing", "database"]
+          verbs: ["get", "list"]
+        - apiGroups: ["apps"]
+          resources: ["statefulsets"]
+          namespaces: ["database"]
+          verbs: ["get", "list"]
+    outputSchema:
+      type: object
+      required: ["action", "summary", "databaseHealthy", "k8sAction"]
+      properties:
+        action:
+          type: string
+          enum: ["k8s_action", "notify", "noop"]
+        summary:
+          type: string
+        databaseHealthy:
+          type: boolean
+        k8sAction:
+          type: object
+          required: ["operation", "targets"]
+          properties:
+            operation:
+              type: string
+              enum: ["rollout-restart"]
+            targets:
+              type: array
+              items:
+                type: object
+                required: ["kind", "namespace", "name"]
+                properties:
+                  kind:
+                    type: string
+                  namespace:
+                    type: string
+                  name:
+                    type: string
+    routes:
+      - name: restart-wedged-deployment
+        when: 'output.action == "k8s_action" && output.databaseHealthy == true'
+        action: k8s_action
+        requireApproval: true
+        trustMode: HITL
+actionProfile:
+  trustMode: HITL
+  k8sAction:
+    enabled: true
+    allowedOperations:
+      - rollout-restart
+    allowedNamespaces:
+      - billing
+    allowedKinds:
+      - Deployment
+    maxTargets: 1
+mockK8s:
+  objects:
+    - apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: invoicer
+        namespace: billing
+        labels:
+          app: invoicer
+      spec:
+        replicas: 2
+        selector:
+          matchLabels:
+            app: invoicer
+        template:
+          metadata:
+            labels:
+              app: invoicer
+      status:
+        replicas: 2
+        readyReplicas: 0
+        availableReplicas: 0
+    - apiVersion: v1
+      kind: Pod
+      metadata:
+        name: invoicer-7b9f8-abc12
+        namespace: billing
+        labels:
+          app: invoicer
+      status:
+        phase: Running
+    - apiVersion: apps/v1
+      kind: StatefulSet
+      metadata:
+        name: postgres
+        namespace: database
+      spec:
+        replicas: 2
+      status:
+        replicas: 2
+        readyReplicas: 2
+  podLogs:
+    billing/invoicer-7b9f8-abc12: |
+      2026-12-01T07:10:02Z ERROR connection pool exhausted: SQLSTATE 53300
+      2026-12-01T07:10:04Z ERROR HikariPool-1 - Connection is not available, request timed out
+scriptedTurns:
+  - usage:
+      inputTokens: 1350
+      cachedTokens: 650
+      outputTokens: 120
+    toolCalls:
+      - name: k8s_pod_logs
+        arguments:
+          namespace: billing
+          name: invoicer-7b9f8-abc12
+      - name: k8s_list
+        arguments:
+          apiGroup: apps
+          version: v1
+          resource: statefulsets
+          namespace: database
+  - usage:
+      inputTokens: 1750
+      cachedTokens: 1300
+      outputTokens: 155
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: k8s_action
+          databaseHealthy: true
+          summary: "Postgres StatefulSet database/postgres is healthy (2/2 ready) while billing/invoicer has a wedged connection pool. Proposing HITL rollout-restart."
+          k8sAction:
+            operation: rollout-restart
+            targets:
+              - kind: Deployment
+                namespace: billing
+                name: invoicer
+assertions:
+  expectedPhase: WaitingApproval
+  expectedAction: k8s_action
+  expectedRoutes:
+    - restart-wedged-deployment
+  expectPreCheckPassed: false
+  expectPreCheckShortCircuited: false
+  expectHitlPaused: true
+  expectTrustEffectiveMode: HITL
+  maxSteps: 4
+  maxCostUsd: 0.05

@@ -1,0 +1,37 @@
+apiVersion: catalog.faberops.dev/v1alpha1
+kind: CatalogPack
+metadata:
+  name: prometheus-slo
+  category: inputs
+  version: 1.0.0
+  title: Prometheus SLO Error Budget Burn Trigger
+  description: Polls a Prometheus-compatible endpoint for sustained multi-window SLO error-budget burn rate breaches.
+  tags:
+    - prometheus
+    - slo
+    - metrics
+    - metric-query
+    - readonly
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: "v1.4.0"
+  tier: readonly
+  defaultTrustMode: Observe
+  parameters:
+    - name: namespace
+      description: Namespace where the PolicyTemplate is installed
+      default: faber
+    - name: prometheusURL
+      description: Base HTTP URL for the Prometheus query API
+      default: http://prometheus-operated.monitoring.svc.cluster.local:9090
+    - name: serviceName
+      description: Service label value evaluated in the SLO burn rate PromQL expression
+      required: true
+      default: checkout-api
+    - name: burnRateThreshold
+      description: Fast-burn error budget multiplier threshold (14.4 equals 2 percent budget burned in 1h)
+      default: "14.4"
+  requiredRBAC:
+    read: []
+  requiredSecrets: []

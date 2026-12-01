@@ -1,0 +1,38 @@
+apiVersion: catalog.faberops.dev/v1alpha1
+kind: CatalogPack
+metadata:
+  name: notify-matrix
+  category: outputs
+  version: 1.0.0
+  title: Matrix Room Notification Profile
+  description: Sends structured Faber approval requests, circuit breaker alerts, PR openings, and triage summaries to a Matrix room.
+  tags:
+    - notifications
+    - matrix
+    - chatops
+    - readonly
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: "v1.4.0"
+  tier: readonly
+  defaultTrustMode: Observe
+  parameters:
+    - name: namespace
+      description: Namespace where the NotificationProfile is installed
+      default: faber
+    - name: homeserverURL
+      description: Base HTTPS URL of the Matrix homeserver
+      required: true
+      default: https://matrix.example.com
+    - name: roomID
+      description: Matrix room ID receiving notifications
+      required: true
+      default: "!ops-alerts:example.com"
+    - name: secretName
+      description: Same-namespace Secret containing the Matrix accessToken key
+      default: faber-matrix-token
+  requiredRBAC:
+    read: []
+  requiredSecrets:
+    - faber-matrix-token

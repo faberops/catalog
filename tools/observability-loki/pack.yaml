@@ -1,0 +1,36 @@
+apiVersion: catalog.faberops.dev/v1alpha1
+kind: CatalogPack
+metadata:
+  name: observability-loki
+  category: tools
+  version: 1.0.0
+  title: Grafana Loki and Prometheus Read-Only Tools
+  description: Connects Faber to Grafana Loki and Prometheus Streamable HTTP MCP servers alongside read-only pod and event inspection.
+  tags:
+    - observability
+    - mcp
+    - loki
+    - prometheus
+    - readonly
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: "v1.4.0"
+  tier: readonly
+  defaultTrustMode: Observe
+  parameters:
+    - name: namespace
+      description: Namespace where the ToolProfile is installed
+      default: faber
+    - name: lokiURL
+      description: Streamable HTTP MCP URL for Grafana Loki
+      default: http://loki-mcp.monitoring.svc.cluster.local:8081/mcp
+    - name: prometheusURL
+      description: Streamable HTTP MCP URL for Prometheus
+      default: http://prometheus-mcp.monitoring.svc.cluster.local:8080/mcp
+  requiredRBAC:
+    read:
+      - apiGroups: [""]
+        resources: ["pods", "pods/log", "events"]
+        verbs: ["get", "list"]
+  requiredSecrets: []

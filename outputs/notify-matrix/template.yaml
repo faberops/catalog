@@ -1,0 +1,20 @@
+apiVersion: faberops.dev/v1alpha1
+kind: NotificationProfile
+metadata:
+  name: notify-matrix
+  namespace: {{ .namespace }}
+spec:
+  targets:
+    - name: matrix-ops
+      type: matrix
+      url: {{ .homeserverURL }}
+      roomId: "{{ .roomID }}"
+      secretRef:
+        name: {{ .secretName }}
+        key: accessToken
+      events:
+        - waiting_approval
+        - circuit_open
+        - pr_opened
+        - failed
+        - notify

@@ -1,0 +1,38 @@
+apiVersion: catalog.faberops.dev/v1alpha1
+kind: CatalogPack
+metadata:
+  name: gatus-probe
+  category: inputs
+  version: 1.0.0
+  title: Gatus Synthetic Health Probe Input
+  description: Receives Gatus webhook failure notifications and verifies endpoint failure with a zero-cost HTTP preCheck before waking the LLM.
+  tags:
+    - gatus
+    - synthetic
+    - probe
+    - webhook
+    - readonly
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: "v1.4.0"
+  tier: readonly
+  defaultTrustMode: Observe
+  parameters:
+    - name: namespace
+      description: Namespace where the PolicyTemplate is installed
+      default: faber
+    - name: webhookPath
+      description: Webhook HTTP path suffix handled by Faber
+      default: /gatus-probe
+    - name: probeURL
+      description: HTTPS endpoint verified by the deterministic HTTP preCheck
+      required: true
+      default: https://service.example.com/healthz
+    - name: authSecretName
+      description: Kubernetes Secret name holding the Gatus webhook shared secret
+      default: faber-gatus-webhook
+  requiredRBAC:
+    read: []
+  requiredSecrets:
+    - faber-gatus-webhook

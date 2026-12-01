@@ -1,0 +1,44 @@
+apiVersion: catalog.faberops.dev/v1alpha1
+kind: CatalogPack
+metadata:
+  name: renovate-cochange-fixer
+  category: recipes
+  version: 1.0.0
+  title: Renovate Co-Change and Schema Migration Fixer
+  description: Responds to failing Renovate pull requests, identifies renamed Helm values or CRD schema changes, validates offline, and opens a draft PR or pushes a fix commit under HITL.
+  tags:
+    - renovate
+    - upgrades
+    - helm
+    - gitops
+    - gitops-pr
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: "v1.4.0"
+  tier: gitops-pr
+  defaultTrustMode: HITL
+  dependsOn:
+    tools:
+      - name: sandbox-helm-kustomize
+        version: "^1.0.0"
+    outputs:
+      - name: gitops-draft-pr
+        version: "^1.0.0"
+  parameters:
+    - name: namespace
+      description: Namespace where the PolicyTemplate is installed
+      default: faber
+    - name: webhookPath
+      description: Webhook HTTP path receiving failing dependency PR notifications
+      default: /renovate-cochange
+    - name: authSecretName
+      description: Same-namespace Secret containing the webhook signature key
+      default: faber-renovate-webhook
+    - name: allowPath
+      description: Repository glob restricting which workload manifests may be updated
+      default: kubernetes/apps/**
+  requiredRBAC:
+    read: []
+  requiredSecrets:
+    - faber-renovate-webhook

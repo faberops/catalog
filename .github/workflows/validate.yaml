@@ -1,0 +1,60 @@
+name: Validate Catalog
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions: {}
+
+concurrency:
+  group: validate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate packs, evals, and index
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout catalog repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Checkout faber CLI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: faberops/faber
+          path: _faber
+          persist-credentials: false
+
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: _faber/go.mod
+          cache: false
+
+      - name: Build faberctl binary
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          set -euo pipefail
+          go -C _faber build -trimpath -o /tmp/faberctl ./cmd/faberctl
+          rm -rf _faber
+
+      - name: Validate all catalog packs
+        run: /tmp/faberctl catalog validate .
+
+      - name: Run all catalog eval fixtures
+        run: /tmp/faberctl catalog test .
+
+      - name: Verify index.json is up to date
+        run: |
+          set -euo pipefail
+          /tmp/faberctl catalog build . --name catalog --out-index /tmp/index.json
+          jq 'del(.generatedAt)' index.json > /tmp/committed-index.json
+          jq 'del(.generatedAt)' /tmp/index.json > /tmp/rebuilt-index.json
+          diff -u /tmp/committed-index.json /tmp/rebuilt-index.json

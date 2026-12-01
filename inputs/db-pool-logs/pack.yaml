@@ -1,0 +1,41 @@
+apiVersion: catalog.faberops.dev/v1alpha1
+kind: CatalogPack
+metadata:
+  name: db-pool-logs
+  category: inputs
+  version: 1.0.0
+  title: Database Connection Pool Exhaustion Logs
+  description: Watches workload pod logs using the curated db-pool-exhausted signature pack with a zero-cost Deployment readiness preCheck.
+  tags:
+    - logs
+    - postgres
+    - database
+    - pod-log
+    - readonly
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: "v1.4.0"
+  tier: readonly
+  defaultTrustMode: Observe
+  parameters:
+    - name: namespace
+      description: Namespace where the PolicyTemplate is installed
+      default: faber
+    - name: targetNamespace
+      description: Namespace of the workload pods to watch
+      required: true
+      default: default
+    - name: appLabel
+      description: Value of the app label selector on target pods
+      required: true
+      default: payments-api
+  requiredRBAC:
+    read:
+      - apiGroups: [""]
+        resources: ["pods", "pods/log", "events"]
+        verbs: ["get", "list"]
+      - apiGroups: ["apps"]
+        resources: ["deployments"]
+        verbs: ["get", "list"]
+  requiredSecrets: []

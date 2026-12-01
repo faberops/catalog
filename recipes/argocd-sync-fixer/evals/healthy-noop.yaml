@@ -1,0 +1,39 @@
+name: argocd-sync-fixer-healthy-noop
+description: Healthy and Synced Argo CD Applications short-circuit via preCheck at zero cost.
+triggerSource: kubernetes
+policy:
+  apiVersion: faberops.dev/v1alpha1
+  kind: MaintenancePolicy
+  metadata:
+    name: argocd-sync-fixer
+    namespace: faber
+  spec:
+    systemPrompt: Fix Degraded or OutOfSync Argo CD Applications.
+    model:
+      primary: opencode-go/deepseek-v4.1-flash
+    preChecks:
+      - name: argocd-apps-healthy
+        kubernetes:
+          apiVersion: argoproj.io/v1alpha1
+          kind: Application
+          namespace: argocd
+          passWhen: 'items.all(a, has(a.status.health) && a.status.health.status == "Healthy" && has(a.status.sync) && a.status.sync.status == "Synced")'
+mockK8s:
+  objects:
+    - apiVersion: argoproj.io/v1alpha1
+      kind: Application
+      metadata:
+        name: catalog-api
+        namespace: argocd
+      status:
+        health:
+          status: Healthy
+        sync:
+          status: Synced
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectedSteps: 0
+  expectZeroCost: true
+  expectPreCheckPassed: true
+  expectPreCheckShortCircuited: true

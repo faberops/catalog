@@ -1,0 +1,30 @@
+apiVersion: catalog.faberops.dev/v1alpha1
+kind: CatalogPack
+metadata:
+  name: gitops-automerge-pr
+  category: outputs
+  version: 1.0.0
+  title: GitOps Auto-Merge Pull Request Action Profile
+  description: Opens non-draft PRs eligible for forge auto-merge after CI checks pass, starting in HITL with weekend change-freeze protection.
+  tags:
+    - gitops
+    - pr
+    - automerge
+    - change-freeze
+    - gitops-pr
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: "v1.4.0"
+  tier: gitops-pr
+  defaultTrustMode: HITL
+  parameters:
+    - name: namespace
+      description: Namespace where the ActionProfile is installed
+      default: faber
+    - name: timezone
+      description: IANA timezone used to evaluate weekend change freeze windows
+      default: UTC
+  requiredRBAC:
+    read: []
+  requiredSecrets: []
