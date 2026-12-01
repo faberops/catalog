@@ -1,0 +1,29 @@
+apiVersion: catalog.faberops.dev/v2
+kind: FailureSignature
+metadata:
+  name: cilium-hubble-drops
+spec:
+  description: Matches Hubble flows with a DROPPED verdict caused by policy denials, missing routes or conntrack pressure, plus the matching Cilium drop metrics.
+  sources:
+    - hubble
+    - prometheus
+  logPatterns:
+    - '\bverdict"?[=: ]+"?DROPPED\b'
+    - '(?i)Policy denied'
+    - '(?i)Stale or unroutable IP'
+    - '(?i)CT: Map insertion failed'
+    - 'drop_reason_desc"?[=: ]+"?[A-Z_]+'
+  queries:
+    hubble: '--verdict DROPPED --type drop'
+    promql: 'sum by (reason, direction) (rate(hubble_drop_total[5m])) > 0'
+  samples:
+    match:
+      - '{"verdict":"DROPPED","drop_reason_desc":"POLICY_DENIED"}'
+      - 'verdict=DROPPED drop_reason_desc=POLICY_DENIED src=default/web dst=db/postgres:5432'
+      - 'xx drop (Policy denied) flow 0x1f to endpoint 1234'
+      - 'xx drop (Stale or unroutable IP) flow 0x2a'
+      - 'xx drop (CT: Map insertion failed) flow 0x3b'
+    noMatch:
+      - '{"verdict":"FORWARDED","Type":"L3_L4"}'
+      - 'verdict=FORWARDED src=default/web dst=db/postgres:5432'
+      - 'TCP Flags: SYN, ACK'

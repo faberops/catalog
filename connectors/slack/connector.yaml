@@ -1,0 +1,17 @@
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: slack
+  namespace: faber
+spec:
+  type: slack
+  url: https://slack.com/api
+  default: true
+  capabilities:
+    - notify
+  secretRef:
+    name: faber-slack
+    key: botToken
+  config:
+    channel: "#ops-alerts"
+    signingSecretKey: signingSecret

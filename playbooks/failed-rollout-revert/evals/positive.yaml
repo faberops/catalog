@@ -1,0 +1,166 @@
+name: failed-rollout-revert-positive
+description: checkout 1.8.0 crashes on a missing env var after a Git bump, so the Playbook opens a revert PR back to 1.7.4
+evalKind: positive
+playbookPath: ../playbook.yaml
+triggerSource: kubernetes
+input:
+  kind: Deployment
+  namespace: shop
+  name: checkout
+mockK8s:
+  objects:
+    - apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: checkout
+        namespace: shop
+        labels:
+          app: checkout
+      spec:
+        replicas: 2
+        selector:
+          matchLabels:
+            app: checkout
+        template:
+          metadata:
+            labels:
+              app: checkout
+          spec:
+            containers:
+              - name: checkout
+                image: ghcr.io/example/checkout:1.8.0
+      status:
+        replicas: 2
+        readyReplicas: 1
+        conditions:
+          - type: Progressing
+            status: 'False'
+            reason: ProgressDeadlineExceeded
+            message: ReplicaSet "checkout-7d9f" has timed out progressing.
+    - apiVersion: v1
+      kind: Pod
+      metadata:
+        name: checkout-7d9f-x2k4p
+        namespace: shop
+        labels:
+          app: checkout
+      status:
+        phase: Running
+        containerStatuses:
+          - name: checkout
+            ready: false
+            restartCount: 7
+            state:
+              waiting:
+                reason: CrashLoopBackOff
+  podLogs:
+    shop/checkout-7d9f-x2k4p: |
+      2026-11-30T09:20:01Z panic: required env PAYMENT_URL is not set
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a1b2c3d400000001
+  commits:
+    - sha: a1b2c3d4
+      author: Dev <dev@example.com>
+      date: '2026-11-30T09:12:00Z'
+      message: 'feat(shop): bump checkout to 1.8.0'
+      files:
+        - kubernetes/apps/shop/checkout/app/deployment.yaml
+    - sha: 9f8e7d6c
+      author: Dev <dev@example.com>
+      date: '2026-11-20T10:00:00Z'
+      message: 'feat(shop): bump checkout to 1.7.4'
+      files:
+        - kubernetes/apps/shop/checkout/app/deployment.yaml
+  files:
+    kubernetes/apps/shop/checkout/app/deployment.yaml: |
+      ---
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: checkout
+        namespace: shop
+      spec:
+        replicas: 2
+        selector:
+          matchLabels:
+            app: checkout
+        template:
+          metadata:
+            labels:
+              app: checkout
+          spec:
+            containers:
+              - name: checkout
+                image: ghcr.io/example/checkout:1.8.0
+scriptedTurns:
+  - usage:
+      inputTokens: 1800
+      cachedTokens: 900
+      outputTokens: 160
+    toolCalls:
+      - name: k8s_events
+        arguments:
+          namespace: shop
+          involvedObjectName: checkout
+      - name: k8s_pod_logs
+        arguments:
+          namespace: shop
+          name: checkout-7d9f-x2k4p
+      - name: sandbox_run_cmd
+        arguments:
+          command: git log -n 10 -- kubernetes/apps/shop/checkout/app/deployment.yaml
+  - usage:
+      inputTokens: 2400
+      cachedTokens: 1200
+      outputTokens: 200
+    toolCalls:
+      - name: sandbox_write_file
+        arguments:
+          path: kubernetes/apps/shop/checkout/app/deployment.yaml
+          content: |
+            ---
+            apiVersion: apps/v1
+            kind: Deployment
+            metadata:
+              name: checkout
+              namespace: shop
+            spec:
+              replicas: 2
+              selector:
+                matchLabels:
+                  app: checkout
+              template:
+                metadata:
+                  labels:
+                    app: checkout
+                spec:
+                  containers:
+                    - name: checkout
+                      image: ghcr.io/example/checkout:1.7.4
+  - usage:
+      inputTokens: 2800
+      cachedTokens: 1400
+      outputTokens: 180
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: open_pr
+          prTitle: 'revert(shop): roll checkout back to 1.7.4'
+          summary: checkout 1.8.0 panics on a missing PAYMENT_URL env var. Reverted the image tag to 1.7.4.
+          rootCause: Commit a1b2c3d4 bumped checkout to 1.8.0 which requires PAYMENT_URL.
+          targetPath: kubernetes/apps/shop/checkout/app/deployment.yaml
+          revertedCommit: a1b2c3d4
+          evidence:
+            - ProgressDeadlineExceeded on shop/checkout
+            - 'panic: required env PAYMENT_URL is not set'
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+    - open-revert-pr
+  expectedOutputFields:
+    targetPath: kubernetes/apps/shop/checkout/app/deployment.yaml
+  maxSteps: 6
+  maxCostUsd: 0.08

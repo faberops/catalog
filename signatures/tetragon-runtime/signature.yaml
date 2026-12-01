@@ -1,0 +1,27 @@
+apiVersion: catalog.faberops.dev/v2
+kind: FailureSignature
+metadata:
+  name: tetragon-runtime
+spec:
+  description: Matches Tetragon process and kprobe events for shells in containers, sensitive file reads and privilege changes that warrant a read-only runtime brief.
+  sources:
+    - tetragon
+  logPatterns:
+    - '\"binary\":\"[^\"]*/(sh|bash|dash|ash|zsh)\"'
+    - '\"binary\":\"[^\"]*/(nc|ncat|socat|nmap)\"'
+    - '/etc/(shadow|sudoers)\b'
+    - '(?i)\b(__x64_sys_setuid|__arm64_sys_setuid|commit_creds)\b'
+    - '(?i)\"policy_name\":\"[^\"]*(privilege|escalation|sensitive)[^\"]*\"'
+  queries:
+    tetragon: '--event-types PROCESS_EXEC,PROCESS_KPROBE --namespaces-exclude kube-system'
+  samples:
+    match:
+      - '{"process_exec":{"process":{"binary":"/bin/sh","pod":{"namespace":"shop"}}}}'
+      - '{"process_exec":{"process":{"binary":"/usr/bin/ncat"}}}'
+      - '{"process_kprobe":{"function_name":"security_file_permission","args":[{"file_arg":{"path":"/etc/shadow"}}]}}'
+      - '{"process_kprobe":{"function_name":"__x64_sys_setuid"}}'
+      - '{"process_kprobe":{"policy_name":"privilege-escalation"}}'
+    noMatch:
+      - '{"process_exec":{"process":{"binary":"/app/server"}}}'
+      - '{"process_exit":{"process":{"binary":"/usr/local/bin/envoy"}}}'
+      - '{"process_kprobe":{"function_name":"tcp_connect"}}'

@@ -1,0 +1,25 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: alertmanager
+  category: connectors
+  version: 2.0.0
+  title: Alertmanager Connector
+  description: Ingests Prometheus Alertmanager webhooks as normalized alert envelopes and reads active alerts and silences.
+  tags:
+    - alertmanager
+    - alerts
+    - webhook
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+    - connector.yaml
+  connector:
+    type: alertmanager
+    priority: P0
+    capabilities:
+      - read
+      - trigger

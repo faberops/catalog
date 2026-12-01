@@ -1,0 +1,25 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: llm
+  category: connectors
+  version: 2.0.0
+  title: LLM Connector
+  description: OpenAI-compatible or Anthropic model endpoint used for investigation, verification and briefs.
+  tags:
+    - llm
+    - openai
+    - anthropic
+    - litellm
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+    - connector.yaml
+  connector:
+    type: llm
+    priority: P0
+    capabilities:
+      - read

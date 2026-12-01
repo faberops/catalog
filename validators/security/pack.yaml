@@ -1,0 +1,33 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: security
+  category: validators
+  version: 2.0.0
+  title: Security Validator
+  description: Offline policy and misconfiguration checks with Trivy, Kyverno and Pluto for hardening and deprecated API pull requests.
+  tags:
+    - trivy
+    - kyverno
+    - pluto
+    - security
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+    - repository.yaml
+  validator:
+    variant: security
+    mode: image
+    image: ghcr.io/faberops/faber-sandbox-security:2.0.0
+    profiles:
+      - kubeconform
+      - kyverno
+    tools:
+      - trivy
+      - kyverno
+      - pluto
+      - kubeconform
+      - yq

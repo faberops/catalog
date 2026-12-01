@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   validate:
-    name: Validate packs, evals, and index
+    name: Validate packs, safety contracts, evals and index
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -24,7 +24,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Checkout faber CLI source
+      - name: Checkout faber source for faber-eval and CRD drift checks
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: faberops/faber
@@ -34,27 +34,17 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: _faber/go.mod
+          go-version-file: hack/catalogcheck/go.mod
           cache: false
 
-      - name: Build faberctl binary
+      # One script runs every gate so local runs and CI cannot drift:
+      #   (a) a valid safety contract in every Playbook pack
+      #   (b) all five eval kinds, with explicit failures for a missing negative_noop
+      #       or safety_refusal, plus self-tests proving the rejection
+      #   (c) every manifest against the 7 faberops.dev/v1beta1 CRDs (OpenAPI and CEL)
+      #   (d) index.json equal to a rebuild, ignoring generatedAt
+      - name: Run catalog validation
         env:
           CGO_ENABLED: "0"
-        run: |
-          set -euo pipefail
-          go -C _faber build -trimpath -o /tmp/faberctl ./cmd/faberctl
-          rm -rf _faber
-
-      - name: Validate all catalog packs
-        run: /tmp/faberctl catalog validate .
-
-      - name: Run all catalog eval fixtures
-        run: /tmp/faberctl catalog test .
-
-      - name: Verify index.json is up to date
-        run: |
-          set -euo pipefail
-          /tmp/faberctl catalog build . --name catalog --out-index /tmp/index.json
-          jq 'del(.generatedAt)' index.json > /tmp/committed-index.json
-          jq 'del(.generatedAt)' /tmp/index.json > /tmp/rebuilt-index.json
-          diff -u /tmp/committed-index.json /tmp/rebuilt-index.json
+          FABER_SRC: ${{ github.workspace }}/_faber
+        run: scripts/validate-catalog.sh

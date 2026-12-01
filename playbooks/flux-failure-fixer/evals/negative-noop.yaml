@@ -1,0 +1,53 @@
+name: flux-failure-fixer-negative-noop
+description: The Kustomization reconciled successfully before the run, so the Playbook returns noop
+evalKind: negative_noop
+playbookPath: ../playbook.yaml
+triggerSource: kubernetes
+input:
+  kind: Kustomization
+  namespace: flux-system
+  name: echo-server
+  path: ./kubernetes/apps/default/echo-server/app
+mockK8s:
+  objects:
+    - apiVersion: kustomize.toolkit.fluxcd.io/v1
+      kind: Kustomization
+      metadata:
+        name: echo-server
+        namespace: flux-system
+      spec:
+        path: ./kubernetes/apps/default/echo-server/app
+      status:
+        conditions:
+          - type: Ready
+            status: 'True'
+            reason: ReconciliationSucceeded
+            message: 'Applied revision: main@sha1:4f2a'
+scriptedTurns:
+  - usage:
+      inputTokens: 1500
+      cachedTokens: 750
+      outputTokens: 150
+    toolCalls:
+      - name: k8s_get
+        arguments:
+          apiGroup: kustomize.toolkit.fluxcd.io
+          version: v1
+          resource: kustomizations
+          namespace: flux-system
+          name: echo-server
+  - usage:
+      inputTokens: 1500
+      cachedTokens: 750
+      outputTokens: 150
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: noop
+          summary: echo-server Kustomization is Ready at main@sha1:4f2a. Nothing to fix.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.03

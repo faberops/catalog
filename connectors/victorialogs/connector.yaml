@@ -1,0 +1,11 @@
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: victorialogs
+  namespace: faber
+spec:
+  type: victorialogs
+  url: http://victoria-logs.monitoring.svc.cluster.local:9428
+  default: true
+  capabilities:
+    - read

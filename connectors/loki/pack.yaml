@@ -1,0 +1,24 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: loki
+  category: connectors
+  version: 2.0.0
+  title: Grafana Loki Connector
+  description: Read-only LogQL endpoint for log investigation and failure signature queries.
+  tags:
+    - loki
+    - logql
+    - logs
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+    - connector.yaml
+  connector:
+    type: loki
+    priority: P0
+    capabilities:
+      - read

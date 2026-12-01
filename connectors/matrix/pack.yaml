@@ -1,0 +1,24 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: matrix
+  category: connectors
+  version: 2.0.0
+  title: Matrix Connector
+  description: Delivers briefs and approval reactions to a Matrix room through a homeserver bot account.
+  tags:
+    - matrix
+    - notify
+    - chat
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+    - connector.yaml
+  connector:
+    type: matrix
+    priority: P0
+    capabilities:
+      - notify

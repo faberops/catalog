@@ -1,0 +1,30 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: iac-opentofu-terraform
+  category: validators
+  version: 2.0.0
+  title: Terraform and OpenTofu Validator
+  description: Offline validation of Terraform and OpenTofu modules with tofu validate and tflint inside the zero-egress iac sandbox.
+  tags:
+    - terraform
+    - opentofu
+    - iac
+    - tflint
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+    - repository.yaml
+  validator:
+    variant: iac
+    mode: image
+    image: ghcr.io/faberops/faber-sandbox-iac:2.0.0
+    profiles:
+      - opentofu
+    tools:
+      - tofu
+      - tflint
+      - git

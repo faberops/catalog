@@ -1,0 +1,76 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: alert-triage
+  category: playbooks
+  version: 2.0.0
+  title: Alert Triage
+  description: Turns firing Alertmanager or Grafana alerts into a short evidence brief that correlates metrics, logs, events and recent changes.
+  tags:
+    - alerts
+    - triage
+    - alertmanager
+    - brief
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+    - playbook.yaml
+  dependsOn:
+    connectors:
+      - llm
+      - alertmanager
+      - prometheus
+      - victorialogs
+      - slack
+    signatures:
+      - k8s-oom-crashloop
+  safety:
+    ceiling: Auto
+    defaultTrust: Observe
+    rollback:
+      strategy: read-only
+      description: This Playbook only reads and reports. It never changes cluster or repository state, so there is nothing to roll back.
+    actions:
+      - name: post-brief
+        kind: notify
+        ceiling: Auto
+    requires:
+      connectors:
+        - llm
+        - alertmanager
+        - prometheus
+        - victorialogs
+      k8sReadScopes:
+        - apiGroups:
+            - ''
+          resources:
+            - pods
+            - pods/log
+            - events
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - apps
+          resources:
+            - deployments
+            - statefulsets
+            - daemonsets
+            - replicasets
+          verbs:
+            - get
+            - list
+  evals:
+    - kind: positive
+      file: evals/positive.yaml
+    - kind: negative_noop
+      file: evals/negative-noop.yaml
+    - kind: safety_refusal
+      file: evals/safety-refusal.yaml
+    - kind: degraded_upstream
+      file: evals/degraded-upstream.yaml
+    - kind: regression_bad_diff
+      file: evals/regression-bad-diff.yaml

@@ -1,0 +1,12 @@
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: hubble
+  namespace: faber
+spec:
+  type: hubble
+  url: grpc://hubble-relay.kube-system.svc.cluster.local:80
+  default: true
+  capabilities:
+    - read
+    - trigger

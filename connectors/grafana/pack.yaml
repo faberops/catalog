@@ -1,0 +1,25 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: grafana
+  category: connectors
+  version: 2.0.0
+  title: Grafana Alerting Connector
+  description: Ingests Grafana Alerting contact point webhooks and reads alert rule state through the Grafana HTTP API.
+  tags:
+    - grafana
+    - alerting
+    - webhook
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+    - connector.yaml
+  connector:
+    type: grafana
+    priority: P0
+    capabilities:
+      - read
+      - trigger

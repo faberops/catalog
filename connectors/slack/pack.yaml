@@ -1,0 +1,25 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: slack
+  category: connectors
+  version: 2.0.0
+  title: Slack Connector
+  description: Delivers briefs and interactive HITL approval prompts to a Slack channel with signed callbacks.
+  tags:
+    - slack
+    - notify
+    - approvals
+    - hitl
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+    - connector.yaml
+  connector:
+    type: slack
+    priority: P0
+    capabilities:
+      - notify

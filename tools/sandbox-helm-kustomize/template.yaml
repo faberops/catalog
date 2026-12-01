@@ -1,8 +1,0 @@
-apiVersion: faberops.dev/v1alpha1
-kind: ToolProfile
-metadata:
-  name: sandbox-helm-kustomize
-  namespace: {{ .namespace }}
-spec:
-  sandbox:
-    variant: base

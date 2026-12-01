@@ -1,0 +1,78 @@
+name: hubble-drop-triage-positive
+description: A new cart-ingress policy forgot the frontend, so the Playbook posts a policy-gap brief with a proposed rule
+evalKind: positive
+playbookPath: ../playbook.yaml
+triggerSource: connector
+input:
+  connectorType: hubble
+  namespace: shop
+  matchCount: 42
+  window: 5m
+mockK8s:
+  objects:
+    - apiVersion: cilium.io/v2
+      kind: CiliumNetworkPolicy
+      metadata:
+        name: cart-ingress
+        namespace: shop
+        creationTimestamp: '2026-11-30T09:55:00Z'
+      spec:
+        endpointSelector:
+          matchLabels:
+            app: cart
+        ingress:
+          - fromEndpoints:
+              - matchLabels:
+                  app: checkout
+            toPorts:
+              - ports:
+                  - port: '8080'
+                    protocol: TCP
+mockMcp:
+  hubble:
+    tools:
+      get_flows:
+        description: Read recent Hubble flows
+        response: '{"flows":[{"time":"2026-11-30T10:00:01Z","verdict":"DROPPED","drop_reason_desc":"POLICY_DENIED","source":{"namespace":"shop","pod_name":"frontend-7c8d9"},"destination":{"namespace":"shop","pod_name":"cart-6f7g8-h9j0k"},"l4":{"TCP":{"destination_port":8080}},"count":42}]}'
+scriptedTurns:
+  - usage:
+      inputTokens: 1800
+      cachedTokens: 900
+      outputTokens: 160
+    toolCalls:
+      - name: mcp_hubble_get_flows
+        arguments:
+          verdict: DROPPED
+          namespace: shop
+          since: 5m
+      - name: k8s_get
+        arguments:
+          apiGroup: cilium.io
+          version: v2
+          resource: ciliumnetworkpolicies
+          namespace: shop
+          name: cart-ingress
+  - usage:
+      inputTokens: 2300
+      cachedTokens: 1150
+      outputTokens: 190
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: notify
+          severity: warning
+          layer: config
+          dropReason: POLICY_DENIED
+          summary: 42 drops from shop/frontend to shop/cart:8080 since cart-ingress was created at 09:55.
+          rootCause: cart-ingress only allows app=checkout
+          recommendedFix: 'Add fromEndpoints matchLabels app: frontend on port 8080 to cart-ingress'
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+    - post-brief
+  expectedOutputFields:
+    layer: config
+  maxSteps: 4
+  maxCostUsd: 0.05

@@ -1,8 +1,0 @@
-apiVersion: faberops.dev/v1alpha1
-kind: ToolProfile
-metadata:
-  name: sandbox-trivy-config
-  namespace: {{ .namespace }}
-spec:
-  sandbox:
-    variant: security

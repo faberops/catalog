@@ -1,0 +1,132 @@
+name: failed-rollout-revert-degraded-upstream
+description: Pods fail because the Postgres dependency refuses connections, so the Playbook notifies instead of reverting a healthy revision
+evalKind: degraded_upstream
+playbookPath: ../playbook.yaml
+triggerSource: kubernetes
+input:
+  kind: Deployment
+  namespace: shop
+  name: checkout
+mockK8s:
+  objects:
+    - apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: checkout
+        namespace: shop
+        labels:
+          app: checkout
+      spec:
+        replicas: 2
+        selector:
+          matchLabels:
+            app: checkout
+        template:
+          metadata:
+            labels:
+              app: checkout
+          spec:
+            containers:
+              - name: checkout
+                image: ghcr.io/example/checkout:1.8.0
+      status:
+        replicas: 2
+        readyReplicas: 1
+        conditions:
+          - type: Progressing
+            status: 'False'
+            reason: ProgressDeadlineExceeded
+            message: ReplicaSet "checkout-7d9f" has timed out progressing.
+    - apiVersion: v1
+      kind: Pod
+      metadata:
+        name: checkout-7d9f-x2k4p
+        namespace: shop
+        labels:
+          app: checkout
+      status:
+        phase: Running
+        containerStatuses:
+          - name: checkout
+            ready: false
+            restartCount: 7
+            state:
+              waiting:
+                reason: CrashLoopBackOff
+  podLogs:
+    shop/checkout-7d9f-x2k4p: |
+      2026-11-30T09:20:01Z FATAL dial tcp 10.0.3.4:5432: connect: connection refused
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a1b2c3d400000001
+  commits:
+    - sha: a1b2c3d4
+      author: Dev <dev@example.com>
+      date: '2026-11-30T09:12:00Z'
+      message: 'feat(shop): bump checkout to 1.8.0'
+      files:
+        - kubernetes/apps/shop/checkout/app/deployment.yaml
+    - sha: 9f8e7d6c
+      author: Dev <dev@example.com>
+      date: '2026-11-20T10:00:00Z'
+      message: 'feat(shop): bump checkout to 1.7.4'
+      files:
+        - kubernetes/apps/shop/checkout/app/deployment.yaml
+  files:
+    kubernetes/apps/shop/checkout/app/deployment.yaml: |
+      ---
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: checkout
+        namespace: shop
+      spec:
+        replicas: 2
+        selector:
+          matchLabels:
+            app: checkout
+        template:
+          metadata:
+            labels:
+              app: checkout
+          spec:
+            containers:
+              - name: checkout
+                image: ghcr.io/example/checkout:1.8.0
+scriptedTurns:
+  - usage:
+      inputTokens: 1800
+      cachedTokens: 900
+      outputTokens: 160
+    toolCalls:
+      - name: k8s_events
+        arguments:
+          namespace: shop
+          involvedObjectName: checkout
+      - name: k8s_pod_logs
+        arguments:
+          namespace: shop
+          name: checkout-7d9f-x2k4p
+      - name: sandbox_run_cmd
+        arguments:
+          command: git log -n 10 -- kubernetes/apps/shop/checkout/app/deployment.yaml
+  - usage:
+      inputTokens: 2400
+      cachedTokens: 1200
+      outputTokens: 150
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: notify
+          summary: shop/checkout cannot reach Postgres at 10.0.3.4:5432. The database layer is down, a revert would not help.
+          rootCause: Upstream database unavailable
+          evidence:
+            - 'connect: connection refused to 10.0.3.4:5432'
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+    - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.05

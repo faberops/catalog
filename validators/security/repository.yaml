@@ -1,0 +1,31 @@
+apiVersion: faberops.dev/v1beta1
+kind: Repository
+metadata:
+  name: example-gitops
+  namespace: faber
+spec:
+  kind: gitops
+  url: https://github.com/example-org/example-gitops
+  forge:
+    provider: github
+    owner: example-org
+    repo: example-gitops
+    githubApp:
+      secretRef:
+        name: faber-github-app
+        key: privateKey
+  validator:
+    mode: image
+    image: ghcr.io/faberops/faber-sandbox-security:2.0.0
+    profiles:
+      - kubeconform
+      - kyverno
+    command:
+      - 'trivy config --skip-check-update --exit-code 1 --severity HIGH,CRITICAL .'
+      - 'pluto detect-files -d .'
+    timeout: 5m
+  guardrails:
+    maxChangedFiles: 10
+    maxChangedLines: 250
+    secretScan: true
+    requireValidation: true

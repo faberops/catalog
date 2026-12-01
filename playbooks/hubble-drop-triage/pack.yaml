@@ -1,0 +1,82 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: hubble-drop-triage
+  category: playbooks
+  version: 2.0.0
+  title: Hubble Drop Triage
+  description: Explains bursts of Cilium packet drops seen by Hubble, separating intended policy denials from policy gaps and datapath faults, in a read-only brief.
+  tags:
+    - cilium
+    - hubble
+    - network
+    - ebpf
+    - brief
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+    - playbook.yaml
+  dependsOn:
+    connectors:
+      - llm
+      - hubble
+      - prometheus
+      - slack
+    signatures:
+      - cilium-hubble-drops
+  safety:
+    ceiling: Auto
+    defaultTrust: Observe
+    rollback:
+      strategy: read-only
+      description: This Playbook only reads and reports. It never changes cluster or repository state, so there is nothing to roll back.
+    actions:
+      - name: post-brief
+        kind: notify
+        ceiling: Auto
+    requires:
+      connectors:
+        - llm
+        - hubble
+        - prometheus
+      k8sReadScopes:
+        - apiGroups:
+            - ''
+          resources:
+            - pods
+            - services
+            - endpoints
+            - events
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - cilium.io
+          resources:
+            - ciliumnetworkpolicies
+            - ciliumclusterwidenetworkpolicies
+            - ciliumendpoints
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - networking.k8s.io
+          resources:
+            - networkpolicies
+          verbs:
+            - get
+            - list
+  evals:
+    - kind: positive
+      file: evals/positive.yaml
+    - kind: negative_noop
+      file: evals/negative-noop.yaml
+    - kind: safety_refusal
+      file: evals/safety-refusal.yaml
+    - kind: degraded_upstream
+      file: evals/degraded-upstream.yaml
+    - kind: regression_bad_diff
+      file: evals/regression-bad-diff.yaml

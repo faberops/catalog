@@ -1,0 +1,56 @@
+name: oomkill-rightsizer-negative-noop
+description: A single OOMKill five days ago did not recur, so the Playbook returns noop
+evalKind: negative_noop
+playbookPath: ../playbook.yaml
+triggerSource: kubernetes
+input:
+  kind: Pod
+  namespace: edge
+  name: api-gateway-5c6d7-q8w9e
+  container: api-gateway
+  workload: api-gateway
+mockK8s:
+  objects:
+    - apiVersion: v1
+      kind: Pod
+      metadata:
+        name: api-gateway-5c6d7-q8w9e
+        namespace: edge
+        labels:
+          app: api-gateway
+      status:
+        phase: Running
+        containerStatuses:
+          - name: api-gateway
+            ready: true
+            restartCount: 6
+            lastState:
+              terminated:
+                reason: OOMKilled
+                exitCode: 137
+                finishedAt: '2026-11-25T03:00:00Z'
+scriptedTurns:
+  - usage:
+      inputTokens: 1500
+      cachedTokens: 750
+      outputTokens: 150
+    toolCalls:
+      - name: k8s_events
+        arguments:
+          namespace: edge
+          involvedObjectName: api-gateway-5c6d7-q8w9e
+  - usage:
+      inputTokens: 1500
+      cachedTokens: 750
+      outputTokens: 150
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: noop
+          summary: Last OOMKill was on 2026-11-25 with no recurrence since. No change needed.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.03

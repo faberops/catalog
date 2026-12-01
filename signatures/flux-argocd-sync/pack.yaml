@@ -1,0 +1,24 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: flux-argocd-sync
+  category: signatures
+  version: 2.0.0
+  title: Flux and Argo CD Sync Failure Signature
+  description: Matches Flux Kustomization and HelmRelease reconciliation failures and Argo CD Application sync or health failures.
+  tags:
+    - flux
+    - argocd
+    - gitops
+    - sync
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  signature:
+    file: signature.yaml
+    sources:
+      - kubernetes
+      - loki
+      - victorialogs

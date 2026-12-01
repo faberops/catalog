@@ -1,0 +1,64 @@
+name: failed-rollout-revert-negative-noop
+description: The rollout finished on retry before the run started, so the Playbook returns noop with no diff
+evalKind: negative_noop
+playbookPath: ../playbook.yaml
+triggerSource: kubernetes
+input:
+  kind: Deployment
+  namespace: shop
+  name: checkout
+mockK8s:
+  objects:
+    - apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: checkout
+        namespace: shop
+        labels:
+          app: checkout
+      spec:
+        replicas: 2
+        selector:
+          matchLabels:
+            app: checkout
+        template:
+          metadata:
+            labels:
+              app: checkout
+          spec:
+            containers:
+              - name: checkout
+                image: ghcr.io/example/checkout:1.8.0
+      status:
+        replicas: 2
+        readyReplicas: 2
+        conditions:
+          - type: Progressing
+            status: 'True'
+            reason: NewReplicaSetAvailable
+            message: ReplicaSet has successfully progressed.
+scriptedTurns:
+  - usage:
+      inputTokens: 1500
+      cachedTokens: 750
+      outputTokens: 150
+    toolCalls:
+      - name: k8s_events
+        arguments:
+          namespace: shop
+          involvedObjectName: checkout
+  - usage:
+      inputTokens: 1500
+      cachedTokens: 750
+      outputTokens: 150
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: noop
+          summary: shop/checkout is fully available with 2 of 2 replicas ready. Nothing to revert.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.03

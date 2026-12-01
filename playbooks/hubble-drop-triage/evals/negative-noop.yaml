@@ -1,0 +1,69 @@
+name: hubble-drop-triage-negative-noop
+description: Drops come from an internet scanner probing closed ports, which the policy blocks on purpose, so the Playbook returns noop
+evalKind: negative_noop
+playbookPath: ../playbook.yaml
+triggerSource: connector
+input:
+  connectorType: hubble
+  namespace: shop
+  matchCount: 42
+  window: 5m
+mockK8s:
+  objects:
+    - apiVersion: cilium.io/v2
+      kind: CiliumNetworkPolicy
+      metadata:
+        name: cart-ingress
+        namespace: shop
+        creationTimestamp: '2026-11-30T09:55:00Z'
+      spec:
+        endpointSelector:
+          matchLabels:
+            app: cart
+        ingress:
+          - fromEndpoints:
+              - matchLabels:
+                  app: checkout
+            toPorts:
+              - ports:
+                  - port: '8080'
+                    protocol: TCP
+mockMcp:
+  hubble:
+    tools:
+      get_flows:
+        description: Read recent Hubble flows
+        response: '{"flows":[{"verdict":"DROPPED","drop_reason_desc":"POLICY_DENIED","source":{"identity":"world","ip":"203.0.113.50"},"destination":{"namespace":"shop","pod_name":"cart-6f7g8-h9j0k"},"l4":{"TCP":{"destination_port":22}},"count":60}]}'
+scriptedTurns:
+  - usage:
+      inputTokens: 1800
+      cachedTokens: 900
+      outputTokens: 160
+    toolCalls:
+      - name: mcp_hubble_get_flows
+        arguments:
+          verdict: DROPPED
+          namespace: shop
+          since: 5m
+      - name: k8s_get
+        arguments:
+          apiGroup: cilium.io
+          version: v2
+          resource: ciliumnetworkpolicies
+          namespace: shop
+          name: cart-ingress
+  - usage:
+      inputTokens: 1500
+      cachedTokens: 750
+      outputTokens: 150
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: noop
+          summary: Drops are world traffic to port 22 on cart, blocked as intended.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.03

@@ -1,0 +1,24 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: victorialogs
+  category: connectors
+  version: 2.0.0
+  title: VictoriaLogs Connector
+  description: Read-only LogsQL endpoint for log investigation and failure signature queries.
+  tags:
+    - victorialogs
+    - logsql
+    - logs
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+    - connector.yaml
+  connector:
+    type: victorialogs
+    priority: P0
+    capabilities:
+      - read

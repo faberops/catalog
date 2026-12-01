@@ -1,0 +1,35 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: base
+  category: validators
+  version: 2.0.0
+  title: Base GitOps Validator
+  description: Offline Kubernetes manifest validation with kubeconform, kustomize, helm and flate in the zero-egress faber-sandbox image.
+  tags:
+    - kubeconform
+    - kustomize
+    - helm
+    - gitops
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+    - repository.yaml
+  validator:
+    variant: base
+    mode: image
+    image: ghcr.io/faberops/faber-sandbox:2.0.0
+    profiles:
+      - helm-template
+      - kubeconform
+      - kustomize-build
+    tools:
+      - git
+      - flate
+      - helm
+      - kustomize
+      - kubeconform
+      - yq

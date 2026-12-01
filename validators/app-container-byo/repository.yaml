@@ -1,0 +1,27 @@
+apiVersion: faberops.dev/v1beta1
+kind: Repository
+metadata:
+  name: example-app
+  namespace: faber
+spec:
+  kind: app
+  url: https://github.com/example-org/example-app
+  forge:
+    provider: github
+    owner: example-org
+    repo: example-app
+    githubApp:
+      secretRef:
+        name: faber-github-app
+        key: privateKey
+  validator:
+    mode: image
+    image: registry.example.com/acme/app-validator:1.0.0
+    command:
+      - 'make verify'
+    timeout: 5m
+  guardrails:
+    maxChangedFiles: 10
+    maxChangedLines: 250
+    secretScan: true
+    requireValidation: true

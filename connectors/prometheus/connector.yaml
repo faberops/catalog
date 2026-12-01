@@ -1,0 +1,11 @@
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: prometheus
+  namespace: faber
+spec:
+  type: prometheus
+  url: http://prometheus-operated.monitoring.svc.cluster.local:9090
+  default: true
+  capabilities:
+    - read

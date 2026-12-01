@@ -1,0 +1,42 @@
+apiVersion: catalog.faberops.dev/v2
+kind: FailureSignature
+metadata:
+  name: flux-argocd-sync
+spec:
+  description: Matches Flux Kustomization and HelmRelease reconciliation failures and Argo CD Application sync or health failures.
+  sources:
+    - kubernetes
+    - loki
+    - victorialogs
+  logPatterns:
+    - '(?i)Reconciliation failed'
+    - '(?i)dry-run failed'
+    - '(?i)(install|upgrade) retries exhausted'
+    - '(?i)HelmChart ''[^'']+'' is not ready'
+    - '(?i)ComparisonError'
+    - '(?i)one or more objects failed to apply'
+    - '(?i)health status[^\n]*Degraded'
+  queries:
+    victorialogs: '(app:kustomize-controller OR app:helm-controller OR app:argocd-application-controller) AND ("Reconciliation failed" OR "dry-run failed" OR "retries exhausted" OR "ComparisonError" OR "failed to apply")'
+    loki: '{app=~"kustomize-controller|helm-controller|argocd-application-controller"} |~ "(?i)(Reconciliation failed|dry-run failed|retries exhausted|ComparisonError|failed to apply)"'
+  kubernetes:
+    - apiVersion: kustomize.toolkit.fluxcd.io/v1
+      kind: Kustomization
+      match: 'has(object.status.conditions) && object.status.conditions.exists(c, c.type == "Ready" && c.status == "False" && c.reason != "DependencyNotReady" && c.reason != "Progressing")'
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      match: 'has(object.status.conditions) && object.status.conditions.exists(c, c.type == "Ready" && c.status == "False" && c.reason != "DependencyNotReady" && c.reason != "Progressing")'
+    - apiVersion: argoproj.io/v1alpha1
+      kind: Application
+      match: 'has(object.status.health) && object.status.health.status == "Degraded" || (has(object.status.operationState) && object.status.operationState.phase in ["Failed", "Error"])'
+  samples:
+    match:
+      - 'Kustomization/flux-system/apps Reconciliation failed after 2s, next try in 10m'
+      - 'HelmRelease/default/echo dry-run failed: spec.interval: Required value'
+      - 'Helm upgrade failed: upgrade retries exhausted'
+      - 'ComparisonError: failed to load target state'
+      - 'one or more objects failed to apply, reason: admission webhook denied the request'
+    noMatch:
+      - 'Reconciliation finished in 1.2s, next run in 10m'
+      - 'Applied revision: main@sha1:4f2a'
+      - 'Sync operation to 4f2a succeeded'

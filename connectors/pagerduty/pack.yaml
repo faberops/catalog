@@ -1,0 +1,25 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: pagerduty
+  category: connectors
+  version: 2.0.0
+  title: PagerDuty Connector
+  description: Receives PagerDuty v3 webhooks as alert envelopes and posts briefs as incident notes through Events v2.
+  tags:
+    - pagerduty
+    - incident
+    - oncall
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+    - connector.yaml
+  connector:
+    type: pagerduty
+    priority: P1
+    capabilities:
+      - notify
+      - trigger

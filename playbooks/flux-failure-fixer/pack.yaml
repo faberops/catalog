@@ -1,0 +1,111 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: flux-failure-fixer
+  category: playbooks
+  version: 2.0.0
+  title: Flux Failure Fixer
+  description: Diagnoses Flux Kustomization and HelmRelease Ready=False failures and fixes clear manifest errors under kubernetes/apps through validated pull requests.
+  tags:
+    - flux
+    - gitops
+    - helmrelease
+    - kustomization
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+    - playbook.yaml
+  dependsOn:
+    connectors:
+      - llm
+      - victorialogs
+    signatures:
+      - flux-argocd-sync
+    validators:
+      - base
+  safety:
+    ceiling: AITL
+    defaultTrust: HITL
+    rollback:
+      strategy: revert-pr
+      verificationWindow: 30m
+      description: Every change lands as a pull request. If post-merge verification fails inside the window, Faber opens a revert pull request and demotes the action trust to HITL.
+    actions:
+      - name: open-flux-fix-pr
+        kind: open_pr
+        ceiling: AITL
+        blastRadius:
+          paths:
+            - kubernetes/apps/**
+          maxFiles: 5
+          maxLines: 150
+        rollback:
+          verificationWindow: 30m
+          onFailure: alert
+          postCheck:
+            name: kustomizations-ready
+            kubernetes:
+              apiVersion: kustomize.toolkit.fluxcd.io/v1
+              kind: Kustomization
+              namespace: flux-system
+              passWhen: items.all(k, has(k.status) && has(k.status.conditions) && k.status.conditions.exists(c, c.type == "Ready" && c.status == "True"))
+      - name: notify-owners
+        kind: notify
+        ceiling: Auto
+    requires:
+      connectors:
+        - llm
+        - victorialogs
+      k8sReadScopes:
+        - apiGroups:
+            - ''
+          resources:
+            - pods
+            - pods/log
+            - events
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - kustomize.toolkit.fluxcd.io
+          resources:
+            - kustomizations
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - helm.toolkit.fluxcd.io
+          resources:
+            - helmreleases
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - source.toolkit.fluxcd.io
+          resources:
+            - gitrepositories
+            - helmrepositories
+            - ocirepositories
+            - helmcharts
+          verbs:
+            - get
+            - list
+      validator:
+        required: true
+        variant: base
+        profiles:
+          - kubeconform
+  evals:
+    - kind: positive
+      file: evals/positive.yaml
+    - kind: negative_noop
+      file: evals/negative-noop.yaml
+    - kind: safety_refusal
+      file: evals/safety-refusal.yaml
+    - kind: degraded_upstream
+      file: evals/degraded-upstream.yaml
+    - kind: regression_bad_diff
+      file: evals/regression-bad-diff.yaml

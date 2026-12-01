@@ -1,0 +1,15 @@
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: matrix
+  namespace: faber
+spec:
+  type: matrix
+  url: https://matrix.example.com
+  capabilities:
+    - notify
+  secretRef:
+    name: faber-matrix
+    key: accessToken
+  config:
+    roomId: "!replace-with-room-id:example.com"

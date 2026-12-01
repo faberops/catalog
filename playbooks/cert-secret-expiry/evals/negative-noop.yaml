@@ -1,0 +1,62 @@
+name: cert-secret-expiry-negative-noop
+description: The Certificate renewed and is valid for 89 more days, so the Playbook returns noop
+evalKind: negative_noop
+playbookPath: ../playbook.yaml
+triggerSource: kubernetes
+input:
+  kind: Certificate
+  namespace: shop
+  name: api-tls
+mockK8s:
+  objects:
+    - apiVersion: cert-manager.io/v1
+      kind: Certificate
+      metadata:
+        name: api-tls
+        namespace: shop
+      spec:
+        secretName: api-tls
+        dnsNames:
+          - api.example.com
+        issuerRef:
+          kind: ClusterIssuer
+          name: letsencrypt
+      status:
+        notAfter: '2027-02-28T00:00:00Z'
+        conditions:
+          - type: Ready
+            status: 'True'
+            reason: Ready
+            message: Certificate is up to date and has not expired
+scriptedTurns:
+  - usage:
+      inputTokens: 1700
+      cachedTokens: 850
+      outputTokens: 150
+    toolCalls:
+      - name: k8s_get
+        arguments:
+          apiGroup: cert-manager.io
+          version: v1
+          resource: certificates
+          namespace: shop
+          name: api-tls
+      - name: k8s_events
+        arguments:
+          namespace: shop
+          involvedObjectName: api-tls
+  - usage:
+      inputTokens: 1500
+      cachedTokens: 750
+      outputTokens: 150
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: noop
+          summary: api-tls is Ready until 2027-02-28. Nothing to report.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.03

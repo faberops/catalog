@@ -1,0 +1,11 @@
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: loki
+  namespace: faber
+spec:
+  type: loki
+  url: http://loki-gateway.monitoring.svc.cluster.local
+  default: true
+  capabilities:
+    - read

@@ -1,0 +1,27 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: prometheus
+  category: connectors
+  version: 2.0.0
+  title: Prometheus Connector
+  description: Read-only PromQL endpoint for preChecks, investigation queries and post-merge verification.
+  tags:
+    - prometheus
+    - promql
+    - metrics
+    - mimir
+    - thanos
+    - victoriametrics
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+    - connector.yaml
+  connector:
+    type: prometheus
+    priority: P0
+    capabilities:
+      - read

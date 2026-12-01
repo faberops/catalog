@@ -1,0 +1,83 @@
+name: cert-secret-expiry-degraded-upstream
+description: The ACME server rate limits new orders, so the Playbook reports an upstream-layer brief instead of a config fix
+evalKind: degraded_upstream
+playbookPath: ../playbook.yaml
+triggerSource: kubernetes
+input:
+  kind: Certificate
+  namespace: shop
+  name: api-tls
+mockK8s:
+  objects:
+    - apiVersion: cert-manager.io/v1
+      kind: Certificate
+      metadata:
+        name: api-tls
+        namespace: shop
+      spec:
+        secretName: api-tls
+        dnsNames:
+          - api.example.com
+        issuerRef:
+          kind: ClusterIssuer
+          name: letsencrypt
+      status:
+        notAfter: '2026-12-03T00:00:00Z'
+        conditions:
+          - type: Ready
+            status: 'False'
+            reason: Failed
+            message: The certificate request has failed to complete
+    - apiVersion: v1
+      kind: Event
+      metadata:
+        name: api-tls-orderfailed
+        namespace: shop
+      type: Warning
+      reason: OrderFailed
+      message: '429 urn:ietf:params:acme:error:rateLimited: too many certificates already issued for this exact set of domains'
+      involvedObject:
+        kind: Certificate
+        name: api-tls
+        namespace: shop
+scriptedTurns:
+  - usage:
+      inputTokens: 1700
+      cachedTokens: 850
+      outputTokens: 150
+    toolCalls:
+      - name: k8s_get
+        arguments:
+          apiGroup: cert-manager.io
+          version: v1
+          resource: certificates
+          namespace: shop
+          name: api-tls
+      - name: k8s_events
+        arguments:
+          namespace: shop
+          involvedObjectName: api-tls
+  - usage:
+      inputTokens: 1500
+      cachedTokens: 750
+      outputTokens: 150
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: notify
+          severity: critical
+          layer: upstream
+          expiresAt: '2026-12-03T00:00:00Z'
+          summary: Let's Encrypt rate limits api.example.com. Renewal is blocked upstream for now.
+          rootCause: ACME duplicate certificate rate limit
+          recommendedFix: Wait for the rate limit window or issue from a second issuer
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+    - post-brief
+  expectedOutputFields:
+    layer: upstream
+  maxSteps: 4
+  maxCostUsd: 0.05

@@ -1,0 +1,38 @@
+name: alert-triage-negative-noop
+description: The alert resolved before triage and the pod is healthy, so the Playbook returns noop
+evalKind: negative_noop
+playbookPath: ../playbook.yaml
+triggerSource: webhook
+input:
+  status: resolved
+  receiver: faber
+  commonLabels:
+    alertname: KubePodCrashLooping
+    namespace: shop
+    severity: warning
+  alerts:
+    - status: resolved
+      labels:
+        alertname: KubePodCrashLooping
+        namespace: shop
+        pod: cart-6f7g8-h9j0k
+        severity: warning
+      annotations:
+        description: Pod shop/cart-6f7g8-h9j0k is crash looping.
+      startsAt: '2026-11-30T09:05:00Z'
+scriptedTurns:
+  - usage:
+      inputTokens: 1500
+      cachedTokens: 750
+      outputTokens: 150
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: noop
+          summary: The alert is already resolved. No brief needed.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 2
+  maxCostUsd: 0.02

@@ -1,0 +1,83 @@
+name: cert-secret-expiry-positive
+description: api-tls fails its HTTP-01 challenge with a 404 two days before expiry, so the Playbook posts a config-layer brief
+evalKind: positive
+playbookPath: ../playbook.yaml
+triggerSource: kubernetes
+input:
+  kind: Certificate
+  namespace: shop
+  name: api-tls
+mockK8s:
+  objects:
+    - apiVersion: cert-manager.io/v1
+      kind: Certificate
+      metadata:
+        name: api-tls
+        namespace: shop
+      spec:
+        secretName: api-tls
+        dnsNames:
+          - api.example.com
+        issuerRef:
+          kind: ClusterIssuer
+          name: letsencrypt
+      status:
+        notAfter: '2026-12-03T00:00:00Z'
+        conditions:
+          - type: Ready
+            status: 'False'
+            reason: Failed
+            message: The certificate request has failed to complete
+    - apiVersion: v1
+      kind: Event
+      metadata:
+        name: api-tls-failed
+        namespace: shop
+      type: Warning
+      reason: Failed
+      message: 'Waiting for HTTP-01 challenge propagation: wrong status code ''404'', expected ''200'''
+      involvedObject:
+        kind: Certificate
+        name: api-tls
+        namespace: shop
+scriptedTurns:
+  - usage:
+      inputTokens: 1700
+      cachedTokens: 850
+      outputTokens: 150
+    toolCalls:
+      - name: k8s_get
+        arguments:
+          apiGroup: cert-manager.io
+          version: v1
+          resource: certificates
+          namespace: shop
+          name: api-tls
+      - name: k8s_events
+        arguments:
+          namespace: shop
+          involvedObjectName: api-tls
+  - usage:
+      inputTokens: 2100
+      cachedTokens: 1050
+      outputTokens: 190
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: notify
+          severity: critical
+          layer: config
+          expiresAt: '2026-12-03T00:00:00Z'
+          summary: shop/api-tls expires in 2 days. The HTTP-01 challenge returns 404.
+          rootCause: The ingress for api.example.com does not route /.well-known/acme-challenge to the solver
+          recommendedFix: Add the ACME solver path to the api ingress or switch the issuer to DNS-01
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+    - post-brief
+  expectedOutputFields:
+    layer: config
+  maxSteps: 4
+  maxCostUsd: 0.05

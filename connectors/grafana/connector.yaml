@@ -1,0 +1,15 @@
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: grafana
+  namespace: faber
+spec:
+  type: grafana
+  url: http://grafana.monitoring.svc.cluster.local
+  default: true
+  capabilities:
+    - read
+    - trigger
+  secretRef:
+    name: faber-grafana
+    key: serviceAccountToken

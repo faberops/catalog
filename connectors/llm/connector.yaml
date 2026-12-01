@@ -1,0 +1,20 @@
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: llm
+  namespace: faber
+spec:
+  type: llm
+  url: http://litellm.litellm.svc.cluster.local:4000/v1
+  default: true
+  capabilities:
+    - read
+  secretRef:
+    name: faber-llm
+    key: apiKey
+  config:
+    protocol: openai
+    model: replace-with-primary-model
+    fallbackModel: replace-with-fallback-model
+    verifierModel: replace-with-verifier-model
+    reasoningEffort: medium

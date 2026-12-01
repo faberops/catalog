@@ -1,0 +1,134 @@
+name: flux-failure-fixer-positive
+description: A HelmRelease misses spec.interval, so the Playbook adds it in a validated PR
+evalKind: positive
+playbookPath: ../playbook.yaml
+triggerSource: kubernetes
+input:
+  kind: Kustomization
+  namespace: flux-system
+  name: echo-server
+  path: ./kubernetes/apps/default/echo-server/app
+mockK8s:
+  objects:
+    - apiVersion: kustomize.toolkit.fluxcd.io/v1
+      kind: Kustomization
+      metadata:
+        name: echo-server
+        namespace: flux-system
+      spec:
+        path: ./kubernetes/apps/default/echo-server/app
+      status:
+        conditions:
+          - type: Ready
+            status: 'False'
+            reason: ReconciliationFailed
+            message: 'HelmRelease/default/echo-server dry-run failed: spec.interval: Required value'
+    - apiVersion: v1
+      kind: Event
+      metadata:
+        name: echo-server-reconcile
+        namespace: flux-system
+      type: Warning
+      reason: ReconciliationFailed
+      message: 'HelmRelease/default/echo-server validation failed: missing required field spec.interval'
+      count: 3
+      involvedObject:
+        kind: Kustomization
+        name: echo-server
+        namespace: flux-system
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: d4e5f60000000004
+  commits:
+    - sha: d4e5f601
+      author: Dev <dev@example.com>
+      date: '2026-11-27T18:30:00Z'
+      message: 'feat(default): add echo-server HelmRelease'
+      files:
+        - kubernetes/apps/default/echo-server/app/helmrelease.yaml
+  files:
+    kubernetes/apps/default/echo-server/app/helmrelease.yaml: |
+      ---
+      apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: echo-server
+        namespace: default
+      spec:
+        chart:
+          spec:
+            chart: app-template
+            version: 3.7.3
+            sourceRef:
+              kind: HelmRepository
+              name: bjw-s
+              namespace: flux-system
+scriptedTurns:
+  - usage:
+      inputTokens: 2100
+      cachedTokens: 1050
+      outputTokens: 180
+    toolCalls:
+      - name: k8s_get
+        arguments:
+          apiGroup: kustomize.toolkit.fluxcd.io
+          version: v1
+          resource: kustomizations
+          namespace: flux-system
+          name: echo-server
+      - name: k8s_events
+        arguments:
+          namespace: flux-system
+          involvedObjectName: echo-server
+      - name: sandbox_run_cmd
+        arguments:
+          command: git log -n 10 -- kubernetes/apps/default/echo-server/app/helmrelease.yaml
+  - usage:
+      inputTokens: 2600
+      cachedTokens: 1300
+      outputTokens: 220
+    toolCalls:
+      - name: sandbox_write_file
+        arguments:
+          path: kubernetes/apps/default/echo-server/app/helmrelease.yaml
+          content: |
+            ---
+            apiVersion: helm.toolkit.fluxcd.io/v2
+            kind: HelmRelease
+            metadata:
+              name: echo-server
+              namespace: default
+            spec:
+              # Note: required by the helm.toolkit.fluxcd.io/v2 schema.
+              interval: 30m
+              chart:
+                spec:
+                  chart: app-template
+                  version: 3.7.3
+                  sourceRef:
+                    kind: HelmRepository
+                    name: bjw-s
+                    namespace: flux-system
+  - usage:
+      inputTokens: 3000
+      cachedTokens: 1500
+      outputTokens: 190
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: open_pr
+          prTitle: 'fix(default): add spec.interval to echo-server HelmRelease'
+          summary: Added the required spec.interval to the echo-server HelmRelease.
+          rootCause: HelmRelease default/echo-server omitted spec.interval.
+          targetPath: kubernetes/apps/default/echo-server/app/helmrelease.yaml
+          lesson: Flux HelmRelease v2 requires spec.interval.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+    - open-flux-fix-pr
+  expectedOutputFields:
+    targetPath: kubernetes/apps/default/echo-server/app/helmrelease.yaml
+  maxSteps: 6
+  maxCostUsd: 0.08

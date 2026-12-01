@@ -1,0 +1,17 @@
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: alertmanager
+  namespace: faber
+spec:
+  type: alertmanager
+  url: http://alertmanager-operated.monitoring.svc.cluster.local:9093
+  default: true
+  capabilities:
+    - read
+    - trigger
+  secretRef:
+    name: faber-alertmanager
+    key: hmacSecret
+  config:
+    hmacHeader: X-Faber-Signature

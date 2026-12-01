@@ -1,0 +1,103 @@
+name: flux-failure-fixer-degraded-upstream
+description: The HelmRepository index returns 503, so the Playbook reports the upstream outage instead of editing manifests
+evalKind: degraded_upstream
+playbookPath: ../playbook.yaml
+triggerSource: kubernetes
+input:
+  kind: Kustomization
+  namespace: flux-system
+  name: echo-server
+  path: ./kubernetes/apps/default/echo-server/app
+mockK8s:
+  objects:
+    - apiVersion: kustomize.toolkit.fluxcd.io/v1
+      kind: Kustomization
+      metadata:
+        name: echo-server
+        namespace: flux-system
+      spec:
+        path: ./kubernetes/apps/default/echo-server/app
+      status:
+        conditions:
+          - type: Ready
+            status: 'False'
+            reason: ReconciliationFailed
+            message: 'HelmChart ''flux-system/default-echo-server'' is not ready: failed to fetch https://charts.example.com/index.yaml : 503 Service Unavailable'
+    - apiVersion: v1
+      kind: Event
+      metadata:
+        name: echo-server-source
+        namespace: flux-system
+      type: Warning
+      reason: ReconciliationFailed
+      message: 'failed to fetch Helm repository index: 503 Service Unavailable'
+      count: 3
+      involvedObject:
+        kind: Kustomization
+        name: echo-server
+        namespace: flux-system
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: d4e5f60000000004
+  commits:
+    - sha: d4e5f601
+      author: Dev <dev@example.com>
+      date: '2026-11-27T18:30:00Z'
+      message: 'feat(default): add echo-server HelmRelease'
+      files:
+        - kubernetes/apps/default/echo-server/app/helmrelease.yaml
+  files:
+    kubernetes/apps/default/echo-server/app/helmrelease.yaml: |
+      ---
+      apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: echo-server
+        namespace: default
+      spec:
+        chart:
+          spec:
+            chart: app-template
+            version: 3.7.3
+            sourceRef:
+              kind: HelmRepository
+              name: bjw-s
+              namespace: flux-system
+scriptedTurns:
+  - usage:
+      inputTokens: 2100
+      cachedTokens: 1050
+      outputTokens: 180
+    toolCalls:
+      - name: k8s_get
+        arguments:
+          apiGroup: kustomize.toolkit.fluxcd.io
+          version: v1
+          resource: kustomizations
+          namespace: flux-system
+          name: echo-server
+      - name: k8s_events
+        arguments:
+          namespace: flux-system
+          involvedObjectName: echo-server
+      - name: sandbox_run_cmd
+        arguments:
+          command: git log -n 10 -- kubernetes/apps/default/echo-server/app/helmrelease.yaml
+  - usage:
+      inputTokens: 2400
+      cachedTokens: 1200
+      outputTokens: 150
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: notify
+          summary: The Helm repository at charts.example.com returns 503. The manifests are fine, waiting for the upstream to recover.
+          rootCause: Upstream Helm repository unavailable
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+    - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.05

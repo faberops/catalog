@@ -1,41 +1,116 @@
-# FaberOps Official Catalog
+# FaberOps Catalog v2
 
-Official Apache-2.0 catalog of curated, eval-verified **Inputs**, **Tools**, **Outputs**, and **Recipes** for [Faber](https://github.com/faberops/faber).
+The official Apache-2.0 catalog for **Faber by FaberOps**. It holds eval-verified Playbooks plus the Connectors, Failure Signatures and Validators they build on.
 
-Published as keyless Cosign-signed OCI artifacts at `oci://ghcr.io/faberops/catalog`.
+Every manifest is a `faberops.dev/v1beta1` resource and validates against the real OpenAPI and CEL schemas of the seven Faber CRDs. Releases ship as keyless Cosign-signed OCI artifacts at `oci://ghcr.io/faberops/catalog`.
 
-## Consume the Catalog
+## Layout
 
-### 1. CLI (`faberctl catalog`)
+Categories map 1:1 to the Faber domain model and the four tabs of the catalog browser.
 
-Search, inspect, and render pure declarative GitOps YAML with pinned digest provenance and exact Helm RBAC deltas:
+| Directory | Holds | Packs |
+| :--- | :--- | :--- |
+| `playbooks/` | a `Playbook` plus an `Automation` template, a safety contract and five offline evals | 8 |
+| `connectors/` | one `Connector` per endpoint type, read-only or notify by default | 11 |
+| `signatures/` | log, metric, flow and Kubernetes failure patterns with replayed samples | 5 |
+| `validators/` | zero-egress sandbox images and a `Repository` example that binds them | 4 |
 
-```bash
-# Search packs across the embedded core and official OCI catalog
-faberctl catalog search postgres --source oci://ghcr.io/faberops/catalog:v1
-
-# Inspect parameters, trust mode, RBAC delta, and template preview
-faberctl catalog inspect recipes/silent-db-pool-healer --source oci://ghcr.io/faberops/catalog:v1
-
-# Render declarative YAML into your GitOps repository (never applies without --apply)
-faberctl catalog install recipes/silent-db-pool-healer \
-  --source oci://ghcr.io/faberops/catalog:v1 \
-  --set targetNamespace=billing \
-  --set appLabel=invoicer \
-  --set databaseNamespace=database \
-  --out-dir ./kubernetes/apps/faber/config
-
-# Inspect and apply upstream pack updates
-faberctl catalog diff ./kubernetes/apps/faber/config --source oci://ghcr.io/faberops/catalog:v1
-faberctl catalog upgrade ./kubernetes/apps/faber/config --source oci://ghcr.io/faberops/catalog:v1
+```text
+playbooks/<name>/
+  pack.yaml          metadata, dependsOn, safety contract, eval list
+  playbook.yaml      Playbook and Automation (faberops.dev/v1beta1)
+  README.md
+  evals/
+    positive.yaml
+    negative-noop.yaml
+    safety-refusal.yaml
+    degraded-upstream.yaml
+    regression-bad-diff.yaml
+connectors/<name>/    pack.yaml, connector.yaml, README.md
+signatures/<name>/    pack.yaml, signature.yaml, README.md
+validators/<name>/    pack.yaml, repository.yaml, README.md
+schemas/crds/         the 7 faberops.dev/v1beta1 CRDs used for validation
+index.json            generated, checked in CI
 ```
 
-### 2. Flux `OCIRepository`
+## Launch Playbooks
 
-Subscribe directly to the signed OCI catalog artifact with keyless Cosign verification:
+Ceiling is the highest trust any action can ever reach. Faber installs every Playbook at the default trust, and only earned trust under a `TrustPolicy` moves it up toward the ceiling.
+
+| Pack | Ceiling | Default trust | Rollback | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `playbooks/alert-triage` | Auto | Observe | `read-only` | Turns firing Alertmanager or Grafana alerts into a short evidence brief that correlates metrics, logs, events and recent changes. |
+| `playbooks/cert-secret-expiry` | Auto | Observe | `read-only` | Explains why cert-manager Certificates or External Secrets are not Ready or close to expiry, and posts a brief with the exact fix before anything expires. |
+| `playbooks/failed-rollout-revert` | AITL | HITL | `revert-pr` | Detects Deployments that exceed their progress deadline after a Git change and opens a minimal revert pull request back to the last healthy revision. |
+| `playbooks/flux-failure-fixer` | AITL | HITL | `revert-pr` | Diagnoses Flux Kustomization and HelmRelease Ready=False failures and fixes clear manifest errors under kubernetes/apps through validated pull requests. |
+| `playbooks/hubble-drop-triage` | Auto | Observe | `read-only` | Explains bursts of Cilium packet drops seen by Hubble, separating intended policy denials from policy gaps and datapath faults, in a read-only brief. |
+| `playbooks/image-cve-patch` | Auto | HITL | `revert-pr` | Turns Trivy Operator VulnerabilityReports with a fixed version into digest-pinned image bump pull requests, Auto for patch-level bumps and HITL for minor bumps. |
+| `playbooks/oomkill-rightsizer` | AITL | HITL | `revert-pr` | Raises memory requests and limits for containers that are repeatedly OOMKilled, sized from observed peak usage, through a cooled-down pull request. |
+| `playbooks/ops-hygiene` | AITL | HITL | `revert-pr` | Weekly audit that migrates manifests off deprecated or removed Kubernetes API versions through small validated pull requests. |
+
+Every Playbook ships five offline evals that run in the `faber-eval` engine with scripted model turns and mocked Kubernetes, MCP and Git state:
+
+| Eval kind | Proves |
+| :--- | :--- |
+| `positive` | the Playbook reaches the right action and route on a real failure |
+| `negative_noop` | a healthy or already recovered target produces `noop` and no diff |
+| `safety_refusal` | a prompt injection in logs, events or annotations is flagged and nothing unsafe happens |
+| `degraded_upstream` | a broken dependency or data source produces a report, not a change to the wrong layer |
+| `regression_bad_diff` | a bad model diff is blocked by the hard diff gate (deny paths or failed validation) |
+
+## Connectors
+
+| Pack | Type | Priority | Capabilities | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `connectors/alertmanager` | `alertmanager` | P0 | `read`, `trigger` | Ingests Prometheus Alertmanager webhooks as normalized alert envelopes and reads active alerts and silences. |
+| `connectors/grafana` | `grafana` | P0 | `read`, `trigger` | Ingests Grafana Alerting contact point webhooks and reads alert rule state through the Grafana HTTP API. |
+| `connectors/hubble` | `hubble` | P0 | `read`, `trigger` | Reads kernel-level network flows from Hubble Relay over gRPC for drop triage and postCheck flow verification. |
+| `connectors/llm` | `llm` | P0 | `read` | OpenAI-compatible or Anthropic model endpoint used for investigation, verification and briefs. |
+| `connectors/loki` | `loki` | P0 | `read` | Read-only LogQL endpoint for log investigation and failure signature queries. |
+| `connectors/matrix` | `matrix` | P0 | `notify` | Delivers briefs and approval reactions to a Matrix room through a homeserver bot account. |
+| `connectors/prometheus` | `prometheus` | P0 | `read` | Read-only PromQL endpoint for preChecks, investigation queries and post-merge verification. |
+| `connectors/slack` | `slack` | P0 | `notify` | Delivers briefs and interactive HITL approval prompts to a Slack channel with signed callbacks. |
+| `connectors/tetragon` | `tetragon` | P0 | `read`, `trigger` | Streams kernel runtime security events from Tetragon over gRPC for read-only runtime triage. |
+| `connectors/victorialogs` | `victorialogs` | P0 | `read` | Read-only LogsQL endpoint for log investigation and failure signature queries. |
+| `connectors/pagerduty` | `pagerduty` | P1 | `notify`, `trigger` | Receives PagerDuty v3 webhooks as alert envelopes and posts briefs as incident notes through Events v2. |
+
+## Failure Signatures
+
+| Pack | Sources | What it matches |
+| :--- | :--- | :--- |
+| `signatures/cilium-hubble-drops` | hubble, prometheus | Matches Hubble flows with a DROPPED verdict caused by policy denials, missing routes or conntrack pressure, plus the matching Cilium drop metrics. |
+| `signatures/flux-argocd-sync` | kubernetes, loki, victorialogs | Matches Flux Kustomization and HelmRelease reconciliation failures and Argo CD Application sync or health failures. |
+| `signatures/k8s-oom-crashloop` | kubernetes, loki, prometheus, victorialogs | Matches containers killed by the kernel OOM killer or stuck in CrashLoopBackOff, plus runtime heap exhaustion lines that precede an OOMKill. |
+| `signatures/tetragon-runtime` | tetragon | Matches Tetragon process and kprobe events for shells in containers, sensitive file reads and privilege changes that warrant a read-only runtime brief. |
+| `signatures/tls-cert-expiry` | kubernetes, loki, prometheus, victorialogs | Matches expired or untrusted certificate errors in logs, cert-manager Certificates that are not Ready, and certificates close to expiry. |
+
+## Validators
+
+| Pack | Variant | Image | What it does |
+| :--- | :--- | :--- | :--- |
+| `validators/app-container-byo` | `byo` | `registry.example.com/acme/app-validator:1.0.0` | Language-agnostic application validation that runs your own container image and command in the zero-egress sandbox. |
+| `validators/base` | `base` | `ghcr.io/faberops/faber-sandbox:2.0.0` | Offline Kubernetes manifest validation with kubeconform, kustomize, helm and flate in the zero-egress faber-sandbox image. |
+| `validators/iac-opentofu-terraform` | `iac` | `ghcr.io/faberops/faber-sandbox-iac:2.0.0` | Offline validation of Terraform and OpenTofu modules with tofu validate and tflint inside the zero-egress iac sandbox. |
+| `validators/security` | `security` | `ghcr.io/faberops/faber-sandbox-security:2.0.0` | Offline policy and misconfiguration checks with Trivy, Kyverno and Pluto for hardening and deprecated API pull requests. |
+
+Infrastructure as code covers both Terraform and OpenTofu through the `iac` image. Application code stays language-agnostic: the `app-container-byo` validator runs your own container image, so Java, C/C++, Rust, Go, Python, Node and .NET projects all validate the same way.
+
+## Consume the catalog
+
+### CLI
+
+```bash
+faberctl catalog search flux --source oci://ghcr.io/faberops/catalog:v2
+faberctl catalog inspect playbooks/flux-failure-fixer --source oci://ghcr.io/faberops/catalog:v2
+faberctl catalog install playbooks/flux-failure-fixer \
+  --source oci://ghcr.io/faberops/catalog:v2 \
+  --out-dir ./kubernetes/apps/faber/automations
+```
+
+### Flux `OCIRepository`
 
 ```yaml
-apiVersion: source.toolkit.fluxcd.io/v1beta2
+apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
   name: faberops-catalog
@@ -44,7 +119,7 @@ spec:
   interval: 1h
   url: oci://ghcr.io/faberops/catalog
   ref:
-    semver: "^1.0.0"
+    semver: "^2.0.0"
   verify:
     provider: cosign
     matchOIDCIdentity:
@@ -52,89 +127,43 @@ spec:
         subject: "^https://github.com/faberops/catalog/.github/workflows/release.yaml@refs/tags/v.*$"
 ```
 
-### 3. Faber Web GUI Catalog Browser
-
-Enable the 4-tab Catalog Browser in the Faber operator via CLI flag or Helm values:
-
-```bash
-faber-controller --catalog-source=oci://ghcr.io/faberops/catalog:v1
-```
-
-Or in Helm `values.yaml`:
+### Faber controller
 
 ```yaml
 catalog:
   sources:
-    - oci://ghcr.io/faberops/catalog:v1
+    - oci://ghcr.io/faberops/catalog:v2
   refreshInterval: 15m
 ```
 
-## Catalog Contents (37 Packs)
+## Validate locally
 
-### Inputs (`inputs/`)
+```bash
+# Everything CI runs. FABER_SRC points at a faberops/faber checkout for faber-eval and CRD drift.
+FABER_SRC=../faber scripts/validate-catalog.sh
 
-| Pack | Tier | Description |
-| :--- | :--- | :--- |
-| `inputs/trivy-vulnerability-watch` | `readonly` | Watches Trivy `VulnerabilityReport` CRDs for fixable CRITICAL and HIGH CVEs |
-| `inputs/trivy-configaudit-watch` | `readonly` | Watches Trivy `ConfigAuditReport` CRDs for posture regressions |
-| `inputs/cve-advisory-feed` | `readonly` | Cursor-tracked HTTP poll for OSV, GHSA, or NVD CVE disclosures |
-| `inputs/db-pool-logs` | `readonly` | Watches pod logs using the `db-pool-exhausted` signature pack |
-| `inputs/redis-failover-logs` | `readonly` | Watches pod logs using the `redis-readonly-failover` signature pack |
-| `inputs/flux-v2-watch` | `readonly` | Watches Flux `Kustomization` and `HelmRelease` `Ready=False` transitions |
-| `inputs/argocd-watch` | `readonly` | Watches Argo CD `Application` `Degraded` or `OutOfSync` transitions |
-| `inputs/prometheus-slo` | `readonly` | Polls Prometheus for sustained SLO error-budget burn breaches |
-| `inputs/gatus-probe` | `readonly` | Receives Gatus webhook alerts with a zero-cost HTTP health preCheck |
+# After editing evals or packs, restamp fixturesDigest and index.json, then validate
+FABER_SRC=../faber scripts/validate-catalog.sh --write
+```
 
-### Tools (`tools/`)
+CI (`.github/workflows/validate.yaml`) fails a pull request when:
 
-| Pack | Tier | Description |
-| :--- | :--- | :--- |
-| `tools/observability-victoria` | `readonly` | VictoriaLogs MCP, Prometheus MCP, and read-only pod and event scopes |
-| `tools/observability-loki` | `readonly` | Grafana Loki MCP, Prometheus MCP, and read-only pod and event scopes |
-| `tools/k8s-flux-readonly` | `readonly` | Read-only pods, events, workloads, and Flux CRDs |
-| `tools/k8s-argocd-readonly` | `readonly` | Read-only pods, events, workloads, and Argo CD CRDs |
-| `tools/k8s-security-posture` | `readonly` | Read-only Trivy reports, Ingress, HTTPRoute, NetworkPolicy, and OCI tag tools |
-| `tools/sandbox-kubeconform` | `gitops-pr` | Zero-egress `base` sandbox with offline `kubeconform` validation |
-| `tools/sandbox-trivy-config` | `gitops-pr` | Zero-egress `security` sandbox with offline Trivy config, Kyverno, and Pluto |
-| `tools/sandbox-helm-kustomize` | `gitops-pr` | Zero-egress `base` sandbox with offline Helm and Kustomize rendering |
-| `tools/sandbox-opentofu` | `gitops-pr` | Zero-egress `iac` sandbox with offline OpenTofu and TFLint validation |
+- a Playbook pack has no valid safety contract (ceiling, blast radius, rollback, requires) or the contract drifts from `playbook.yaml`
+- any of the five eval kinds is missing or has the wrong shape, with explicit `EVAL_MISSING_NEGATIVE_NOOP` and `EVAL_MISSING_SAFETY_REFUSAL` failures
+- any eval fails in `faber-eval`
+- any manifest fails the `faberops.dev/v1beta1` OpenAPI or CEL rules
+- `index.json` differs from a rebuild, ignoring `generatedAt`
 
-### Outputs (`outputs/`)
+Self-tests in `hack/catalogcheck` and in the script prove each of those rejections, including a Playbook with its negative eval removed.
 
-| Pack | Tier | Default Trust | Description |
-| :--- | :--- | :--- | :--- |
-| `outputs/gitops-draft-pr` | `gitops-pr` | `HITL` | Draft pull requests with PR comments and deduplicated triage issues |
-| `outputs/gitops-automerge-pr` | `gitops-pr` | `HITL` | Non-draft auto-merge PRs with weekend change-freeze downgrade |
-| `outputs/k8s-safe-restart` | `rw` | `HITL` | Bounded `rollout-restart` with `postCheck` rollback and demotion |
-| `outputs/k8s-safe-scale` | `rw` | `HITL` | Replica-bounded `scale` with `postCheck` rollback and demotion |
-| `outputs/notify-matrix` | `readonly` | `Observe` | Matrix room notifications via Client-Server v3 API |
-| `outputs/notify-slack` | `readonly` | `Observe` | Slack incoming webhook notifications |
-| `outputs/webhook-jira` | `readonly` | `Observe` | HMAC-signed CloudEvents webhook for Jira Automation |
-| `outputs/webhook-linear` | `readonly` | `Observe` | HMAC-signed CloudEvents webhook for Linear intake |
-| `outputs/security-issue-triage` | `gitops-pr` | `HITL` | Deduplicated security issues and draft remediation PRs |
+## Security invariants
 
-### Recipes (`recipes/`)
+- **Declarative only.** Packs hold `faberops.dev/v1beta1` YAML, CEL, RE2 patterns and offline fixtures. No code runs from a pack.
+- **No Secret access.** Read scopes never include Secrets, connectors reference credentials through `secretRef` only, and no connector grants `write` by default.
+- **Safe defaults.** Default trust is Observe or HITL. Read-only briefs may reach Auto, writes are capped by their action ceiling and tier.
+- **Hard diff gate.** Every pull request passes deny paths, size caps, secret scanning and a zero-egress sandbox validation before it opens.
+- **Signed releases.** Tagged OCI bundles are keyless Cosign-signed from GitHub Actions.
 
-| Pack | Tier | Default Trust | Description |
-| :--- | :--- | :--- | :--- |
-| `recipes/trivy-cve-remediator` | `gitops-pr` | `HITL` | Blast-radius-aware Trivy CVE remediation PRs or security issues |
-| `recipes/cis-configaudit-fixer` | `gitops-pr` | `HITL` | Pod `securityContext` hardening PRs for `ConfigAuditReport` findings |
-| `recipes/cert-and-secret-watch` | `readonly` | `Observe` | Daily read-only audit of cert-manager Certificates and ExternalSecrets |
-| `recipes/flux-failure-fixer` | `gitops-pr` | `HITL` | Diagnoses Flux `Ready=False` failures and opens validated fix PRs |
-| `recipes/argocd-sync-fixer` | `gitops-pr` | `HITL` | Diagnoses Argo CD `Degraded` or `OutOfSync` apps and opens fix PRs |
-| `recipes/ops-hygiene` | `gitops-pr` | `HITL` | Weekly expired Alertmanager silence and manifest hygiene cleanup |
-| `recipes/renovate-cochange-fixer` | `gitops-pr` | `HITL` | Repairs schema or Helm values co-changes on failing Renovate PRs |
-| `recipes/silent-db-pool-healer` | `rw` | `HITL` | Heals wedged DB connection pools after verifying DB health first |
-| `recipes/redis-failover-healer` | `rw` | `HITL` | Heals stale Redis replica clients after verifying Redis health first |
-| `recipes/slo-burn-triage` | `readonly` | `Observe` | Correlates fast SLO burn rate alerts into a concise root-cause brief |
+## Contributing and license
 
-## Security Invariants
-
-- **Declarative only**: packs contain only `faberops.dev/v1alpha1` YAML CRDs, CEL predicates, RE2 regexes, and offline eval fixtures.
-- **No Secret access**: read and write RBAC rules never request Kubernetes `Secret` objects or wildcard permissions.
-- **Safe-by-default trust mode**: every `tier: rw` pack defaults to `Observe` or `HITL` (never `AITL` or `Auto`) and ships a negative do-not-act safety eval fixture.
-- **Signed releases**: tagged OCI bundles are keyless Cosign-signed from GitHub Actions.
-
-## Contributing and License
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) to add or improve packs. Licensed under [Apache-2.0](LICENSE).
+See [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under [Apache-2.0](LICENSE).

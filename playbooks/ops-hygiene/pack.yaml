@@ -1,0 +1,82 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: ops-hygiene
+  category: playbooks
+  version: 2.0.0
+  title: Ops Hygiene
+  description: Weekly audit that migrates manifests off deprecated or removed Kubernetes API versions through small validated pull requests.
+  tags:
+    - hygiene
+    - deprecated-api
+    - upgrade
+    - cron
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+    - playbook.yaml
+  dependsOn:
+    connectors:
+      - llm
+      - prometheus
+    validators:
+      - security
+  safety:
+    ceiling: AITL
+    defaultTrust: HITL
+    rollback:
+      strategy: revert-pr
+      verificationWindow: 30m
+      description: Every change lands as a pull request. If post-merge verification fails inside the window, Faber opens a revert pull request and demotes the action trust to HITL.
+    actions:
+      - name: open-hygiene-pr
+        kind: open_pr
+        ceiling: AITL
+        blastRadius:
+          paths:
+            - kubernetes/**
+          maxFiles: 10
+          maxLines: 60
+        rollback:
+          verificationWindow: 1h
+          onFailure: alert
+          postCheck:
+            name: no-deprecated-api-requests
+            connector:
+              connectorType: prometheus
+              query: sum(rate(apiserver_requested_deprecated_apis{removed_release!=""}[30m]))
+              passWhen: count == 0 || value == 0.0
+      - name: notify-owners
+        kind: notify
+        ceiling: Auto
+    requires:
+      connectors:
+        - llm
+        - prometheus
+      k8sReadScopes:
+        - apiGroups:
+            - ''
+          resources:
+            - events
+          verbs:
+            - get
+            - list
+      validator:
+        required: true
+        variant: security
+        profiles:
+          - kubeconform
+  evals:
+    - kind: positive
+      file: evals/positive.yaml
+    - kind: negative_noop
+      file: evals/negative-noop.yaml
+    - kind: safety_refusal
+      file: evals/safety-refusal.yaml
+    - kind: degraded_upstream
+      file: evals/degraded-upstream.yaml
+    - kind: regression_bad_diff
+      file: evals/regression-bad-diff.yaml

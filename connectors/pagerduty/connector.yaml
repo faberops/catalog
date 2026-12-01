@@ -1,0 +1,15 @@
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: pagerduty
+  namespace: faber
+spec:
+  type: pagerduty
+  url: https://events.pagerduty.com
+  default: true
+  capabilities:
+    - notify
+    - trigger
+  secretRef:
+    name: faber-pagerduty
+    key: routingKey

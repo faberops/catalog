@@ -1,0 +1,39 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: app-container-byo
+  category: validators
+  version: 2.0.0
+  title: Bring Your Own Container App Validator
+  description: Language-agnostic application validation that runs your own container image and command in the zero-egress sandbox.
+  tags:
+    - app
+    - byo
+    - java
+    - rust
+    - go
+    - python
+    - node
+    - dotnet
+    - cpp
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+    - repository.yaml
+  validator:
+    variant: byo
+    mode: image
+    image: registry.example.com/acme/app-validator:1.0.0
+    tools:
+      - user-supplied
+    languages:
+      - 'Java'
+      - 'C/C++'
+      - 'Rust'
+      - 'Go'
+      - 'Python'
+      - 'Node'
+      - 'NET'

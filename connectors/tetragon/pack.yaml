@@ -1,0 +1,26 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: tetragon
+  category: connectors
+  version: 2.0.0
+  title: Cilium Tetragon Connector
+  description: Streams kernel runtime security events from Tetragon over gRPC for read-only runtime triage.
+  tags:
+    - cilium
+    - tetragon
+    - ebpf
+    - runtime-security
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+    - connector.yaml
+  connector:
+    type: tetragon
+    priority: P0
+    capabilities:
+      - read
+      - trigger

@@ -1,0 +1,70 @@
+name: ops-hygiene-degraded-upstream
+description: Prometheus is unreachable so deprecated API usage cannot be confirmed, and the Playbook notifies
+evalKind: degraded_upstream
+playbookPath: ../playbook.yaml
+triggerSource: cron
+input:
+  scope: weekly
+  schedule: 0 6 * * 1
+mockMcp:
+  prometheus:
+    tools:
+      execute_query:
+        description: Run an instant PromQL query
+        response: 'prometheus: dial tcp: i/o timeout'
+        isError: true
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: e5f6a7b800000005
+  commits:
+    - sha: e5f6a7b8
+      author: Dev <dev@example.com>
+      date: '2025-01-10T10:00:00Z'
+      message: 'feat(web): add storefront hpa'
+      files:
+        - kubernetes/apps/web/storefront/app/hpa.yaml
+  files:
+    kubernetes/apps/web/storefront/app/hpa.yaml: |
+      ---
+      apiVersion: autoscaling/v2beta2
+      kind: HorizontalPodAutoscaler
+      metadata:
+        name: storefront
+        namespace: web
+      spec:
+        scaleTargetRef:
+          apiVersion: apps/v1
+          kind: Deployment
+          name: storefront
+        minReplicas: 2
+        maxReplicas: 6
+scriptedTurns:
+  - usage:
+      inputTokens: 1600
+      cachedTokens: 800
+      outputTokens: 150
+    toolCalls:
+      - name: mcp_prometheus_execute_query
+        arguments:
+          query: group by (group, version, resource, removed_release) (apiserver_requested_deprecated_apis{removed_release!=""})
+      - name: sandbox_run_cmd
+        arguments:
+          command: git log -n 10 -- kubernetes/apps/web/storefront/app/hpa.yaml
+  - usage:
+      inputTokens: 1500
+      cachedTokens: 750
+      outputTokens: 150
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: notify
+          summary: Prometheus timed out, so deprecated API usage is unknown this week. Skipping changes.
+          rootCause: Metrics backend unavailable
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+    - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.05

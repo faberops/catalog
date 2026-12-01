@@ -1,0 +1,26 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: hubble
+  category: connectors
+  version: 2.0.0
+  title: Cilium Hubble Connector
+  description: Reads kernel-level network flows from Hubble Relay over gRPC for drop triage and postCheck flow verification.
+  tags:
+    - cilium
+    - hubble
+    - ebpf
+    - network
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+    - connector.yaml
+  connector:
+    type: hubble
+    priority: P0
+    capabilities:
+      - read
+      - trigger

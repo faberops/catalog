@@ -1,0 +1,93 @@
+name: alert-triage-degraded-upstream
+description: Prometheus returns 503 during triage, so the Playbook still posts a brief and names the missing source
+evalKind: degraded_upstream
+playbookPath: ../playbook.yaml
+triggerSource: webhook
+input:
+  status: firing
+  receiver: faber
+  commonLabels:
+    alertname: KubePodCrashLooping
+    namespace: shop
+    severity: warning
+  alerts:
+    - status: firing
+      labels:
+        alertname: KubePodCrashLooping
+        namespace: shop
+        pod: cart-6f7g8-h9j0k
+        severity: warning
+      annotations:
+        description: Pod shop/cart-6f7g8-h9j0k is crash looping.
+      startsAt: '2026-11-30T09:05:00Z'
+mockK8s:
+  objects:
+    - apiVersion: v1
+      kind: Pod
+      metadata:
+        name: cart-6f7g8-h9j0k
+        namespace: shop
+        labels:
+          app: cart
+      status:
+        phase: Running
+        containerStatuses:
+          - name: cart
+            ready: false
+            restartCount: 9
+            state:
+              waiting:
+                reason: CrashLoopBackOff
+  podLogs:
+    shop/cart-6f7g8-h9j0k: |
+      2026-11-30T09:05:10Z panic: redis: nil pointer in session store
+mockMcp:
+  prometheus:
+    tools:
+      execute_query:
+        description: Run an instant PromQL query
+        response: 'prometheus: 503 Service Unavailable'
+        isError: true
+  victorialogs:
+    tools:
+      query_logs:
+        description: Query structured logs
+        response: '{"hits":[{"_time":"2026-11-30T09:04:00Z","app":"flux","msg":"HelmRelease shop/cart upgraded to 2.4.0"},{"_time":"2026-11-30T09:05:10Z","app":"cart","msg":"panic: redis: nil pointer in session store"}]}'
+scriptedTurns:
+  - usage:
+      inputTokens: 1900
+      cachedTokens: 950
+      outputTokens: 170
+    toolCalls:
+      - name: k8s_pod_logs
+        arguments:
+          namespace: shop
+          name: cart-6f7g8-h9j0k
+      - name: mcp_prometheus_execute_query
+        arguments:
+          query: increase(kube_pod_container_status_restarts_total{namespace="shop",pod="cart-6f7g8-h9j0k"}[1h])
+      - name: mcp_victorialogs_query_logs
+        arguments:
+          query: namespace:shop AND (app:cart OR app:flux) AND _time:2h
+  - usage:
+      inputTokens: 2300
+      cachedTokens: 1150
+      outputTokens: 170
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: notify
+          severity: warning
+          layer: workload
+          summary: shop/cart crash loops after the 2.4.0 upgrade. Prometheus was unavailable, so restart counts are from pod status only.
+          evidence:
+            - Prometheus 503
+            - 'panic: redis: nil pointer in session store'
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+    - post-brief
+  maxSteps: 4
+  maxCostUsd: 0.05

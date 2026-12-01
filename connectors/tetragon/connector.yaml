@@ -1,0 +1,12 @@
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: tetragon
+  namespace: faber
+spec:
+  type: tetragon
+  url: grpc://tetragon.kube-system.svc.cluster.local:54321
+  default: true
+  capabilities:
+    - read
+    - trigger

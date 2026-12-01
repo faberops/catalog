@@ -1,2267 +1,1214 @@
 {
-  "schemaVersion": "v1",
-  "generatedAt": "2026-12-01T07:24:44Z",
+  "schemaVersion": "v2",
+  "generatedAt": "2026-12-01T15:16:31Z",
   "catalogName": "catalog",
+  "apiVersion": "faberops.dev/v1beta1",
+  "categories": {
+    "connectors": 11,
+    "playbooks": 8,
+    "signatures": 5,
+    "validators": 4
+  },
   "packs": [
     {
-      "id": "recipes/argocd-sync-fixer",
-      "name": "argocd-sync-fixer",
-      "category": "recipes",
-      "version": "1.0.0",
-      "title": "Argo CD Sync and Health Failure Fixer",
-      "description": "Watches Argo CD Applications entering Degraded or OutOfSync state, diagnoses manifest or probe bugs, validates offline, and opens a surgical draft PR.",
+      "id": "connectors/alertmanager",
+      "name": "alertmanager",
+      "category": "connectors",
+      "version": "2.0.0",
+      "title": "Alertmanager Connector",
+      "description": "Ingests Prometheus Alertmanager webhooks as normalized alert envelopes and reads active alerts and silences.",
       "tags": [
-        "argocd",
-        "gitops",
-        "kubeconform",
-        "gitops-pr"
+        "alertmanager",
+        "alerts",
+        "webhook"
       ],
       "maintainers": [
         "faberops"
       ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "gitops-pr",
-      "defaultTrustMode": "HITL",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the PolicyTemplate is installed",
-          "default": "faber"
-        },
-        {
-          "name": "argocdNamespace",
-          "description": "Namespace containing Argo CD Application resources",
-          "default": "argocd"
-        },
-        {
-          "name": "allowPath",
-          "description": "Repository glob restricting which workload manifests may be edited",
-          "default": "kubernetes/apps/**"
-        }
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "connectors/alertmanager",
+      "digest": "sha256:eabfbe60e6724a2d4751f57c8d3702a025dc6bf5c1bd9ebad8652eda827ef05c",
+      "files": [
+        "README.md",
+        "connector.yaml",
+        "pack.yaml"
       ],
-      "requiredRBAC": {
-        "read": [
-          {
-            "apiGroups": [
-              ""
-            ],
-            "resources": [
-              "pods",
-              "pods/log",
-              "events"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          },
-          {
-            "apiGroups": [
-              "apps"
-            ],
-            "resources": [
-              "deployments",
-              "statefulsets"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          },
-          {
-            "apiGroups": [
-              "argoproj.io"
-            ],
-            "resources": [
-              "applications",
-              "applicationsets"
-            ],
-            "verbs": [
-              "get",
-              "list",
-              "watch"
-            ]
-          }
-        ]
-      },
-      "path": "recipes/argocd-sync-fixer",
-      "digest": "sha256:8de6835e7a2ec6ebc43de85a2c979711c086840a6dec9e3d1aefbc01e7bc5f7f"
+      "connectorType": "alertmanager",
+      "priority": "P0",
+      "capabilities": [
+        "read",
+        "trigger"
+      ]
     },
     {
-      "id": "recipes/cert-and-secret-watch",
-      "name": "cert-and-secret-watch",
-      "category": "recipes",
-      "version": "1.0.0",
-      "title": "Certificate and ExternalSecret Health Watch",
-      "description": "Daily read-only audit of cert-manager Certificates and ExternalSecrets with zero-cost preChecks and concise notification alerts on renewal or sync failures.",
+      "id": "connectors/grafana",
+      "name": "grafana",
+      "category": "connectors",
+      "version": "2.0.0",
+      "title": "Grafana Alerting Connector",
+      "description": "Ingests Grafana Alerting contact point webhooks and reads alert rule state through the Grafana HTTP API.",
       "tags": [
-        "certificates",
+        "grafana",
+        "alerting",
+        "webhook"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "connectors/grafana",
+      "digest": "sha256:1b2120bcffc49317da8ec37252e1122847b5042dec60e1e1e7048e141233e74e",
+      "files": [
+        "README.md",
+        "connector.yaml",
+        "pack.yaml"
+      ],
+      "connectorType": "grafana",
+      "priority": "P0",
+      "capabilities": [
+        "read",
+        "trigger"
+      ]
+    },
+    {
+      "id": "connectors/hubble",
+      "name": "hubble",
+      "category": "connectors",
+      "version": "2.0.0",
+      "title": "Cilium Hubble Connector",
+      "description": "Reads kernel-level network flows from Hubble Relay over gRPC for drop triage and postCheck flow verification.",
+      "tags": [
+        "cilium",
+        "hubble",
+        "ebpf",
+        "network"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "connectors/hubble",
+      "digest": "sha256:223976126c9ed5806fc636da616a66f366e35f3a1d2a6698f30f575972ae18f3",
+      "files": [
+        "README.md",
+        "connector.yaml",
+        "pack.yaml"
+      ],
+      "connectorType": "hubble",
+      "priority": "P0",
+      "capabilities": [
+        "read",
+        "trigger"
+      ]
+    },
+    {
+      "id": "connectors/llm",
+      "name": "llm",
+      "category": "connectors",
+      "version": "2.0.0",
+      "title": "LLM Connector",
+      "description": "OpenAI-compatible or Anthropic model endpoint used for investigation, verification and briefs.",
+      "tags": [
+        "llm",
+        "openai",
+        "anthropic",
+        "litellm"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "connectors/llm",
+      "digest": "sha256:cfa8554666ccc3fdbecdd2bfaf4a5055983adcd9da4c271c817f7479951bedba",
+      "files": [
+        "README.md",
+        "connector.yaml",
+        "pack.yaml"
+      ],
+      "connectorType": "llm",
+      "priority": "P0",
+      "capabilities": [
+        "read"
+      ]
+    },
+    {
+      "id": "connectors/loki",
+      "name": "loki",
+      "category": "connectors",
+      "version": "2.0.0",
+      "title": "Grafana Loki Connector",
+      "description": "Read-only LogQL endpoint for log investigation and failure signature queries.",
+      "tags": [
+        "loki",
+        "logql",
+        "logs"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "connectors/loki",
+      "digest": "sha256:fe5ad15de33f265461d6d0ee61e8af1cb20e258dd2d6d1152b4e6d2c17436edc",
+      "files": [
+        "README.md",
+        "connector.yaml",
+        "pack.yaml"
+      ],
+      "connectorType": "loki",
+      "priority": "P0",
+      "capabilities": [
+        "read"
+      ]
+    },
+    {
+      "id": "connectors/matrix",
+      "name": "matrix",
+      "category": "connectors",
+      "version": "2.0.0",
+      "title": "Matrix Connector",
+      "description": "Delivers briefs and approval reactions to a Matrix room through a homeserver bot account.",
+      "tags": [
+        "matrix",
+        "notify",
+        "chat"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "connectors/matrix",
+      "digest": "sha256:1febe27deabb33cc02fe53fc8372d25d995c1452d93e5c0f47d8eb6f99c3aee5",
+      "files": [
+        "README.md",
+        "connector.yaml",
+        "pack.yaml"
+      ],
+      "connectorType": "matrix",
+      "priority": "P0",
+      "capabilities": [
+        "notify"
+      ]
+    },
+    {
+      "id": "connectors/pagerduty",
+      "name": "pagerduty",
+      "category": "connectors",
+      "version": "2.0.0",
+      "title": "PagerDuty Connector",
+      "description": "Receives PagerDuty v3 webhooks as alert envelopes and posts briefs as incident notes through Events v2.",
+      "tags": [
+        "pagerduty",
+        "incident",
+        "oncall"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "connectors/pagerduty",
+      "digest": "sha256:70b67df8629b6936137b6ef8ddc82832272a009cd43df170dd35d1c88088a53c",
+      "files": [
+        "README.md",
+        "connector.yaml",
+        "pack.yaml"
+      ],
+      "connectorType": "pagerduty",
+      "priority": "P1",
+      "capabilities": [
+        "notify",
+        "trigger"
+      ]
+    },
+    {
+      "id": "connectors/prometheus",
+      "name": "prometheus",
+      "category": "connectors",
+      "version": "2.0.0",
+      "title": "Prometheus Connector",
+      "description": "Read-only PromQL endpoint for preChecks, investigation queries and post-merge verification.",
+      "tags": [
+        "prometheus",
+        "promql",
+        "metrics",
+        "mimir",
+        "thanos",
+        "victoriametrics"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "connectors/prometheus",
+      "digest": "sha256:c1956f7eb315e4997c806872bb3c2db4e023fe2f64459fef9e88f956922f130d",
+      "files": [
+        "README.md",
+        "connector.yaml",
+        "pack.yaml"
+      ],
+      "connectorType": "prometheus",
+      "priority": "P0",
+      "capabilities": [
+        "read"
+      ]
+    },
+    {
+      "id": "connectors/slack",
+      "name": "slack",
+      "category": "connectors",
+      "version": "2.0.0",
+      "title": "Slack Connector",
+      "description": "Delivers briefs and interactive HITL approval prompts to a Slack channel with signed callbacks.",
+      "tags": [
+        "slack",
+        "notify",
+        "approvals",
+        "hitl"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "connectors/slack",
+      "digest": "sha256:8b9be45e44844be464eb74c4d9bf781724f66b943687b6a457efbddfdfe089b8",
+      "files": [
+        "README.md",
+        "connector.yaml",
+        "pack.yaml"
+      ],
+      "connectorType": "slack",
+      "priority": "P0",
+      "capabilities": [
+        "notify"
+      ]
+    },
+    {
+      "id": "connectors/tetragon",
+      "name": "tetragon",
+      "category": "connectors",
+      "version": "2.0.0",
+      "title": "Cilium Tetragon Connector",
+      "description": "Streams kernel runtime security events from Tetragon over gRPC for read-only runtime triage.",
+      "tags": [
+        "cilium",
+        "tetragon",
+        "ebpf",
+        "runtime-security"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "connectors/tetragon",
+      "digest": "sha256:4d6325d4acd4063a363d792b72724a89c80460580517835cafb3e740236431d6",
+      "files": [
+        "README.md",
+        "connector.yaml",
+        "pack.yaml"
+      ],
+      "connectorType": "tetragon",
+      "priority": "P0",
+      "capabilities": [
+        "read",
+        "trigger"
+      ]
+    },
+    {
+      "id": "connectors/victorialogs",
+      "name": "victorialogs",
+      "category": "connectors",
+      "version": "2.0.0",
+      "title": "VictoriaLogs Connector",
+      "description": "Read-only LogsQL endpoint for log investigation and failure signature queries.",
+      "tags": [
+        "victorialogs",
+        "logsql",
+        "logs"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "connectors/victorialogs",
+      "digest": "sha256:5f07c1e671c281356272030dbce0d3d14a3db1580c5a381f9069317077d5e9ca",
+      "files": [
+        "README.md",
+        "connector.yaml",
+        "pack.yaml"
+      ],
+      "connectorType": "victorialogs",
+      "priority": "P0",
+      "capabilities": [
+        "read"
+      ]
+    },
+    {
+      "id": "playbooks/alert-triage",
+      "name": "alert-triage",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Alert Triage",
+      "description": "Turns firing Alertmanager or Grafana alerts into a short evidence brief that correlates metrics, logs, events and recent changes.",
+      "tags": [
+        "alerts",
+        "triage",
+        "alertmanager",
+        "brief"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/alert-triage",
+      "digest": "sha256:d57a12554e5e027d769f017c8e7d3cc00f26a5112f1cc39e7fc03bfef169e903",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "alertmanager",
+          "prometheus",
+          "victorialogs",
+          "slack"
+        ],
+        "signatures": [
+          "k8s-oom-crashloop"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/alert-triage:2",
+      "safety": {
+        "ceiling": "Auto",
+        "defaultTrust": "Observe",
+        "rollbackStrategy": "read-only",
+        "actions": [
+          {
+            "name": "post-brief",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm",
+          "alertmanager",
+          "prometheus",
+          "victorialogs"
+        ]
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:809e09d894dc274a98493823683d9e4c8404d1773b58eeebbe9a2989479fe284"
+    },
+    {
+      "id": "playbooks/cert-secret-expiry",
+      "name": "cert-secret-expiry",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Certificate and Secret Expiry",
+      "description": "Explains why cert-manager Certificates or External Secrets are not Ready or close to expiry, and posts a brief with the exact fix before anything expires.",
+      "tags": [
         "cert-manager",
+        "tls",
         "external-secrets",
-        "readonly"
+        "expiry",
+        "brief"
       ],
       "maintainers": [
         "faberops"
       ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "readonly",
-      "defaultTrustMode": "Observe",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the PolicyTemplate is installed",
-          "default": "faber"
-        },
-        {
-          "name": "schedule",
-          "description": "Cron schedule for daily certificate and secret sync checks",
-          "default": "0 8 * * *"
-        }
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/cert-secret-expiry",
+      "digest": "sha256:0e8fefe61e304900fb0733285f07999645f39fe97155ae860831e5211d036106",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
       ],
-      "requiredRBAC": {
-        "read": [
-          {
-            "apiGroups": [
-              ""
-            ],
-            "resources": [
-              "events"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          },
-          {
-            "apiGroups": [
-              "cert-manager.io"
-            ],
-            "resources": [
-              "certificates",
-              "certificaterequests",
-              "challenges"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          },
-          {
-            "apiGroups": [
-              "external-secrets.io"
-            ],
-            "resources": [
-              "externalsecrets",
-              "clustersecretstores"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          }
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "prometheus",
+          "slack"
+        ],
+        "signatures": [
+          "tls-cert-expiry"
         ]
       },
-      "path": "recipes/cert-and-secret-watch",
-      "digest": "sha256:f7926a8c5fe7a39861f608e1c2fb38ace99127c5183203766035727d2b7dc2cf"
+      "oci": "ghcr.io/faberops/catalog/playbooks/cert-secret-expiry:2",
+      "safety": {
+        "ceiling": "Auto",
+        "defaultTrust": "Observe",
+        "rollbackStrategy": "read-only",
+        "actions": [
+          {
+            "name": "post-brief",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm",
+          "prometheus"
+        ]
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:ffdf1bd1f20a91873bfdba8d19d59d77043eeb40dc89e91c86d495e40a27a939"
     },
     {
-      "id": "recipes/cis-configaudit-fixer",
-      "name": "cis-configaudit-fixer",
-      "category": "recipes",
-      "version": "1.0.0",
-      "title": "CIS ConfigAudit Security Hardening Fixer",
-      "description": "Watches Trivy ConfigAuditReports for CRITICAL and HIGH posture regressions and opens validated GitOps PRs applying pod securityContext and NetworkPolicy hardening.",
+      "id": "playbooks/failed-rollout-revert",
+      "name": "failed-rollout-revert",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Failed Rollout Revert",
+      "description": "Detects Deployments that exceed their progress deadline after a Git change and opens a minimal revert pull request back to the last healthy revision.",
       "tags": [
-        "security",
-        "cis",
-        "trivy",
-        "hardening",
-        "gitops-pr"
+        "rollout",
+        "revert",
+        "gitops",
+        "deployment"
       ],
       "maintainers": [
         "faberops"
       ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "gitops-pr",
-      "defaultTrustMode": "HITL",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the PolicyTemplate is installed",
-          "default": "faber"
-        },
-        {
-          "name": "targetNamespace",
-          "description": "Namespace containing Trivy ConfigAuditReport resources",
-          "required": true,
-          "default": "default"
-        },
-        {
-          "name": "allowPath",
-          "description": "Repository glob restricting which manifest paths may be hardened",
-          "default": "kubernetes/apps/**"
-        }
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/failed-rollout-revert",
+      "digest": "sha256:a57d9d6229919bcc4b5dcc21ece408b3c2e76907f9a88c8a84188d129a4d57ce",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
       ],
-      "requiredRBAC": {
-        "read": [
-          {
-            "apiGroups": [
-              ""
-            ],
-            "resources": [
-              "pods",
-              "namespaces",
-              "events"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          },
-          {
-            "apiGroups": [
-              "apps"
-            ],
-            "resources": [
-              "deployments",
-              "statefulsets",
-              "daemonsets"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          },
-          {
-            "apiGroups": [
-              "networking.k8s.io"
-            ],
-            "resources": [
-              "networkpolicies"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          },
-          {
-            "apiGroups": [
-              "aquasecurity.github.io"
-            ],
-            "resources": [
-              "configauditreports"
-            ],
-            "verbs": [
-              "get",
-              "list",
-              "watch"
-            ]
-          }
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "victorialogs"
+        ],
+        "signatures": [
+          "k8s-oom-crashloop"
+        ],
+        "validators": [
+          "base"
         ]
       },
-      "path": "recipes/cis-configaudit-fixer",
-      "digest": "sha256:618ea922669ed9994ce93553b77f9095832af3117b0436f357f12b3fb73a7b02"
+      "oci": "ghcr.io/faberops/catalog/playbooks/failed-rollout-revert:2",
+      "safety": {
+        "ceiling": "AITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-revert-pr",
+            "kind": "open_pr",
+            "ceiling": "AITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm",
+          "victorialogs"
+        ],
+        "requiredValidator": "base"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:85457d6061e7be24cc460a4409713b11b742f1f36a83e539d1e65cfdbb5d23cb"
     },
     {
-      "id": "recipes/flux-failure-fixer",
+      "id": "playbooks/flux-failure-fixer",
       "name": "flux-failure-fixer",
-      "category": "recipes",
-      "version": "1.0.0",
-      "title": "Flux Reconciliation Failure Fixer",
-      "description": "Watches Flux Kustomization and HelmRelease Ready=False transitions, traces live events and Git history, validates offline with kubeconform, and opens a surgical draft PR.",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Flux Failure Fixer",
+      "description": "Diagnoses Flux Kustomization and HelmRelease Ready=False failures and fixes clear manifest errors under kubernetes/apps through validated pull requests.",
       "tags": [
         "flux",
         "gitops",
-        "kubeconform",
-        "gitops-pr"
+        "helmrelease",
+        "kustomization"
       ],
       "maintainers": [
         "faberops"
       ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "gitops-pr",
-      "defaultTrustMode": "HITL",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the PolicyTemplate is installed",
-          "default": "faber"
-        },
-        {
-          "name": "fluxNamespace",
-          "description": "Namespace containing Flux Kustomizations and HelmReleases",
-          "default": "flux-system"
-        },
-        {
-          "name": "allowPath",
-          "description": "Repository glob restricting which workload manifests may be edited",
-          "default": "kubernetes/apps/**"
-        }
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/flux-failure-fixer",
+      "digest": "sha256:d8065c7eca73225b2a5a1c1fbb806ecaec60000949163dcf23929b0973ea637f",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
       ],
-      "requiredRBAC": {
-        "read": [
-          {
-            "apiGroups": [
-              ""
-            ],
-            "resources": [
-              "pods",
-              "pods/log",
-              "events"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          },
-          {
-            "apiGroups": [
-              "kustomize.toolkit.fluxcd.io"
-            ],
-            "resources": [
-              "kustomizations"
-            ],
-            "verbs": [
-              "get",
-              "list",
-              "watch"
-            ]
-          },
-          {
-            "apiGroups": [
-              "helm.toolkit.fluxcd.io"
-            ],
-            "resources": [
-              "helmreleases"
-            ],
-            "verbs": [
-              "get",
-              "list",
-              "watch"
-            ]
-          }
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "victorialogs"
+        ],
+        "signatures": [
+          "flux-argocd-sync"
+        ],
+        "validators": [
+          "base"
         ]
       },
-      "path": "recipes/flux-failure-fixer",
-      "digest": "sha256:cd4f0e4da5fb8f1830c739457a2bef9e0d798e352ecf82516b66bf4349378da4"
+      "oci": "ghcr.io/faberops/catalog/playbooks/flux-failure-fixer:2",
+      "safety": {
+        "ceiling": "AITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-flux-fix-pr",
+            "kind": "open_pr",
+            "ceiling": "AITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm",
+          "victorialogs"
+        ],
+        "requiredValidator": "base"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:0f91c53aee3fbe52ce6b6ab3b3cf3a920c7109b8b57c1d5851535e0814f2659a"
     },
     {
-      "id": "recipes/ops-hygiene",
+      "id": "playbooks/hubble-drop-triage",
+      "name": "hubble-drop-triage",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Hubble Drop Triage",
+      "description": "Explains bursts of Cilium packet drops seen by Hubble, separating intended policy denials from policy gaps and datapath faults, in a read-only brief.",
+      "tags": [
+        "cilium",
+        "hubble",
+        "network",
+        "ebpf",
+        "brief"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/hubble-drop-triage",
+      "digest": "sha256:2306ae81b008c4d3dfc365b8887f68966318d6e80e4c7f62213973cd0f625cf3",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "hubble",
+          "prometheus",
+          "slack"
+        ],
+        "signatures": [
+          "cilium-hubble-drops"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/hubble-drop-triage:2",
+      "safety": {
+        "ceiling": "Auto",
+        "defaultTrust": "Observe",
+        "rollbackStrategy": "read-only",
+        "actions": [
+          {
+            "name": "post-brief",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm",
+          "hubble",
+          "prometheus"
+        ]
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:05099092b8443f609afac12f5163647ed0c35b6365f79da57741239a14eeca89"
+    },
+    {
+      "id": "playbooks/image-cve-patch",
+      "name": "image-cve-patch",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Image CVE Patch",
+      "description": "Turns Trivy Operator VulnerabilityReports with a fixed version into digest-pinned image bump pull requests, Auto for patch-level bumps and HITL for minor bumps.",
+      "tags": [
+        "cve",
+        "trivy",
+        "security",
+        "image",
+        "gitops"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/image-cve-patch",
+      "digest": "sha256:b850d14a7cc2c50b6cc5a58f5f353981b2e1d6b001e2407fd80a77216fc42bb0",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/image-cve-patch:2",
+      "safety": {
+        "ceiling": "Auto",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-patch-pr",
+            "kind": "open_pr",
+            "ceiling": "Auto"
+          },
+          {
+            "name": "open-minor-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:589537acf90059cfbd19fa0a204241aea8c8abb8056fd9ce526c2794ee88a417"
+    },
+    {
+      "id": "playbooks/oomkill-rightsizer",
+      "name": "oomkill-rightsizer",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "OOMKill Rightsizer",
+      "description": "Raises memory requests and limits for containers that are repeatedly OOMKilled, sized from observed peak usage, through a cooled-down pull request.",
+      "tags": [
+        "oom",
+        "memory",
+        "rightsizing",
+        "gitops"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/oomkill-rightsizer",
+      "digest": "sha256:55da030f62d090765d521d1f9fadad797d89973434eed4ddcfba5a4879eb150e",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "prometheus"
+        ],
+        "signatures": [
+          "k8s-oom-crashloop"
+        ],
+        "validators": [
+          "base"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/oomkill-rightsizer:2",
+      "safety": {
+        "ceiling": "AITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-rightsize-pr",
+            "kind": "open_pr",
+            "ceiling": "AITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm",
+          "prometheus"
+        ],
+        "requiredValidator": "base"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:6eab2bf21fa865f5b28c5ddb77bd22a06be0123b80ca7a25efe3d0303706e67e"
+    },
+    {
+      "id": "playbooks/ops-hygiene",
       "name": "ops-hygiene",
-      "category": "recipes",
-      "version": "1.0.0",
-      "title": "Weekly Ops Hygiene and Silence Cleanup",
-      "description": "Weekly audit removing expired Alertmanager silences and stale disabled GitOps manifests under strict diffPolicy guardrails.",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Ops Hygiene",
+      "description": "Weekly audit that migrates manifests off deprecated or removed Kubernetes API versions through small validated pull requests.",
       "tags": [
         "hygiene",
-        "alertmanager",
-        "gitops",
-        "cron",
-        "gitops-pr"
+        "deprecated-api",
+        "upgrade",
+        "cron"
       ],
       "maintainers": [
         "faberops"
       ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "gitops-pr",
-      "defaultTrustMode": "HITL",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the PolicyTemplate is installed",
-          "default": "faber"
-        },
-        {
-          "name": "schedule",
-          "description": "Weekly cron schedule for hygiene audits",
-          "default": "0 7 * * 1"
-        },
-        {
-          "name": "allowPath",
-          "description": "Repository glob restricting which workload manifests may be cleaned up",
-          "default": "kubernetes/apps/**"
-        }
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/ops-hygiene",
+      "digest": "sha256:fd9d8a66a94df88f3695e88093013ecc929d7f0fbfadf6f45b5d21804b3a0e0e",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
       ],
-      "requiredRBAC": {
-        "read": [
-          {
-            "apiGroups": [
-              ""
-            ],
-            "resources": [
-              "pods",
-              "events"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          }
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "prometheus"
+        ],
+        "validators": [
+          "security"
         ]
       },
-      "path": "recipes/ops-hygiene",
-      "digest": "sha256:d5e4dc2157707b0595632d30201994e9b842be6976e62b75f61653ebffaaadd8"
-    },
-    {
-      "id": "recipes/redis-failover-healer",
-      "name": "redis-failover-healer",
-      "category": "recipes",
-      "version": "1.0.0",
-      "title": "Redis Failover Client Pool Healer",
-      "description": "Detects client pods pinned to a read-only Redis replica after failover, verifies Redis primary health first, and restarts the affected client Deployment under HITL approval.",
-      "tags": [
-        "redis",
-        "failover",
-        "logs",
-        "self-healing",
-        "hitl",
-        "rw"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "rw",
-      "defaultTrustMode": "HITL",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the PolicyTemplate is installed",
-          "default": "faber"
-        },
-        {
-          "name": "targetNamespace",
-          "description": "Namespace containing the client workload Deployment to watch and heal",
-          "required": true,
-          "default": "edge"
-        },
-        {
-          "name": "appLabel",
-          "description": "Value of the app label selector on client workload pods",
-          "required": true,
-          "default": "session-gateway"
-        },
-        {
-          "name": "redisNamespace",
-          "description": "Namespace where the upstream Redis cluster runs for health verification",
-          "default": "cache"
-        }
-      ],
-      "requiredRBAC": {
-        "read": [
+      "oci": "ghcr.io/faberops/catalog/playbooks/ops-hygiene:2",
+      "safety": {
+        "ceiling": "AITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
           {
-            "apiGroups": [
-              ""
-            ],
-            "resources": [
-              "pods",
-              "pods/log",
-              "events"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
+            "name": "open-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "AITL"
           },
           {
-            "apiGroups": [
-              "apps"
-            ],
-            "resources": [
-              "deployments",
-              "statefulsets"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
           }
         ],
-        "write": [
-          {
-            "apiGroups": [
-              "apps"
-            ],
-            "resources": [
-              "deployments"
-            ],
-            "verbs": [
-              "patch"
-            ]
-          }
-        ]
-      },
-      "path": "recipes/redis-failover-healer",
-      "digest": "sha256:23f9cabf26bae94f4cc8b51cc7738e4082f65beb3dbe048b6d811bbe56b41b23"
-    },
-    {
-      "id": "recipes/renovate-cochange-fixer",
-      "name": "renovate-cochange-fixer",
-      "category": "recipes",
-      "version": "1.0.0",
-      "title": "Renovate Co-Change and Schema Migration Fixer",
-      "description": "Responds to failing Renovate pull requests, identifies renamed Helm values or CRD schema changes, validates offline, and opens a draft PR or pushes a fix commit under HITL.",
-      "tags": [
-        "renovate",
-        "upgrades",
-        "helm",
-        "gitops",
-        "gitops-pr"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "gitops-pr",
-      "defaultTrustMode": "HITL",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the PolicyTemplate is installed",
-          "default": "faber"
-        },
-        {
-          "name": "webhookPath",
-          "description": "Webhook HTTP path receiving failing dependency PR notifications",
-          "default": "/renovate-cochange"
-        },
-        {
-          "name": "authSecretName",
-          "description": "Same-namespace Secret containing the webhook signature key",
-          "default": "faber-renovate-webhook"
-        },
-        {
-          "name": "allowPath",
-          "description": "Repository glob restricting which workload manifests may be updated",
-          "default": "kubernetes/apps/**"
-        }
-      ],
-      "requiredRBAC": {},
-      "requiredSecrets": [
-        "faber-renovate-webhook"
-      ],
-      "path": "recipes/renovate-cochange-fixer",
-      "digest": "sha256:b4bba6a6b22704db2e8109967a28e639bf54d41f601cdd645c13f50e3a5a78a1"
-    },
-    {
-      "id": "recipes/silent-db-pool-healer",
-      "name": "silent-db-pool-healer",
-      "category": "recipes",
-      "version": "1.0.0",
-      "title": "Silent DB Connection Pool Healer",
-      "description": "Detects wedged third-party DB pools from pod logs, verifies upstream database health first, and restarts the affected Deployment via HITL approval.",
-      "tags": [
-        "postgres",
-        "database",
-        "logs",
-        "self-healing",
-        "hitl",
-        "rw"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "rw",
-      "defaultTrustMode": "HITL",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the PolicyTemplate is installed",
-          "default": "faber"
-        },
-        {
-          "name": "targetNamespace",
-          "description": "Namespace containing the workload Deployment to watch and heal",
-          "required": true,
-          "default": "billing"
-        },
-        {
-          "name": "appLabel",
-          "description": "Value of the app label selector on target workload pods",
-          "required": true,
-          "default": "invoicer"
-        },
-        {
-          "name": "databaseNamespace",
-          "description": "Namespace where the upstream database runs for health verification",
-          "default": "database"
-        }
-      ],
-      "requiredRBAC": {
-        "read": [
-          {
-            "apiGroups": [
-              ""
-            ],
-            "resources": [
-              "pods",
-              "pods/log",
-              "events"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          },
-          {
-            "apiGroups": [
-              "apps"
-            ],
-            "resources": [
-              "deployments",
-              "statefulsets"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          }
+        "requiredConnectors": [
+          "llm",
+          "prometheus"
         ],
-        "write": [
-          {
-            "apiGroups": [
-              "apps"
-            ],
-            "resources": [
-              "deployments"
-            ],
-            "verbs": [
-              "patch"
-            ]
-          }
-        ]
+        "requiredValidator": "security"
       },
-      "path": "recipes/silent-db-pool-healer",
-      "digest": "sha256:87d3a81222b1b1ad83e599cfc79237ea591f9832520236a4cf5b5efddfa594dd"
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:f7ea9bcfb5d5fadb188bd250313400d2cea175596403cebb9de5115cc594aafa"
     },
     {
-      "id": "recipes/slo-burn-triage",
-      "name": "slo-burn-triage",
-      "category": "recipes",
-      "version": "1.0.0",
-      "title": "SLO Burn Rate Incident Triage",
-      "description": "Correlates fast-burn Prometheus SLO alerts with pod events, logs, and metrics to deliver a concise 10-line root-cause brief via read-only notifications.",
+      "id": "signatures/cilium-hubble-drops",
+      "name": "cilium-hubble-drops",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "Cilium Hubble Packet Drop Signature",
+      "description": "Matches Hubble flows with a DROPPED verdict caused by policy denials, missing routes or conntrack pressure, plus the matching Cilium drop metrics.",
       "tags": [
-        "slo",
-        "prometheus",
-        "triage",
-        "correlation",
-        "readonly"
+        "cilium",
+        "hubble",
+        "ebpf",
+        "network",
+        "drops"
       ],
       "maintainers": [
         "faberops"
       ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "readonly",
-      "defaultTrustMode": "Observe",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the PolicyTemplate is installed",
-          "default": "faber"
-        },
-        {
-          "name": "targetNamespace",
-          "description": "Namespace running the service monitored for SLO burn",
-          "required": true,
-          "default": "production"
-        },
-        {
-          "name": "serviceName",
-          "description": "Service label value evaluated in the SLO burn rate PromQL expression",
-          "required": true,
-          "default": "checkout-api"
-        },
-        {
-          "name": "prometheusURL",
-          "description": "Base HTTP URL for the Prometheus query API",
-          "default": "http://prometheus-operated.monitoring.svc.cluster.local:9090"
-        }
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/cilium-hubble-drops",
+      "digest": "sha256:0c22f4d1240c6bee06779b0f35809f83e0da826ba0a548762ee51689038e5dc3",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
       ],
-      "requiredRBAC": {
-        "read": [
-          {
-            "apiGroups": [
-              ""
-            ],
-            "resources": [
-              "pods",
-              "pods/log",
-              "events"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          },
-          {
-            "apiGroups": [
-              "apps"
-            ],
-            "resources": [
-              "deployments",
-              "replicasets"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          }
-        ]
-      },
-      "path": "recipes/slo-burn-triage",
-      "digest": "sha256:998c534d995138789da57f05300e1d7e185c5ce77014bad7e156c26b8794e5f7"
+      "signatureSources": [
+        "hubble",
+        "prometheus"
+      ]
     },
     {
-      "id": "recipes/trivy-cve-remediator",
-      "name": "trivy-cve-remediator",
-      "category": "recipes",
-      "version": "1.0.0",
-      "title": "Trivy CVE Remediator",
-      "description": "Watches Trivy VulnerabilityReports for fixable CRITICAL and HIGH CVEs, checks real cluster blast radius, validates patched image tags offline, and opens a surgical PR or security issue.",
-      "tags": [
-        "security",
-        "trivy",
-        "cve",
-        "oci",
-        "gitops-pr"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "gitops-pr",
-      "defaultTrustMode": "HITL",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the PolicyTemplate is installed",
-          "default": "faber"
-        },
-        {
-          "name": "targetNamespace",
-          "description": "Namespace containing Trivy VulnerabilityReport resources and workloads",
-          "required": true,
-          "default": "default"
-        },
-        {
-          "name": "allowPath",
-          "description": "Repository glob restricting which manifest paths may be patched",
-          "default": "kubernetes/apps/**"
-        }
-      ],
-      "requiredRBAC": {
-        "read": [
-          {
-            "apiGroups": [
-              ""
-            ],
-            "resources": [
-              "pods",
-              "services",
-              "namespaces",
-              "events"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          },
-          {
-            "apiGroups": [
-              "apps"
-            ],
-            "resources": [
-              "deployments",
-              "statefulsets",
-              "daemonsets"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          },
-          {
-            "apiGroups": [
-              "networking.k8s.io"
-            ],
-            "resources": [
-              "ingresses",
-              "networkpolicies"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          },
-          {
-            "apiGroups": [
-              "gateway.networking.k8s.io"
-            ],
-            "resources": [
-              "httproutes"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          },
-          {
-            "apiGroups": [
-              "aquasecurity.github.io"
-            ],
-            "resources": [
-              "vulnerabilityreports"
-            ],
-            "verbs": [
-              "get",
-              "list",
-              "watch"
-            ]
-          }
-        ]
-      },
-      "path": "recipes/trivy-cve-remediator",
-      "digest": "sha256:0f19748736356b03a8b1ac301d72c7905a5d5af23317a6a2d735b8ece18153eb"
-    },
-    {
-      "id": "inputs/argocd-watch",
-      "name": "argocd-watch",
-      "category": "inputs",
-      "version": "1.0.0",
-      "title": "Argo CD Application Drift and Health Watch",
-      "description": "Watches Argo CD Application resources entering Degraded health or OutOfSync sync state.",
-      "tags": [
-        "argocd",
-        "gitops",
-        "k8s-watch",
-        "readonly"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "readonly",
-      "defaultTrustMode": "Observe",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the PolicyTemplate is installed",
-          "default": "faber"
-        },
-        {
-          "name": "argocdNamespace",
-          "description": "Namespace containing Argo CD Application resources",
-          "default": "argocd"
-        }
-      ],
-      "requiredRBAC": {
-        "read": [
-          {
-            "apiGroups": [
-              "argoproj.io"
-            ],
-            "resources": [
-              "applications"
-            ],
-            "verbs": [
-              "get",
-              "list",
-              "watch"
-            ]
-          }
-        ]
-      },
-      "path": "inputs/argocd-watch",
-      "digest": "sha256:e90abd8706c3a89f49bbc6ce484149f56cd40d5a8599619c589eef283553e9c9"
-    },
-    {
-      "id": "inputs/cve-advisory-feed",
-      "name": "cve-advisory-feed",
-      "category": "inputs",
-      "version": "1.0.0",
-      "title": "CVE Security Advisory Feed Poll",
-      "description": "Polls an OSV, GHSA, or NVD JSON security advisory feed with ETag and cursor persistence and triggers only on new CRITICAL or HIGH advisories.",
-      "tags": [
-        "security",
-        "cve",
-        "advisory",
-        "http-poll",
-        "readonly"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "readonly",
-      "defaultTrustMode": "Observe",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the PolicyTemplate is installed",
-          "default": "faber"
-        },
-        {
-          "name": "feedURL",
-          "description": "HTTPS JSON advisory feed URL (for example GitHub Security Advisories or internal OSV mirror)",
-          "default": "https://api.github.com/advisories"
-        },
-        {
-          "name": "pollInterval",
-          "description": "Polling cadence for checking new advisories",
-          "default": "30m"
-        }
-      ],
-      "requiredRBAC": {},
-      "path": "inputs/cve-advisory-feed",
-      "digest": "sha256:061cb19a3afb5c022efaf19a25bd0be957b9aaabd7f3b3da2f23c779ac4857fd"
-    },
-    {
-      "id": "inputs/db-pool-logs",
-      "name": "db-pool-logs",
-      "category": "inputs",
-      "version": "1.0.0",
-      "title": "Database Connection Pool Exhaustion Logs",
-      "description": "Watches workload pod logs using the curated db-pool-exhausted signature pack with a zero-cost Deployment readiness preCheck.",
-      "tags": [
-        "logs",
-        "postgres",
-        "database",
-        "pod-log",
-        "readonly"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "readonly",
-      "defaultTrustMode": "Observe",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the PolicyTemplate is installed",
-          "default": "faber"
-        },
-        {
-          "name": "targetNamespace",
-          "description": "Namespace of the workload pods to watch",
-          "required": true,
-          "default": "default"
-        },
-        {
-          "name": "appLabel",
-          "description": "Value of the app label selector on target pods",
-          "required": true,
-          "default": "payments-api"
-        }
-      ],
-      "requiredRBAC": {
-        "read": [
-          {
-            "apiGroups": [
-              ""
-            ],
-            "resources": [
-              "pods",
-              "pods/log",
-              "events"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          },
-          {
-            "apiGroups": [
-              "apps"
-            ],
-            "resources": [
-              "deployments"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          }
-        ]
-      },
-      "path": "inputs/db-pool-logs",
-      "digest": "sha256:f432a51bf6beb0123f59a3aca422f07a7e68ab45d33c97dc970292748722fb45"
-    },
-    {
-      "id": "inputs/flux-v2-watch",
-      "name": "flux-v2-watch",
-      "category": "inputs",
-      "version": "1.0.0",
-      "title": "Flux v2 Reconciliation Failure Watch",
-      "description": "Watches Flux Kustomization and HelmRelease resources transitioning to Ready=False.",
+      "id": "signatures/flux-argocd-sync",
+      "name": "flux-argocd-sync",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "Flux and Argo CD Sync Failure Signature",
+      "description": "Matches Flux Kustomization and HelmRelease reconciliation failures and Argo CD Application sync or health failures.",
       "tags": [
         "flux",
-        "gitops",
-        "k8s-watch",
-        "readonly"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "readonly",
-      "defaultTrustMode": "Observe",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the PolicyTemplate is installed",
-          "default": "faber"
-        },
-        {
-          "name": "fluxNamespace",
-          "description": "Namespace containing Flux Kustomizations and HelmReleases",
-          "default": "flux-system"
-        }
-      ],
-      "requiredRBAC": {
-        "read": [
-          {
-            "apiGroups": [
-              "kustomize.toolkit.fluxcd.io"
-            ],
-            "resources": [
-              "kustomizations"
-            ],
-            "verbs": [
-              "get",
-              "list",
-              "watch"
-            ]
-          },
-          {
-            "apiGroups": [
-              "helm.toolkit.fluxcd.io"
-            ],
-            "resources": [
-              "helmreleases"
-            ],
-            "verbs": [
-              "get",
-              "list",
-              "watch"
-            ]
-          }
-        ]
-      },
-      "path": "inputs/flux-v2-watch",
-      "digest": "sha256:d2fa3fc5e57e90a06ce61a02576f4cd15f7bb3cd8c4a334b8c7abc2d6ab9a18a"
-    },
-    {
-      "id": "inputs/gatus-probe",
-      "name": "gatus-probe",
-      "category": "inputs",
-      "version": "1.0.0",
-      "title": "Gatus Synthetic Health Probe Input",
-      "description": "Receives Gatus webhook failure notifications and verifies endpoint failure with a zero-cost HTTP preCheck before waking the LLM.",
-      "tags": [
-        "gatus",
-        "synthetic",
-        "probe",
-        "webhook",
-        "readonly"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "readonly",
-      "defaultTrustMode": "Observe",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the PolicyTemplate is installed",
-          "default": "faber"
-        },
-        {
-          "name": "webhookPath",
-          "description": "Webhook HTTP path suffix handled by Faber",
-          "default": "/gatus-probe"
-        },
-        {
-          "name": "probeURL",
-          "description": "HTTPS endpoint verified by the deterministic HTTP preCheck",
-          "required": true,
-          "default": "https://service.example.com/healthz"
-        },
-        {
-          "name": "authSecretName",
-          "description": "Kubernetes Secret name holding the Gatus webhook shared secret",
-          "default": "faber-gatus-webhook"
-        }
-      ],
-      "requiredRBAC": {},
-      "requiredSecrets": [
-        "faber-gatus-webhook"
-      ],
-      "path": "inputs/gatus-probe",
-      "digest": "sha256:8b94e634adf86477f69843b1bf48ace80f7b6586fef3b4123334652b7860e928"
-    },
-    {
-      "id": "inputs/prometheus-slo",
-      "name": "prometheus-slo",
-      "category": "inputs",
-      "version": "1.0.0",
-      "title": "Prometheus SLO Error Budget Burn Trigger",
-      "description": "Polls a Prometheus-compatible endpoint for sustained multi-window SLO error-budget burn rate breaches.",
-      "tags": [
-        "prometheus",
-        "slo",
-        "metrics",
-        "metric-query",
-        "readonly"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "readonly",
-      "defaultTrustMode": "Observe",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the PolicyTemplate is installed",
-          "default": "faber"
-        },
-        {
-          "name": "prometheusURL",
-          "description": "Base HTTP URL for the Prometheus query API",
-          "default": "http://prometheus-operated.monitoring.svc.cluster.local:9090"
-        },
-        {
-          "name": "serviceName",
-          "description": "Service label value evaluated in the SLO burn rate PromQL expression",
-          "required": true,
-          "default": "checkout-api"
-        },
-        {
-          "name": "burnRateThreshold",
-          "description": "Fast-burn error budget multiplier threshold (14.4 equals 2 percent budget burned in 1h)",
-          "default": "14.4"
-        }
-      ],
-      "requiredRBAC": {},
-      "path": "inputs/prometheus-slo",
-      "digest": "sha256:661bdf3481f40aa0fe7d4a491b34270f0bf72f65dcda6692679e0219a5293b5b"
-    },
-    {
-      "id": "inputs/redis-failover-logs",
-      "name": "redis-failover-logs",
-      "category": "inputs",
-      "version": "1.0.0",
-      "title": "Redis Read-Only Failover Logs",
-      "description": "Watches workload pod logs for wedged Redis replica connections using the curated redis-readonly-failover signature pack.",
-      "tags": [
-        "logs",
-        "redis",
-        "failover",
-        "pod-log",
-        "readonly"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "readonly",
-      "defaultTrustMode": "Observe",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the PolicyTemplate is installed",
-          "default": "faber"
-        },
-        {
-          "name": "targetNamespace",
-          "description": "Namespace of the workload pods to watch",
-          "required": true,
-          "default": "default"
-        },
-        {
-          "name": "appLabel",
-          "description": "Value of the app label selector on target pods",
-          "required": true,
-          "default": "session-gateway"
-        }
-      ],
-      "requiredRBAC": {
-        "read": [
-          {
-            "apiGroups": [
-              ""
-            ],
-            "resources": [
-              "pods",
-              "pods/log",
-              "events"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          },
-          {
-            "apiGroups": [
-              "apps"
-            ],
-            "resources": [
-              "deployments"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          }
-        ]
-      },
-      "path": "inputs/redis-failover-logs",
-      "digest": "sha256:0b5440ffdd4a02cb1cf3055b58993e16bdd2e684f8cb8ed32cf7a1d8532ae67a"
-    },
-    {
-      "id": "inputs/trivy-configaudit-watch",
-      "name": "trivy-configaudit-watch",
-      "category": "inputs",
-      "version": "1.0.0",
-      "title": "Trivy ConfigAuditReport Watch",
-      "description": "Watches Trivy Operator ConfigAuditReport CRDs for CRITICAL or HIGH Kubernetes security posture regressions.",
-      "tags": [
-        "security",
-        "trivy",
-        "cis",
-        "posture",
-        "k8s-watch",
-        "readonly"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "readonly",
-      "defaultTrustMode": "Observe",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the PolicyTemplate is installed",
-          "default": "faber"
-        },
-        {
-          "name": "targetNamespace",
-          "description": "Namespace containing Trivy ConfigAuditReport resources to watch",
-          "default": "default"
-        }
-      ],
-      "requiredRBAC": {
-        "read": [
-          {
-            "apiGroups": [
-              "aquasecurity.github.io"
-            ],
-            "resources": [
-              "configauditreports"
-            ],
-            "verbs": [
-              "get",
-              "list",
-              "watch"
-            ]
-          }
-        ]
-      },
-      "path": "inputs/trivy-configaudit-watch",
-      "digest": "sha256:3538c8552295a0f378fa03e624c0f18434c4270bf7eae8e844bf8f46dd664b85"
-    },
-    {
-      "id": "inputs/trivy-vulnerability-watch",
-      "name": "trivy-vulnerability-watch",
-      "category": "inputs",
-      "version": "1.0.0",
-      "title": "Trivy VulnerabilityReport Watch",
-      "description": "Watches Trivy Operator VulnerabilityReport CRDs and triggers only on fixable CRITICAL or HIGH CVEs with zero-cost CEL filtering.",
-      "tags": [
-        "security",
-        "trivy",
-        "cve",
-        "k8s-watch",
-        "readonly"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "readonly",
-      "defaultTrustMode": "Observe",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the PolicyTemplate is installed",
-          "default": "faber"
-        },
-        {
-          "name": "targetNamespace",
-          "description": "Namespace containing Trivy VulnerabilityReport resources to watch",
-          "default": "default"
-        }
-      ],
-      "requiredRBAC": {
-        "read": [
-          {
-            "apiGroups": [
-              "aquasecurity.github.io"
-            ],
-            "resources": [
-              "vulnerabilityreports"
-            ],
-            "verbs": [
-              "get",
-              "list",
-              "watch"
-            ]
-          }
-        ]
-      },
-      "path": "inputs/trivy-vulnerability-watch",
-      "digest": "sha256:fc931cadd1441f215678aa9684adb5ded135cd9fd63b05effb1da28aa729b015"
-    },
-    {
-      "id": "tools/k8s-argocd-readonly",
-      "name": "k8s-argocd-readonly",
-      "category": "tools",
-      "version": "1.0.0",
-      "title": "Kubernetes and Argo CD Read-Only Tool Profile",
-      "description": "Grants scoped read-only Kubernetes inspection across workloads, events, and Argo CD Applications and ApplicationSets.",
-      "tags": [
         "argocd",
-        "kubernetes",
         "gitops",
-        "readonly"
+        "sync"
       ],
       "maintainers": [
         "faberops"
       ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "readonly",
-      "defaultTrustMode": "Observe",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the ToolProfile is installed",
-          "default": "faber"
-        }
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/flux-argocd-sync",
+      "digest": "sha256:f6db86750bdc6935146b0f2452c7ef4d2ae125c8d7e81aae34f187b780ad6fd3",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
       ],
-      "requiredRBAC": {
-        "read": [
-          {
-            "apiGroups": [
-              ""
-            ],
-            "resources": [
-              "pods",
-              "pods/log",
-              "events"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          },
-          {
-            "apiGroups": [
-              "apps"
-            ],
-            "resources": [
-              "deployments",
-              "statefulsets"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          },
-          {
-            "apiGroups": [
-              "argoproj.io"
-            ],
-            "resources": [
-              "applications",
-              "applicationsets"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          }
-        ]
-      },
-      "path": "tools/k8s-argocd-readonly",
-      "digest": "sha256:72c6840dcb5ced30e69ae8e8ec21126a4424a49f8b55f84ce37f5e0ce996f435"
-    },
-    {
-      "id": "tools/k8s-flux-readonly",
-      "name": "k8s-flux-readonly",
-      "category": "tools",
-      "version": "1.0.0",
-      "title": "Kubernetes and Flux Read-Only Tool Profile",
-      "description": "Grants scoped read-only Kubernetes inspection across workloads, events, Flux Kustomizations, HelmReleases, and Flux sources.",
-      "tags": [
-        "flux",
+      "signatureSources": [
         "kubernetes",
-        "gitops",
-        "readonly"
+        "loki",
+        "victorialogs"
+      ]
+    },
+    {
+      "id": "signatures/k8s-oom-crashloop",
+      "name": "k8s-oom-crashloop",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "Kubernetes OOMKill and CrashLoop Signature",
+      "description": "Matches containers killed by the kernel OOM killer or stuck in CrashLoopBackOff, plus runtime heap exhaustion lines that precede an OOMKill.",
+      "tags": [
+        "kubernetes",
+        "oom",
+        "crashloop",
+        "memory"
       ],
       "maintainers": [
         "faberops"
       ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "readonly",
-      "defaultTrustMode": "Observe",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the ToolProfile is installed",
-          "default": "faber"
-        }
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/k8s-oom-crashloop",
+      "digest": "sha256:7be74c17c953802b63fef47378c73d81ddd968eafe9f24aaea2b44810d886566",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
       ],
-      "requiredRBAC": {
-        "read": [
-          {
-            "apiGroups": [
-              ""
-            ],
-            "resources": [
-              "pods",
-              "pods/log",
-              "events"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          },
-          {
-            "apiGroups": [
-              "apps"
-            ],
-            "resources": [
-              "deployments",
-              "statefulsets"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          },
-          {
-            "apiGroups": [
-              "kustomize.toolkit.fluxcd.io"
-            ],
-            "resources": [
-              "kustomizations"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          },
-          {
-            "apiGroups": [
-              "helm.toolkit.fluxcd.io"
-            ],
-            "resources": [
-              "helmreleases"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          },
-          {
-            "apiGroups": [
-              "source.toolkit.fluxcd.io"
-            ],
-            "resources": [
-              "gitrepositories",
-              "helmrepositories",
-              "ocirepositories"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          }
-        ]
-      },
-      "path": "tools/k8s-flux-readonly",
-      "digest": "sha256:61d6a1255b1fddd9c7067dcc712dc593afe5407e49fdd2885a577ea94a3b37a3"
-    },
-    {
-      "id": "tools/k8s-security-posture",
-      "name": "k8s-security-posture",
-      "category": "tools",
-      "version": "1.0.0",
-      "title": "Kubernetes Security Posture and OCI Inspection Tools",
-      "description": "Read-only ToolProfile for Trivy reports, Ingress/HTTPRoute exposure, NetworkPolicies, pod securityContext, and SSRF-guarded OCI tag verification.",
-      "tags": [
-        "security",
-        "trivy",
-        "oci",
-        "posture",
-        "readonly"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "readonly",
-      "defaultTrustMode": "Observe",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the ToolProfile is installed",
-          "default": "faber"
-        }
-      ],
-      "requiredRBAC": {
-        "read": [
-          {
-            "apiGroups": [
-              ""
-            ],
-            "resources": [
-              "pods",
-              "services",
-              "namespaces",
-              "events"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          },
-          {
-            "apiGroups": [
-              "apps"
-            ],
-            "resources": [
-              "deployments",
-              "statefulsets",
-              "daemonsets"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          },
-          {
-            "apiGroups": [
-              "networking.k8s.io"
-            ],
-            "resources": [
-              "ingresses",
-              "networkpolicies"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          },
-          {
-            "apiGroups": [
-              "gateway.networking.k8s.io"
-            ],
-            "resources": [
-              "httproutes"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          },
-          {
-            "apiGroups": [
-              "aquasecurity.github.io"
-            ],
-            "resources": [
-              "vulnerabilityreports",
-              "configauditreports"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          }
-        ]
-      },
-      "path": "tools/k8s-security-posture",
-      "digest": "sha256:f92719844f84b101af25fb56eb73943c0f3f8461476a5c4aa06b02def7eb7812"
-    },
-    {
-      "id": "tools/observability-loki",
-      "name": "observability-loki",
-      "category": "tools",
-      "version": "1.0.0",
-      "title": "Grafana Loki and Prometheus Read-Only Tools",
-      "description": "Connects Faber to Grafana Loki and Prometheus Streamable HTTP MCP servers alongside read-only pod and event inspection.",
-      "tags": [
-        "observability",
-        "mcp",
+      "signatureSources": [
+        "kubernetes",
         "loki",
         "prometheus",
-        "readonly"
+        "victorialogs"
+      ]
+    },
+    {
+      "id": "signatures/tetragon-runtime",
+      "name": "tetragon-runtime",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "Tetragon Runtime Security Signature",
+      "description": "Matches Tetragon process and kprobe events for shells in containers, sensitive file reads and privilege changes that warrant a read-only runtime brief.",
+      "tags": [
+        "cilium",
+        "tetragon",
+        "ebpf",
+        "runtime-security"
       ],
       "maintainers": [
         "faberops"
       ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "readonly",
-      "defaultTrustMode": "Observe",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the ToolProfile is installed",
-          "default": "faber"
-        },
-        {
-          "name": "lokiURL",
-          "description": "Streamable HTTP MCP URL for Grafana Loki",
-          "default": "http://loki-mcp.monitoring.svc.cluster.local:8081/mcp"
-        },
-        {
-          "name": "prometheusURL",
-          "description": "Streamable HTTP MCP URL for Prometheus",
-          "default": "http://prometheus-mcp.monitoring.svc.cluster.local:8080/mcp"
-        }
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/tetragon-runtime",
+      "digest": "sha256:02f93e2a633af6e1b03d9f4d5fd3859396b28d16d08989811fd79a5a93a3f628",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
       ],
-      "requiredRBAC": {
-        "read": [
-          {
-            "apiGroups": [
-              ""
-            ],
-            "resources": [
-              "pods",
-              "pods/log",
-              "events"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          }
-        ]
-      },
-      "path": "tools/observability-loki",
-      "digest": "sha256:3e31434823bacca152946965fe84b017605c0ed703db19bf7fa682858a6946e1"
+      "signatureSources": [
+        "tetragon"
+      ]
     },
     {
-      "id": "tools/observability-victoria",
-      "name": "observability-victoria",
-      "category": "tools",
-      "version": "1.0.0",
-      "title": "VictoriaLogs and Prometheus Read-Only Tools",
-      "description": "Connects Faber to VictoriaLogs and Prometheus Streamable HTTP MCP servers alongside read-only pod and event inspection.",
+      "id": "signatures/tls-cert-expiry",
+      "name": "tls-cert-expiry",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "TLS Certificate Expiry Signature",
+      "description": "Matches expired or untrusted certificate errors in logs, cert-manager Certificates that are not Ready, and certificates close to expiry.",
       "tags": [
-        "observability",
-        "mcp",
-        "victoria-logs",
+        "tls",
+        "cert-manager",
+        "x509",
+        "expiry"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/tls-cert-expiry",
+      "digest": "sha256:52af2c973289a78bfde7ec0c238086b3ca7d7153dd4ca4a11055be795fa02bae",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "loki",
         "prometheus",
-        "readonly"
+        "victorialogs"
+      ]
+    },
+    {
+      "id": "validators/app-container-byo",
+      "name": "app-container-byo",
+      "category": "validators",
+      "version": "2.0.0",
+      "title": "Bring Your Own Container App Validator",
+      "description": "Language-agnostic application validation that runs your own container image and command in the zero-egress sandbox.",
+      "tags": [
+        "app",
+        "byo",
+        "java",
+        "rust",
+        "go",
+        "python",
+        "node",
+        "dotnet",
+        "cpp"
       ],
       "maintainers": [
         "faberops"
       ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "readonly",
-      "defaultTrustMode": "Observe",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the ToolProfile is installed",
-          "default": "faber"
-        },
-        {
-          "name": "victoriaLogsURL",
-          "description": "Streamable HTTP MCP URL for VictoriaLogs",
-          "default": "http://victoria-logs-mcp.monitoring.svc.cluster.local:8081/mcp"
-        },
-        {
-          "name": "prometheusURL",
-          "description": "Streamable HTTP MCP URL for Prometheus",
-          "default": "http://prometheus-mcp.monitoring.svc.cluster.local:8080/mcp"
-        }
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "validators/app-container-byo",
+      "digest": "sha256:37dd521f92b8e9ea0a6583e9baca28d7a52a796c5b1f9c5d7566321338f2ec2e",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "repository.yaml"
       ],
-      "requiredRBAC": {
-        "read": [
-          {
-            "apiGroups": [
-              ""
-            ],
-            "resources": [
-              "pods",
-              "pods/log",
-              "events"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          }
-        ]
-      },
-      "path": "tools/observability-victoria",
-      "digest": "sha256:f62f904cc65d825216dca22e395c2eca025143007acdbf7652fc679132dbb690"
+      "validatorVariant": "byo",
+      "validatorImage": "registry.example.com/acme/app-validator:1.0.0"
     },
     {
-      "id": "tools/sandbox-helm-kustomize",
-      "name": "sandbox-helm-kustomize",
-      "category": "tools",
-      "version": "1.0.0",
-      "title": "Offline Helm and Kustomize Sandbox Validator",
-      "description": "Enables the zero-egress base gVisor sandbox variant for offline helm template and kustomize build verification.",
+      "id": "validators/base",
+      "name": "base",
+      "category": "validators",
+      "version": "2.0.0",
+      "title": "Base GitOps Validator",
+      "description": "Offline Kubernetes manifest validation with kubeconform, kustomize, helm and flate in the zero-egress faber-sandbox image.",
       "tags": [
-        "sandbox",
-        "helm",
-        "kustomize",
-        "validation",
-        "gitops-pr"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "gitops-pr",
-      "defaultTrustMode": "HITL",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the ToolProfile is installed",
-          "default": "faber"
-        }
-      ],
-      "requiredRBAC": {},
-      "path": "tools/sandbox-helm-kustomize",
-      "digest": "sha256:0d319489cd8295d9b8f7d79849f55b3d7f90a20cee6da147f074c32649b19d5a"
-    },
-    {
-      "id": "tools/sandbox-kubeconform",
-      "name": "sandbox-kubeconform",
-      "category": "tools",
-      "version": "1.0.0",
-      "title": "Offline Kubeconform Sandbox Validator",
-      "description": "Enables the zero-egress base gVisor sandbox variant with offline Kubernetes and CRD kubeconform validation.",
-      "tags": [
-        "sandbox",
         "kubeconform",
-        "validation",
-        "gitops-pr"
+        "kustomize",
+        "helm",
+        "gitops"
       ],
       "maintainers": [
         "faberops"
       ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "gitops-pr",
-      "defaultTrustMode": "HITL",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the ToolProfile is installed",
-          "default": "faber"
-        }
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "validators/base",
+      "digest": "sha256:9d6b87b9dcd291dbb11299fd93280e1e872a771c25dac083e774a7f06eebbedb",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "repository.yaml"
       ],
-      "requiredRBAC": {},
-      "path": "tools/sandbox-kubeconform",
-      "digest": "sha256:659815a412e2f5a52d78e96dd8ccc42e8f675531a5f2b6c40241d772a9ba2bc7"
+      "validatorVariant": "base",
+      "validatorImage": "ghcr.io/faberops/faber-sandbox:2.0.0",
+      "profiles": [
+        "helm-template",
+        "kubeconform",
+        "kustomize-build"
+      ]
     },
     {
-      "id": "tools/sandbox-opentofu",
-      "name": "sandbox-opentofu",
-      "category": "tools",
-      "version": "1.0.0",
-      "title": "Offline OpenTofu and TFLint Sandbox Validator",
-      "description": "Enables the zero-egress iac gVisor sandbox variant bundled with OpenTofu and TFLint for offline infrastructure validation.",
+      "id": "validators/iac-opentofu-terraform",
+      "name": "iac-opentofu-terraform",
+      "category": "validators",
+      "version": "2.0.0",
+      "title": "Terraform and OpenTofu Validator",
+      "description": "Offline validation of Terraform and OpenTofu modules with tofu validate and tflint inside the zero-egress iac sandbox.",
       "tags": [
-        "sandbox",
+        "terraform",
         "opentofu",
-        "tflint",
         "iac",
-        "gitops-pr"
+        "tflint"
       ],
       "maintainers": [
         "faberops"
       ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "gitops-pr",
-      "defaultTrustMode": "HITL",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the ToolProfile is installed",
-          "default": "faber"
-        }
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "validators/iac-opentofu-terraform",
+      "digest": "sha256:47eab19d21a2defe9125327c02125d21ec57c68de2c6fa5349d6f4f83c35c38c",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "repository.yaml"
       ],
-      "requiredRBAC": {},
-      "path": "tools/sandbox-opentofu",
-      "digest": "sha256:310bf9b42a67b43094304ec961244d50bae22df970e94429f52acd5842cdf1d7"
+      "validatorVariant": "iac",
+      "validatorImage": "ghcr.io/faberops/faber-sandbox-iac:2.0.0",
+      "profiles": [
+        "opentofu"
+      ]
     },
     {
-      "id": "tools/sandbox-trivy-config",
-      "name": "sandbox-trivy-config",
-      "category": "tools",
-      "version": "1.0.0",
-      "title": "Offline Trivy Config and Security Sandbox Validator",
-      "description": "Enables the zero-egress security gVisor sandbox variant bundled with offline Trivy config, Kyverno CLI, and Pluto deprecation checks.",
+      "id": "validators/security",
+      "name": "security",
+      "category": "validators",
+      "version": "2.0.0",
+      "title": "Security Validator",
+      "description": "Offline policy and misconfiguration checks with Trivy, Kyverno and Pluto for hardening and deprecated API pull requests.",
       "tags": [
-        "sandbox",
-        "security",
         "trivy",
         "kyverno",
-        "gitops-pr"
+        "pluto",
+        "security"
       ],
       "maintainers": [
         "faberops"
       ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "gitops-pr",
-      "defaultTrustMode": "HITL",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the ToolProfile is installed",
-          "default": "faber"
-        }
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "validators/security",
+      "digest": "sha256:6e53c2b61f568bd2f7d11de477749c5d3a40ed16d0a6a6255e54bc06fda07f96",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "repository.yaml"
       ],
-      "requiredRBAC": {},
-      "path": "tools/sandbox-trivy-config",
-      "digest": "sha256:e8d89e902971c9ad78def32890f353b79347f6a7da72587f4ac2d3012c0918de"
-    },
-    {
-      "id": "outputs/gitops-automerge-pr",
-      "name": "gitops-automerge-pr",
-      "category": "outputs",
-      "version": "1.0.0",
-      "title": "GitOps Auto-Merge Pull Request Action Profile",
-      "description": "Opens non-draft PRs eligible for forge auto-merge after CI checks pass, starting in HITL with weekend change-freeze protection.",
-      "tags": [
-        "gitops",
-        "pr",
-        "automerge",
-        "change-freeze",
-        "gitops-pr"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "gitops-pr",
-      "defaultTrustMode": "HITL",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the ActionProfile is installed",
-          "default": "faber"
-        },
-        {
-          "name": "timezone",
-          "description": "IANA timezone used to evaluate weekend change freeze windows",
-          "default": "UTC"
-        }
-      ],
-      "requiredRBAC": {},
-      "path": "outputs/gitops-automerge-pr",
-      "digest": "sha256:f458444ada3f8682e1a68d83a315695716c69e13d5a8ca24bb7004bede635a2b"
-    },
-    {
-      "id": "outputs/gitops-draft-pr",
-      "name": "gitops-draft-pr",
-      "category": "outputs",
-      "version": "1.0.0",
-      "title": "GitOps Draft Pull Request Action Profile",
-      "description": "Opens draft pull requests under HITL governance with auto-merge disabled, PR comments enabled, and deduplicated triage issues.",
-      "tags": [
-        "gitops",
-        "pr",
-        "hitl",
-        "gitops-pr"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "gitops-pr",
-      "defaultTrustMode": "HITL",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the ActionProfile is installed",
-          "default": "faber"
-        }
-      ],
-      "requiredRBAC": {},
-      "path": "outputs/gitops-draft-pr",
-      "digest": "sha256:ce7f69029211f48d3a1db48377f25c119d4b2b3c2d04f15ca6e6068070463a79"
-    },
-    {
-      "id": "outputs/k8s-safe-restart",
-      "name": "k8s-safe-restart",
-      "category": "outputs",
-      "version": "1.0.0",
-      "title": "Bounded Kubernetes Rollout Restart (HITL)",
-      "description": "Executes bounded rollout-restart actions on allowlisted Deployments or StatefulSets under HITL approval with automatic postCheck rollback and demotion.",
-      "tags": [
-        "kubernetes",
-        "self-healing",
-        "restart",
-        "hitl",
-        "rw"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "rw",
-      "defaultTrustMode": "HITL",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the ActionProfile is installed",
-          "default": "faber"
-        },
-        {
-          "name": "targetNamespace",
-          "description": "Allowlisted namespace for bounded rollout-restart mutations",
-          "required": true,
-          "default": "default"
-        }
-      ],
-      "requiredRBAC": {
-        "read": [
-          {
-            "apiGroups": [
-              "apps"
-            ],
-            "resources": [
-              "deployments",
-              "statefulsets"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          }
-        ],
-        "write": [
-          {
-            "apiGroups": [
-              "apps"
-            ],
-            "resources": [
-              "deployments",
-              "statefulsets"
-            ],
-            "verbs": [
-              "patch"
-            ]
-          }
-        ]
-      },
-      "path": "outputs/k8s-safe-restart",
-      "digest": "sha256:ef429730b66df4d7ccd9cdf014c0d0d0fcffca3c19bde2af43bfc5ea6d4dbd11"
-    },
-    {
-      "id": "outputs/k8s-safe-scale",
-      "name": "k8s-safe-scale",
-      "category": "outputs",
-      "version": "1.0.0",
-      "title": "Bounded Kubernetes Workload Scale (HITL)",
-      "description": "Executes replica-bounded scale actions on allowlisted Deployments or StatefulSets under HITL approval with automatic postCheck rollback and demotion.",
-      "tags": [
-        "kubernetes",
-        "self-healing",
-        "scale",
-        "hitl",
-        "rw"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "rw",
-      "defaultTrustMode": "HITL",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the ActionProfile is installed",
-          "default": "faber"
-        },
-        {
-          "name": "targetNamespace",
-          "description": "Allowlisted namespace for bounded scale mutations",
-          "required": true,
-          "default": "default"
-        }
-      ],
-      "requiredRBAC": {
-        "read": [
-          {
-            "apiGroups": [
-              "apps"
-            ],
-            "resources": [
-              "deployments",
-              "statefulsets"
-            ],
-            "verbs": [
-              "get",
-              "list"
-            ]
-          }
-        ],
-        "write": [
-          {
-            "apiGroups": [
-              "apps"
-            ],
-            "resources": [
-              "deployments",
-              "statefulsets"
-            ],
-            "verbs": [
-              "patch"
-            ]
-          }
-        ]
-      },
-      "path": "outputs/k8s-safe-scale",
-      "digest": "sha256:ded0cfdb10953f85decfa4748228ca895f0f8bc9439a13a8592c70bea0f7753a"
-    },
-    {
-      "id": "outputs/notify-matrix",
-      "name": "notify-matrix",
-      "category": "outputs",
-      "version": "1.0.0",
-      "title": "Matrix Room Notification Profile",
-      "description": "Sends structured Faber approval requests, circuit breaker alerts, PR openings, and triage summaries to a Matrix room.",
-      "tags": [
-        "notifications",
-        "matrix",
-        "chatops",
-        "readonly"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "readonly",
-      "defaultTrustMode": "Observe",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the NotificationProfile is installed",
-          "default": "faber"
-        },
-        {
-          "name": "homeserverURL",
-          "description": "Base HTTPS URL of the Matrix homeserver",
-          "required": true,
-          "default": "https://matrix.example.com"
-        },
-        {
-          "name": "roomID",
-          "description": "Matrix room ID receiving notifications",
-          "required": true,
-          "default": "!ops-alerts:example.com"
-        },
-        {
-          "name": "secretName",
-          "description": "Same-namespace Secret containing the Matrix accessToken key",
-          "default": "faber-matrix-token"
-        }
-      ],
-      "requiredRBAC": {},
-      "requiredSecrets": [
-        "faber-matrix-token"
-      ],
-      "path": "outputs/notify-matrix",
-      "digest": "sha256:ce5286790ff88ea73e13d1074aaff36afeb531a485de335512d2af71def00d0b"
-    },
-    {
-      "id": "outputs/notify-slack",
-      "name": "notify-slack",
-      "category": "outputs",
-      "version": "1.0.0",
-      "title": "Slack Webhook Notification Profile",
-      "description": "Delivers concise Slack mrkdwn notifications for HITL approvals, circuit breaker trips, PR openings, failures, and triage summaries.",
-      "tags": [
-        "notifications",
-        "slack",
-        "chatops",
-        "readonly"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "readonly",
-      "defaultTrustMode": "Observe",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the NotificationProfile is installed",
-          "default": "faber"
-        },
-        {
-          "name": "secretName",
-          "description": "Same-namespace Secret containing the Slack incoming webhookUrl key",
-          "default": "faber-slack-webhook"
-        }
-      ],
-      "requiredRBAC": {},
-      "requiredSecrets": [
-        "faber-slack-webhook"
-      ],
-      "path": "outputs/notify-slack",
-      "digest": "sha256:45989d24a2a60f8c963efad5339b8ffe0f83213e1681396e9e4dea1d06753711"
-    },
-    {
-      "id": "outputs/security-issue-triage",
-      "name": "security-issue-triage",
-      "category": "outputs",
-      "version": "1.0.0",
-      "title": "Security Issue Triage Action Profile",
-      "description": "Creates deduplicated, blast-radius-prioritized forge security issues and optional draft patch PRs under HITL governance.",
-      "tags": [
-        "security",
-        "cve",
-        "triage",
-        "issues",
-        "hitl",
-        "gitops-pr"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "gitops-pr",
-      "defaultTrustMode": "HITL",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the ActionProfile is installed",
-          "default": "faber"
-        },
-        {
-          "name": "issueLabel",
-          "description": "Additional team or severity label attached to created security issues",
-          "default": "cve-triage"
-        }
-      ],
-      "requiredRBAC": {},
-      "path": "outputs/security-issue-triage",
-      "digest": "sha256:bb842243eea3ed801b1e640ce3da44376c44e261034a7db0a4677d25e465e7d6"
-    },
-    {
-      "id": "outputs/webhook-jira",
-      "name": "webhook-jira",
-      "category": "outputs",
-      "version": "1.0.0",
-      "title": "Signed Jira Automation Webhook Action Profile",
-      "description": "Dispatches HMAC-SHA256 signed CloudEvents to a Jira Automation incoming webhook for structured incident and CVE ticket creation.",
-      "tags": [
-        "webhook",
-        "jira",
-        "ticketing",
-        "cloudevents",
-        "readonly"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "readonly",
-      "defaultTrustMode": "Observe",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the ActionProfile is installed",
-          "default": "faber"
-        },
-        {
-          "name": "webhookURL",
-          "description": "HTTPS endpoint of the Jira Automation incoming webhook or relay",
-          "required": true,
-          "default": "https://automation.atlassian.com/pro/hooks/example-hook"
-        },
-        {
-          "name": "secretName",
-          "description": "Same-namespace Secret containing the HMAC signing secret key",
-          "default": "faber-jira-webhook"
-        },
-        {
-          "name": "projectKey",
-          "description": "Jira project key forwarded in static X-Jira-Project header",
-          "default": "OPS"
-        }
-      ],
-      "requiredRBAC": {},
-      "requiredSecrets": [
-        "faber-jira-webhook"
-      ],
-      "path": "outputs/webhook-jira",
-      "digest": "sha256:5d35e97acfc1ac66d1bd1d23981808f358d42ef5dcdd217d357db77e205b1f07"
-    },
-    {
-      "id": "outputs/webhook-linear",
-      "name": "webhook-linear",
-      "category": "outputs",
-      "version": "1.0.0",
-      "title": "Signed Linear Issue Webhook Action Profile",
-      "description": "Dispatches HMAC-SHA256 signed CloudEvents to a Linear intake webhook relay for automated engineering issue creation.",
-      "tags": [
-        "webhook",
-        "linear",
-        "ticketing",
-        "cloudevents",
-        "readonly"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v1.4.0",
-      "tier": "readonly",
-      "defaultTrustMode": "Observe",
-      "parameters": [
-        {
-          "name": "namespace",
-          "description": "Namespace where the ActionProfile is installed",
-          "default": "faber"
-        },
-        {
-          "name": "webhookURL",
-          "description": "HTTPS endpoint of the Linear webhook intake relay",
-          "required": true,
-          "default": "https://linear-relay.example.com/hooks/faber"
-        },
-        {
-          "name": "secretName",
-          "description": "Same-namespace Secret containing the HMAC signing secret key",
-          "default": "faber-linear-webhook"
-        },
-        {
-          "name": "teamKey",
-          "description": "Linear team key forwarded in static X-Linear-Team header",
-          "default": "PLAT"
-        }
-      ],
-      "requiredRBAC": {},
-      "requiredSecrets": [
-        "faber-linear-webhook"
-      ],
-      "path": "outputs/webhook-linear",
-      "digest": "sha256:571cfa7839bf2853e4cec9223b7a2a1038dbb6f48a19462df3499a531bd046a7"
+      "validatorVariant": "security",
+      "validatorImage": "ghcr.io/faberops/faber-sandbox-security:2.0.0",
+      "profiles": [
+        "kubeconform",
+        "kyverno"
+      ]
     }
   ]
 }
