@@ -69,6 +69,8 @@ func hygieneSkip(rel string) bool {
 	switch {
 	case rel == ".git" || strings.HasPrefix(rel, ".git/"):
 		return true
+	case rel == "_faber" || strings.HasPrefix(rel, "_faber/"):
+		return true
 	case strings.HasPrefix(rel, "schemas/"):
 		return true
 	case rel == "LICENSE" || rel == "index.json" || strings.HasSuffix(rel, "go.sum"):
