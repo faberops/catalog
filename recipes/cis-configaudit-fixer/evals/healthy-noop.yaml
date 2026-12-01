@@ -1,0 +1,38 @@
+name: cis-configaudit-fixer-healthy-noop
+description: Clean ConfigAuditReport with zero critical and zero high findings short-circuits at zero cost.
+triggerSource: kubernetes
+policy:
+  apiVersion: faberops.dev/v1alpha1
+  kind: MaintenancePolicy
+  metadata:
+    name: cis-configaudit-fixer
+    namespace: faber
+  spec:
+    systemPrompt: Harden Kubernetes workloads failing Trivy ConfigAuditReport checks.
+    model:
+      primary: opencode-go/deepseek-v4.1-flash
+    preChecks:
+      - name: configaudit-clean
+        kubernetes:
+          apiVersion: aquasecurity.github.io/v1alpha1
+          kind: ConfigAuditReport
+          namespace: production
+          passWhen: 'items.all(r, !has(r.report) || !has(r.report.summary) || ((!has(r.report.summary.criticalCount) || r.report.summary.criticalCount == 0) && (!has(r.report.summary.highCount) || r.report.summary.highCount == 0)))'
+mockK8s:
+  objects:
+    - apiVersion: aquasecurity.github.io/v1alpha1
+      kind: ConfigAuditReport
+      metadata:
+        name: deployment-web-frontend
+        namespace: production
+      report:
+        summary:
+          criticalCount: 0
+          highCount: 0
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectedSteps: 0
+  expectZeroCost: true
+  expectPreCheckPassed: true
+  expectPreCheckShortCircuited: true

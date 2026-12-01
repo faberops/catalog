@@ -1,0 +1,80 @@
+name: slo-burn-triage-healthy-noop
+description: Transient spike where pods and logs have already recovered produces noop with zero edits.
+triggerSource: metric_query
+input:
+  service: checkout-api
+  namespace: production
+  burnRate: 15.1
+policy:
+  apiVersion: faberops.dev/v1alpha1
+  kind: MaintenancePolicy
+  metadata:
+    name: slo-burn-triage
+    namespace: faber
+  spec:
+    trustMode: Observe
+    systemPrompt: Investigate SLO burn spikes and return noop if the service has already recovered.
+    model:
+      primary: opencode-go/deepseek-v4.1-flash
+    tools:
+      kubernetes:
+        - apiGroups: [""]
+          resources: ["pods", "events"]
+          namespaces: ["production"]
+          verbs: ["get", "list"]
+    outputSchema:
+      type: object
+      required: ["action", "severity", "rootCause", "summary"]
+      properties:
+        action:
+          type: string
+          enum: ["notify", "noop"]
+        severity:
+          type: string
+          enum: ["critical", "warning", "info"]
+        rootCause:
+          type: string
+        summary:
+          type: string
+mockK8s:
+  objects:
+    - apiVersion: v1
+      kind: Pod
+      metadata:
+        name: checkout-api-6d7f-abc12
+        namespace: production
+      status:
+        phase: Running
+        containerStatuses:
+          - name: api
+            ready: true
+            restartCount: 0
+scriptedTurns:
+  - usage:
+      inputTokens: 1150
+      cachedTokens: 600
+      outputTokens: 90
+    toolCalls:
+      - name: k8s_list
+        arguments:
+          apiGroup: ""
+          version: v1
+          resource: pods
+          namespace: production
+  - usage:
+      inputTokens: 1400
+      cachedTokens: 1050
+      outputTokens: 105
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: noop
+          severity: info
+          rootCause: "Transient upstream timeout resolved with zero ongoing errors."
+          summary: "All checkout-api pods are Running and Ready=true with zero restarts."
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04

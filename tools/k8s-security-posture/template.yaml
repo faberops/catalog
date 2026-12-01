@@ -1,0 +1,51 @@
+apiVersion: faberops.dev/v1alpha1
+kind: ToolProfile
+metadata:
+  name: k8s-security-posture
+  namespace: {{ .namespace }}
+spec:
+  kubernetes:
+    - apiGroups: [""]
+      resources:
+        - pods
+        - services
+        - namespaces
+        - events
+      verbs:
+        - get
+        - list
+    - apiGroups: ["apps"]
+      resources:
+        - deployments
+        - statefulsets
+        - daemonsets
+      verbs:
+        - get
+        - list
+    - apiGroups: ["networking.k8s.io"]
+      resources:
+        - ingresses
+        - networkpolicies
+      verbs:
+        - get
+        - list
+    - apiGroups: ["gateway.networking.k8s.io"]
+      resources:
+        - httproutes
+      verbs:
+        - get
+        - list
+    - apiGroups: ["aquasecurity.github.io"]
+      resources:
+        - vulnerabilityreports
+        - configauditreports
+      verbs:
+        - get
+        - list
+  oci:
+    enabled: true
+    allowedRegistries:
+      - ghcr.io
+      - registry.k8s.io
+      - quay.io
+      - docker.io

@@ -1,0 +1,21 @@
+apiVersion: faberops.dev/v1alpha1
+kind: ActionProfile
+metadata:
+  name: gitops-automerge-pr
+  namespace: {{ .namespace }}
+spec:
+  trustMode: HITL
+  changeFreeze:
+    windows:
+      - name: weekend-freeze
+        daysOfWeek:
+          - Sat
+          - Sun
+        startHour: 0
+        endHour: 23
+        timezone: {{ .timezone }}
+        mode: downgrade_to_hitl
+  openPR:
+    draft: false
+    autoMerge: true
+    commentOnPR: true

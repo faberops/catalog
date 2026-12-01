@@ -1,0 +1,27 @@
+apiVersion: catalog.faberops.dev/v1alpha1
+kind: CatalogPack
+metadata:
+  name: sandbox-helm-kustomize
+  category: tools
+  version: 1.0.0
+  title: Offline Helm and Kustomize Sandbox Validator
+  description: Enables the zero-egress base gVisor sandbox variant for offline helm template and kustomize build verification.
+  tags:
+    - sandbox
+    - helm
+    - kustomize
+    - validation
+    - gitops-pr
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: "v1.4.0"
+  tier: gitops-pr
+  defaultTrustMode: HITL
+  parameters:
+    - name: namespace
+      description: Namespace where the ToolProfile is installed
+      default: faber
+  requiredRBAC:
+    read: []
+  requiredSecrets: []

@@ -1,0 +1,71 @@
+apiVersion: faberops.dev/v1alpha1
+kind: PolicyTemplate
+metadata:
+  name: renovate-cochange-fixer
+  namespace: {{ .namespace }}
+spec:
+  description: Diagnoses breaking Helm values or manifest co-changes on failing Renovate PRs and validates fixes offline.
+  trustMode: HITL
+  triggers:
+    - name: renovate-pr-failed
+      webhook:
+        path: {{ .webhookPath }}
+        authSecretRef:
+          name: {{ .authSecretName }}
+          key: secret
+        match: 'has(event.author) && event.author == "renovate[bot]" && has(event.conclusion) && event.conclusion == "failure"'
+  policy:
+    cooldown: 30m
+    maxConcurrent: 1
+    respondToPRFeedback: true
+  limits:
+    maxSteps: 12
+    maxCostUsd: "0.15"
+    timeout: 8m
+  tools:
+    sandbox:
+      enabled: true
+      timeout: 10m
+      validationProfiles:
+        - kubeconform
+        - kustomize-build
+  diffPolicy:
+    allowPaths:
+      - {{ .allowPath }}
+    denyPaths:
+      - .github/**
+      - flux/**
+    maxChangedFiles: 5
+    maxChangedLines: 150
+    requireValidation: true
+  systemPrompt: |
+    Investigate failing Renovate dependency update pull requests where a chart or image bump requires a manifest co-change (such as renamed Helm values keys, moved API fields, or updated probes).
+    Inspect the affected manifests in the sandbox, apply only the minimal schema co-change under allowed paths, validate offline, and return action "noop" if the PR is already passing or requires manual code changes.
+  outputSchema:
+    type: object
+    additionalProperties: false
+    required:
+      - action
+      - summary
+      - breakingChange
+    properties:
+      action:
+        type: string
+        enum: ["open_pr", "noop"]
+      summary:
+        type: string
+      breakingChange:
+        type: string
+      prTitle:
+        type: string
+      targetPath:
+        type: string
+  routes:
+    - name: open-cochange-pr
+      when: 'output.action == "open_pr"'
+      action: OpenPR
+      draft: true
+      requireApproval: true
+      labels:
+        - renovate
+        - cochange-fix

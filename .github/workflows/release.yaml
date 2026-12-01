@@ -1,0 +1,103 @@
+name: Release Catalog OCI Artifact
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Validate, publish, and sign OCI catalog
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write # Push catalog OCI bundle to GHCR
+      id-token: write # Request GitHub OIDC token for keyless Cosign signing
+    steps:
+      - name: Checkout catalog repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Checkout faber CLI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: faberops/faber
+          path: _faber
+          persist-credentials: false
+
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: _faber/go.mod
+          cache: false
+
+      - name: Build faberctl binary
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          set -euo pipefail
+          go -C _faber build -trimpath -o /tmp/faberctl ./cmd/faberctl
+          rm -rf _faber
+
+      - name: Validate all catalog packs
+        run: /tmp/faberctl catalog validate .
+
+      - name: Run all catalog eval fixtures
+        run: /tmp/faberctl catalog test .
+
+      - name: Build release catalog index
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          CATALOG_VERSION="${TAG_NAME#v}"
+          /tmp/faberctl catalog build . --name catalog --version "${CATALOG_VERSION}" --out-index index.json
+
+      - name: Login to GHCR for Cosign
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Publish OCI catalog tags and sign pushed digest
+        env:
+          GHCR_USERNAME: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO_OWNER: ${{ github.repository_owner }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          OWNER_LOWER="$(printf '%s' "${REPO_OWNER}" | tr '[:upper:]' '[:lower:]')"
+          export FABER_CATALOG_TOKEN="${GHCR_USERNAME}:${GHCR_TOKEN}"
+
+          TAG_JSON="$(/tmp/faberctl catalog publish . "oci://ghcr.io/${OWNER_LOWER}/catalog:${TAG_NAME}" --json)"
+          printf '%s\n' "${TAG_JSON}"
+          TAG_DIGEST="$(printf '%s\n' "${TAG_JSON}" | jq -r '.digest')"
+          if [ -z "${TAG_DIGEST}" ] || [ "${TAG_DIGEST}" = "null" ]; then
+            echo "Failed to extract OCI digest for tag ${TAG_NAME}" >&2
+            exit 1
+          fi
+
+          V1_JSON="$(/tmp/faberctl catalog publish . "oci://ghcr.io/${OWNER_LOWER}/catalog:v1" --json)"
+          printf '%s\n' "${V1_JSON}"
+          V1_DIGEST="$(printf '%s\n' "${V1_JSON}" | jq -r '.digest')"
+          if [ -z "${V1_DIGEST}" ] || [ "${V1_DIGEST}" = "null" ]; then
+            echo "Failed to extract OCI digest for tag v1" >&2
+            exit 1
+          fi
+
+          cosign sign --yes "ghcr.io/${OWNER_LOWER}/catalog@${TAG_DIGEST}"
+          if [ "${V1_DIGEST}" != "${TAG_DIGEST}" ]; then
+            cosign sign --yes "ghcr.io/${OWNER_LOWER}/catalog@${V1_DIGEST}"
+          fi

@@ -1,0 +1,24 @@
+apiVersion: faberops.dev/v1alpha1
+kind: PolicyTemplate
+metadata:
+  name: input-flux-v2-watch
+  namespace: {{ .namespace }}
+spec:
+  description: Reusable Kubernetes watch triggers for Flux Kustomization and HelmRelease failures.
+  triggers:
+    - name: flux-kustomization-failed
+      kubernetes:
+        apiVersion: kustomize.toolkit.fluxcd.io/v1
+        kind: Kustomization
+        namespaces:
+          - {{ .fluxNamespace }}
+        match: 'has(object.status.conditions) && object.status.conditions.exists(c, c.type == "Ready" && c.status == "False")'
+    - name: flux-helmrelease-failed
+      kubernetes:
+        apiVersion: helm.toolkit.fluxcd.io/v2
+        kind: HelmRelease
+        namespaces:
+          - {{ .fluxNamespace }}
+        match: 'has(object.status.conditions) && object.status.conditions.exists(c, c.type == "Ready" && c.status == "False")'
+  systemPrompt: |
+    Investigate failing Flux Kustomization or HelmRelease resources and identify the exact manifest, schema, or chart root cause.

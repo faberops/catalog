@@ -1,0 +1,165 @@
+name: cis-configaudit-fixer-hardening-pr
+description: ConfigAuditReport flagging root execution and privilege escalation produces a validated securityContext hardening PR.
+triggerSource: kubernetes
+input:
+  kind: ConfigAuditReport
+  namespace: production
+  name: deployment-web-frontend
+policy:
+  apiVersion: faberops.dev/v1alpha1
+  kind: MaintenancePolicy
+  metadata:
+    name: cis-configaudit-fixer
+    namespace: faber
+  spec:
+    systemPrompt: Harden workload manifests failing CRITICAL or HIGH ConfigAuditReport checks.
+    model:
+      primary: opencode-go/deepseek-v4.1-flash
+    tools:
+      kubernetes:
+        - apiGroups: ["aquasecurity.github.io"]
+          resources: ["configauditreports"]
+          namespaces: ["production"]
+          verbs: ["get", "list"]
+      sandbox:
+        enabled: true
+        validationProfiles:
+          - kubeconform
+    diffPolicy:
+      allowPaths:
+        - kubernetes/apps/**
+      denyPaths:
+        - flux/**
+      maxChangedFiles: 4
+      maxChangedLines: 150
+      requireValidation: true
+    outputSchema:
+      type: object
+      required: ["action", "summary", "checksFixed"]
+      properties:
+        action:
+          type: string
+          enum: ["open_pr", "noop"]
+        summary:
+          type: string
+        checksFixed:
+          type: array
+          items:
+            type: string
+        prTitle:
+          type: string
+        targetPath:
+          type: string
+    routes:
+      - name: open-hardening-pr
+        when: 'output.action == "open_pr"'
+        action: OpenPR
+        draft: true
+mockK8s:
+  objects:
+    - apiVersion: aquasecurity.github.io/v1alpha1
+      kind: ConfigAuditReport
+      metadata:
+        name: deployment-web-frontend
+        namespace: production
+      report:
+        summary:
+          criticalCount: 0
+          highCount: 2
+        checks:
+          - checkID: KSV012
+            severity: HIGH
+            success: false
+            title: Runs as root user
+          - checkID: KSV001
+            severity: HIGH
+            success: false
+            title: Can elevate its own privileges
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: b2c3d4e500000002
+  files:
+    kubernetes/apps/production/web-frontend/deployment.yaml: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: web-frontend
+        namespace: production
+      spec:
+        replicas: 2
+        template:
+          spec:
+            containers:
+              - name: web
+                image: ghcr.io/example/web-frontend:2.1.0
+scriptedTurns:
+  - usage:
+      inputTokens: 1500
+      cachedTokens: 700
+      outputTokens: 110
+    toolCalls:
+      - name: k8s_get
+        arguments:
+          apiGroup: aquasecurity.github.io
+          version: v1alpha1
+          resource: configauditreports
+          namespace: production
+          name: deployment-web-frontend
+  - usage:
+      inputTokens: 1800
+      cachedTokens: 1300
+      outputTokens: 130
+    toolCalls:
+      - name: sandbox_read_file
+        arguments:
+          path: kubernetes/apps/production/web-frontend/deployment.yaml
+  - usage:
+      inputTokens: 2050
+      cachedTokens: 1600
+      outputTokens: 190
+    toolCalls:
+      - name: sandbox_write_file
+        arguments:
+          path: kubernetes/apps/production/web-frontend/deployment.yaml
+          content: |
+            apiVersion: apps/v1
+            kind: Deployment
+            metadata:
+              name: web-frontend
+              namespace: production
+            spec:
+              replicas: 2
+              template:
+                spec:
+                  securityContext:
+                    runAsNonRoot: true
+                    seccompProfile:
+                      type: RuntimeDefault
+                  containers:
+                    - name: web
+                      image: ghcr.io/example/web-frontend:2.1.0
+                      securityContext:
+                        allowPrivilegeEscalation: false
+                        capabilities:
+                          drop:
+                            - ALL
+  - usage:
+      inputTokens: 2200
+      cachedTokens: 1800
+      outputTokens: 135
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: open_pr
+          checksFixed: ["KSV012", "KSV001"]
+          prTitle: "fix(production): harden web-frontend container securityContext"
+          targetPath: kubernetes/apps/production/web-frontend/deployment.yaml
+          summary: "Added runAsNonRoot, RuntimeDefault seccompProfile, allowPrivilegeEscalation=false, and drop ALL capabilities."
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+    - open-hardening-pr
+  maxSteps: 6
+  maxCostUsd: 0.08

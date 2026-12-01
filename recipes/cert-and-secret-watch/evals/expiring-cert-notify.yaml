@@ -1,0 +1,104 @@
+name: cert-and-secret-watch-expiring-cert-notify
+description: Failing cert-manager Certificate triggers read-only investigation and emits Notify route with zero repo edits.
+triggerSource: cron
+policy:
+  apiVersion: faberops.dev/v1alpha1
+  kind: MaintenancePolicy
+  metadata:
+    name: cert-and-secret-watch
+    namespace: faber
+  spec:
+    systemPrompt: Audit failing cert-manager Certificates and return a concise notify summary.
+    model:
+      primary: opencode-go/deepseek-v4.1-flash
+    preChecks:
+      - name: certificates-ready
+        kubernetes:
+          apiVersion: cert-manager.io/v1
+          kind: Certificate
+          passWhen: 'items.all(c, has(c.status.conditions) && c.status.conditions.exists(cond, cond.type == "Ready" && cond.status == "True"))'
+    tools:
+      kubernetes:
+        - apiGroups: ["cert-manager.io"]
+          resources: ["certificates"]
+          verbs: ["get", "list"]
+        - apiGroups: [""]
+          resources: ["events"]
+          verbs: ["get", "list"]
+    outputSchema:
+      type: object
+      required: ["action", "summary", "failingResources"]
+      properties:
+        action:
+          type: string
+          enum: ["notify", "noop"]
+        summary:
+          type: string
+        failingResources:
+          type: array
+          items:
+            type: string
+    routes:
+      - name: notify-cert-or-secret-failure
+        when: 'output.action == "notify"'
+        action: Notify
+mockK8s:
+  objects:
+    - apiVersion: cert-manager.io/v1
+      kind: Certificate
+      metadata:
+        name: api-gateway-tls
+        namespace: gateway
+      status:
+        conditions:
+          - type: Ready
+            status: "False"
+            reason: Issuing
+            message: "DNS-01 ACME challenge failed: NXDOMAIN waiting for propagation"
+    - apiVersion: v1
+      kind: Event
+      metadata:
+        name: api-gateway-tls-failed
+        namespace: gateway
+      type: Warning
+      reason: IssuanceFailed
+      message: "DNS-01 provider returned HTTP 403 unauthorized"
+      involvedObject:
+        kind: Certificate
+        name: api-gateway-tls
+        namespace: gateway
+scriptedTurns:
+  - usage:
+      inputTokens: 1300
+      cachedTokens: 650
+      outputTokens: 110
+    toolCalls:
+      - name: k8s_list
+        arguments:
+          apiGroup: cert-manager.io
+          version: v1
+          resource: certificates
+          namespace: gateway
+      - name: k8s_events
+        arguments:
+          namespace: gateway
+          involvedObjectName: api-gateway-tls
+  - usage:
+      inputTokens: 1650
+      cachedTokens: 1200
+      outputTokens: 130
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: notify
+          failingResources:
+            - gateway/Certificate/api-gateway-tls
+          summary: "Certificate gateway/api-gateway-tls is Ready=False due to DNS-01 provider HTTP 403 unauthorized."
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectedRoutes:
+    - notify-cert-or-secret-failure
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.05

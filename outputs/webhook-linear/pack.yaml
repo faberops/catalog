@@ -1,0 +1,38 @@
+apiVersion: catalog.faberops.dev/v1alpha1
+kind: CatalogPack
+metadata:
+  name: webhook-linear
+  category: outputs
+  version: 1.0.0
+  title: Signed Linear Issue Webhook Action Profile
+  description: Dispatches HMAC-SHA256 signed CloudEvents to a Linear intake webhook relay for automated engineering issue creation.
+  tags:
+    - webhook
+    - linear
+    - ticketing
+    - cloudevents
+    - readonly
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: "v1.4.0"
+  tier: readonly
+  defaultTrustMode: Observe
+  parameters:
+    - name: namespace
+      description: Namespace where the ActionProfile is installed
+      default: faber
+    - name: webhookURL
+      description: HTTPS endpoint of the Linear webhook intake relay
+      required: true
+      default: https://linear-relay.example.com/hooks/faber
+    - name: secretName
+      description: Same-namespace Secret containing the HMAC signing secret key
+      default: faber-linear-webhook
+    - name: teamKey
+      description: Linear team key forwarded in static X-Linear-Team header
+      default: PLAT
+  requiredRBAC:
+    read: []
+  requiredSecrets:
+    - faber-linear-webhook

@@ -1,0 +1,53 @@
+apiVersion: catalog.faberops.dev/v1alpha1
+kind: CatalogPack
+metadata:
+  name: argocd-sync-fixer
+  category: recipes
+  version: 1.0.0
+  title: Argo CD Sync and Health Failure Fixer
+  description: Watches Argo CD Applications entering Degraded or OutOfSync state, diagnoses manifest or probe bugs, validates offline, and opens a surgical draft PR.
+  tags:
+    - argocd
+    - gitops
+    - kubeconform
+    - gitops-pr
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: "v1.4.0"
+  tier: gitops-pr
+  defaultTrustMode: HITL
+  dependsOn:
+    inputs:
+      - name: argocd-watch
+        version: "^1.0.0"
+    tools:
+      - name: k8s-argocd-readonly
+        version: "^1.0.0"
+      - name: sandbox-kubeconform
+        version: "^1.0.0"
+    outputs:
+      - name: gitops-draft-pr
+        version: "^1.0.0"
+  parameters:
+    - name: namespace
+      description: Namespace where the PolicyTemplate is installed
+      default: faber
+    - name: argocdNamespace
+      description: Namespace containing Argo CD Application resources
+      default: argocd
+    - name: allowPath
+      description: Repository glob restricting which workload manifests may be edited
+      default: kubernetes/apps/**
+  requiredRBAC:
+    read:
+      - apiGroups: [""]
+        resources: ["pods", "pods/log", "events"]
+        verbs: ["get", "list"]
+      - apiGroups: ["apps"]
+        resources: ["deployments", "statefulsets"]
+        verbs: ["get", "list"]
+      - apiGroups: ["argoproj.io"]
+        resources: ["applications", "applicationsets"]
+        verbs: ["get", "list", "watch"]
+  requiredSecrets: []

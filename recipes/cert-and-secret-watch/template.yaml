@@ -1,0 +1,64 @@
+apiVersion: faberops.dev/v1alpha1
+kind: PolicyTemplate
+metadata:
+  name: cert-and-secret-watch
+  namespace: {{ .namespace }}
+spec:
+  description: Read-only audit of cert-manager Certificates and ExternalSecrets without reading Kubernetes Secret values.
+  trustMode: Observe
+  triggers:
+    - name: daily-cert-and-secret-audit
+      cron:
+        schedule: "{{ .schedule }}"
+        concurrencyPolicy: Forbid
+  preChecks:
+    - name: certificates-ready
+      kubernetes:
+        apiVersion: cert-manager.io/v1
+        kind: Certificate
+        passWhen: 'items.all(c, has(c.status.conditions) && c.status.conditions.exists(cond, cond.type == "Ready" && cond.status == "True"))'
+    - name: externalsecrets-ready
+      kubernetes:
+        apiVersion: external-secrets.io/v1beta1
+        kind: ExternalSecret
+        passWhen: 'items.all(e, has(e.status.conditions) && e.status.conditions.exists(cond, cond.type == "Ready" && cond.status == "True"))'
+  limits:
+    maxSteps: 8
+    maxCostUsd: "0.05"
+    timeout: 5m
+  tools:
+    kubernetes:
+      - apiGroups: ["cert-manager.io"]
+        resources: ["certificates", "certificaterequests", "challenges"]
+        verbs: ["get", "list"]
+      - apiGroups: ["external-secrets.io"]
+        resources: ["externalsecrets", "clustersecretstores"]
+        verbs: ["get", "list"]
+      - apiGroups: [""]
+        resources: ["events"]
+        verbs: ["get", "list"]
+  systemPrompt: |
+    Audit failing cert-manager Certificates and ExternalSecrets using read-only Kubernetes tools.
+    Never request Kubernetes Secret objects.
+    Return action "notify" with exact resource names, failing conditions, and remediation steps when any object is unhealthy, or action "noop" when all objects are healthy.
+  outputSchema:
+    type: object
+    additionalProperties: false
+    required:
+      - action
+      - summary
+      - failingResources
+    properties:
+      action:
+        type: string
+        enum: ["notify", "noop"]
+      summary:
+        type: string
+      failingResources:
+        type: array
+        items:
+          type: string
+  routes:
+    - name: notify-cert-or-secret-failure
+      when: 'output.action == "notify"'
+      action: Notify
