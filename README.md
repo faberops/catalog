@@ -1,4 +1,4 @@
-# FaberOps Catalog v2
+# FaberOps Catalog
 
 The official Apache-2.0 catalog for **Faber by FaberOps**. It holds eval-verified Playbooks plus the Connectors, Failure Signatures and Validators they build on.
 
