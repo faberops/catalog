@@ -1,6 +1,6 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-02T12:23:18Z",
+  "generatedAt": "2026-12-02T17:46:36Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
@@ -801,7 +801,7 @@
       "id": "playbooks/gitops-dependency-upgrader",
       "name": "gitops-dependency-upgrader",
       "category": "playbooks",
-      "version": "2.2.0",
+      "version": "2.2.1",
       "title": "GitOps Dependency Upgrader",
       "description": "Scans Kubernetes and GitOps repositories for dependency updates at zero LLM cost, applies soak and cluster pre-flight rules, migrates breaking chart or image updates in gVisor and opens verified HITL pull requests.",
       "tags": [
@@ -819,7 +819,7 @@
       "minFaberVersion": "v2.2.0",
       "tier": "verified",
       "path": "playbooks/gitops-dependency-upgrader",
-      "digest": "sha256:803b3f52cb764e9633cb92b10eed6415f854afc693f7d45b41a2042756234419",
+      "digest": "sha256:57f22eaf68ccdd683cb09399a3fa2d66ea509e89bcf9467205d4cd1c38276e2f",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
