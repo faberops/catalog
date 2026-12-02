@@ -20,7 +20,7 @@ var celVariables = []string{
 	"event", "object", "items", "count", "output", "input",
 	"result", "results", "value", "status", "statusCode", "body",
 	"alert", "alerts", "flow", "flows", "labels", "annotations", "now",
-	"series", "json", "headers", "item", "payload",
+	"series", "json", "headers", "item", "payload", "pr",
 }
 
 func compileCEL(expr string) error {

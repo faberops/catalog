@@ -188,7 +188,7 @@ func anyMatch(res []*regexp.Regexp, line string) bool {
 	return false
 }
 
-var validatorVariants = map[string]string{"base": "", "security": "", "iac": "", "byo": ""}
+var validatorVariants = map[string]string{"base": "", "security": "", "iac": "", "gitops": "", "byo": ""}
 
 func checkValidatorPack(rep *Report, lp *LoadedPack) {
 	path := filepath.Join(lp.Dir, "pack.yaml")
@@ -201,7 +201,7 @@ func checkValidatorPack(rep *Report, lp *LoadedPack) {
 		rep.add("PACK_SPEC_CATEGORY", path, "validator packs must not set safety or evals")
 	}
 	if _, ok := validatorVariants[info.Variant]; !ok {
-		rep.add("VALIDATOR_VARIANT", path, "spec.validator.variant %q must be base, security, iac or byo", info.Variant)
+		rep.add("VALIDATOR_VARIANT", path, "spec.validator.variant %q must be base, security, iac, gitops or byo", info.Variant)
 	}
 	if info.Mode != "image" && info.Mode != "mirror" {
 		rep.add("VALIDATOR_MODE", path, "spec.validator.mode %q must be image or mirror", info.Mode)

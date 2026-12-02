@@ -1,13 +1,13 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-01T15:16:31Z",
+  "generatedAt": "2026-12-02T10:36:58Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
     "connectors": 11,
-    "playbooks": 8,
+    "playbooks": 9,
     "signatures": 5,
-    "validators": 4
+    "validators": 5
   },
   "packs": [
     {
@@ -927,6 +927,83 @@
       "fixturesDigest": "sha256:f7ea9bcfb5d5fadb188bd250313400d2cea175596403cebb9de5115cc594aafa"
     },
     {
+      "id": "playbooks/pr-change-reviewer",
+      "name": "pr-change-reviewer",
+      "category": "playbooks",
+      "version": "2.1.0",
+      "title": "PR Change Reviewer",
+      "description": "Reviews Kubernetes and GitOps pull requests with rendered flate diffs, controller-fetched release notes, live cluster context, risk scoring and optional HITL fixes.",
+      "tags": [
+        "pr-review",
+        "gitops",
+        "flate",
+        "helm",
+        "kustomize",
+        "kubernetes",
+        "hitl"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.1.0",
+      "tier": "verified",
+      "path": "playbooks/pr-change-reviewer",
+      "digest": "sha256:1e99cdb886cc2a1d82cc58d95e5f1d0ffc103ca6153f5a710e2c0273702e6fe0",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/pr-change-reviewer:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "Observe",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "review-pr",
+            "kind": "review_pr",
+            "ceiling": "AITL"
+          },
+          {
+            "name": "push-pr-fix",
+            "kind": "push_to_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:7f817916928c360c14e9a8d6465e7f929c6926655d5457cab3b011f7b0a4e186"
+    },
+    {
       "id": "signatures/cilium-hubble-drops",
       "name": "cilium-hubble-drops",
       "category": "signatures",
@@ -1145,6 +1222,40 @@
         "helm-template",
         "kubeconform",
         "kustomize-build"
+      ]
+    },
+    {
+      "id": "validators/gitops-flate",
+      "name": "gitops-flate",
+      "category": "validators",
+      "version": "2.1.0",
+      "title": "GitOps Flate Diff Validator",
+      "description": "Offline GitOps pull request diff rendering and manifest validation with flate, kubeconform, pluto, yq, rg and fd in the zero-egress faber-sandbox-gitops image.",
+      "tags": [
+        "gitops",
+        "flate",
+        "helm",
+        "kustomize",
+        "kubeconform",
+        "pluto",
+        "pr-review"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.1.0",
+      "tier": "verified",
+      "path": "validators/gitops-flate",
+      "digest": "sha256:1455fa7362aa4271b8dc4468478d63af5b6498f323c3b5e1f89f5568e403256e",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "repository.yaml"
+      ],
+      "validatorVariant": "gitops",
+      "validatorImage": "ghcr.io/faberops/faber-sandbox-gitops:2.1.0",
+      "profiles": [
+        "kubeconform"
       ]
     },
     {

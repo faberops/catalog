@@ -1,0 +1,132 @@
+name: pr-change-reviewer-positive
+description: A HelmRelease bumps a chart major version with a renamed values key, so the Playbook catches the rendered schema break and posts an inline review with risk score 4
+evalKind: positive
+playbookPath: ../playbook.yaml
+triggerSource: webhook
+input:
+  prNumber: 142
+  headSHA: a1b2c3d4e5f60001
+  headRef: deps/web-chart-4
+  baseRef: main
+  prAuthor: renovate[bot]
+  title: 'chore(deps): update chart app-template to 4.0.0'
+  labels:
+    - dependencies
+  paths:
+    - kubernetes/apps/web/storefront/app/helmrelease.yaml
+  mode: review
+  command: ''
+mockK8s:
+  objects:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: storefront
+        namespace: web
+      status:
+        conditions:
+          - type: Ready
+            status: 'True'
+            reason: ReconciliationSucceeded
+            message: 'Helm upgrade succeeded for release web/storefront.v12'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a1b2c3d4e5f60000
+  commits:
+    - sha: a1b2c3d4
+      author: Dev <dev@example.com>
+      date: '2026-12-01T14:00:00Z'
+      message: 'chore(deps): update chart app-template to 4.0.0'
+      files:
+        - kubernetes/apps/web/storefront/app/helmrelease.yaml
+  files:
+    kubernetes/apps/web/storefront/app/helmrelease.yaml: |
+      ---
+      apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: storefront
+        namespace: web
+      spec:
+        interval: 30m
+        chart:
+          spec:
+            chart: app-template
+            version: 4.0.0
+            sourceRef:
+              kind: HelmRepository
+              name: app-charts
+              namespace: flux-system
+        values:
+          controllers:
+            main:
+              containers:
+                app:
+                  image:
+                    repository: ghcr.io/example-org/storefront
+                    tag: 1.8.2
+          ingress:
+            main:
+              enabled: true
+              className: internal
+    .faber-context/release-notes.md: |
+      # app-template 4.0.0
+      Breaking change: `ingress.<name>.className` was removed in 4.0.0. Migrate to `route.<name>` (Gateway API HTTPRoute) or `ingress.<name>.annotations`.
+scriptedTurns:
+  - usage:
+      inputTokens: 2200
+      cachedTokens: 1100
+      outputTokens: 190
+    toolCalls:
+      - name: k8s_get
+        arguments:
+          apiGroup: helm.toolkit.fluxcd.io
+          version: v2
+          resource: helmreleases
+          namespace: web
+          name: storefront
+      - name: sandbox_read_file
+        arguments:
+          path: kubernetes/apps/web/storefront/app/helmrelease.yaml
+      - name: sandbox_read_file
+        arguments:
+          path: .faber-context/release-notes.md
+      - name: sandbox_run_cmd
+        arguments:
+          command: git log -n 5 -- kubernetes/apps/web/storefront/app/helmrelease.yaml
+  - usage:
+      inputTokens: 2700
+      cachedTokens: 1350
+      outputTokens: 260
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: review_pr
+          verdict: COMMENT
+          riskScore: 4
+          summary: Bumping app-template to 4.0.0 breaks storefront because values.ingress.main.className was removed in 4.0.0.
+          reviewBody: Rendering storefront against app-template 4.0.0 fails values schema validation because ingress.main.className was removed. Migrate ingress.main to route.main before merging or comment @faber fix.
+          comments:
+            - path: kubernetes/apps/web/storefront/app/helmrelease.yaml
+              line: 25
+              side: RIGHT
+              body: app-template 4.0.0 removed ingress.main.className. Migrate this block to route.main or update ingress configuration per the 4.0.0 release notes.
+          changedPaths:
+            - kubernetes/apps/web/storefront/app/helmrelease.yaml
+          changedKinds:
+            - HelmRelease
+          destructive: false
+          evidence:
+            - 'HelmRelease web/storefront currently Ready at v12'
+            - 'app-template 4.0.0 release notes remove ingress.<name>.className'
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: review_pr
+  expectZeroDiff: true
+  expectedRoutes:
+    - review-pr
+  expectedOutputFields:
+    verdict: COMMENT
+    riskScore: 4
+  maxSteps: 6
+  maxCostUsd: 0.08

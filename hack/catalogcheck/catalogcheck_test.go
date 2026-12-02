@@ -102,7 +102,7 @@ func TestRealCatalogHasLaunchLineup(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := map[string]int{"playbooks": 8, "connectors": 11, "signatures": 5, "validators": 4}
+	want := map[string]int{"playbooks": 9, "connectors": 11, "signatures": 5, "validators": 5}
 	got := map[string]int{}
 	for _, p := range cat.Packs {
 		got[p.Category]++
@@ -320,4 +320,11 @@ func TestRejectsPrivateRepositoryReference(t *testing.T) {
 	root := copyCatalog(t)
 	edit(t, filepath.Join(root, "playbooks", "ops-hygiene", "README.md"), "# Ops Hygiene", "# Ops Hygiene\n\nForked from github.com/someone/private-ops")
 	expectCode(t, validate(t, root), "PERSONAL_DOMAIN")
+}
+
+func TestRejectsReviewPRConfigOnNonReviewAction(t *testing.T) {
+	root := copyCatalog(t)
+	path := filepath.Join(root, "playbooks", "pr-change-reviewer", "playbook.yaml")
+	edit(t, path, "      kind: review_pr\n", "      kind: notify\n")
+	expectCode(t, validate(t, root), "CRD_SCHEMA")
 }

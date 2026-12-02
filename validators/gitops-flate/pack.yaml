@@ -1,0 +1,37 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: gitops-flate
+  category: validators
+  version: 2.1.0
+  title: GitOps Flate Diff Validator
+  description: Offline GitOps pull request diff rendering and manifest validation with flate, kubeconform, pluto, yq, rg and fd in the zero-egress faber-sandbox-gitops image.
+  tags:
+    - gitops
+    - flate
+    - helm
+    - kustomize
+    - kubeconform
+    - pluto
+    - pr-review
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.1.0
+  tier: verified
+  manifests:
+    - repository.yaml
+  validator:
+    variant: gitops
+    mode: image
+    image: ghcr.io/faberops/faber-sandbox-gitops:2.1.0
+    profiles:
+      - kubeconform
+    tools:
+      - git
+      - flate
+      - kubeconform
+      - pluto
+      - yq
+      - rg
+      - fd

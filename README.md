@@ -10,10 +10,12 @@ Categories map 1:1 to the Faber domain model and the four tabs of the catalog br
 
 | Directory | Holds | Packs |
 | :--- | :--- | :--- |
-| `playbooks/` | a `Playbook` plus an `Automation` template, a safety contract and five offline evals | 8 |
+| `playbooks/` | a `Playbook` plus an `Automation` template, a safety contract and five offline evals | 9 |
 | `connectors/` | one `Connector` per endpoint type, read-only or notify by default | 11 |
 | `signatures/` | log, metric, flow and Kubernetes failure patterns with replayed samples | 5 |
-| `validators/` | zero-egress sandbox images and a `Repository` example that binds them | 4 |
+| `validators/` | zero-egress sandbox images and a `Repository` example that binds them | 5 |
+
+Total: 30 packs across four categories, backed by 45 offline evals.
 
 ```text
 playbooks/<name>/
@@ -47,6 +49,7 @@ Ceiling is the highest trust any action can ever reach. Faber installs every Pla
 | `playbooks/image-cve-patch` | Auto | HITL | `revert-pr` | Turns Trivy Operator VulnerabilityReports with a fixed version into digest-pinned image bump pull requests, Auto for patch-level bumps and HITL for minor bumps. |
 | `playbooks/oomkill-rightsizer` | AITL | HITL | `revert-pr` | Raises memory requests and limits for containers that are repeatedly OOMKilled, sized from observed peak usage, through a cooled-down pull request. |
 | `playbooks/ops-hygiene` | AITL | HITL | `revert-pr` | Weekly audit that migrates manifests off deprecated or removed Kubernetes API versions through small validated pull requests. |
+| `playbooks/pr-change-reviewer` | HITL | Observe | `revert-pr` | Reviews Kubernetes and GitOps pull requests with rendered flate diffs, controller-fetched release notes, live cluster context, risk scoring and optional HITL fixes. |
 
 Every Playbook ships five offline evals that run in the `faber-eval` engine with scripted model turns and mocked Kubernetes, MCP and Git state:
 
@@ -90,6 +93,7 @@ Every Playbook ships five offline evals that run in the `faber-eval` engine with
 | :--- | :--- | :--- | :--- |
 | `validators/app-container-byo` | `byo` | `registry.example.com/acme/app-validator:1.0.0` | Language-agnostic application validation that runs your own container image and command in the zero-egress sandbox. |
 | `validators/base` | `base` | `ghcr.io/faberops/faber-sandbox:2.0.0` | Offline Kubernetes manifest validation with kubeconform, kustomize, helm and flate in the zero-egress faber-sandbox image. |
+| `validators/gitops-flate` | `gitops` | `ghcr.io/faberops/faber-sandbox-gitops:2.1.0` | Offline GitOps pull request diff rendering and manifest validation with flate, kubeconform, pluto, yq, rg and fd in the zero-egress faber-sandbox-gitops image. |
 | `validators/iac-opentofu-terraform` | `iac` | `ghcr.io/faberops/faber-sandbox-iac:2.0.0` | Offline validation of Terraform and OpenTofu modules with tofu validate and tflint inside the zero-egress iac sandbox. |
 | `validators/security` | `security` | `ghcr.io/faberops/faber-sandbox-security:2.0.0` | Offline policy and misconfiguration checks with Trivy, Kyverno and Pluto for hardening and deprecated API pull requests. |
 
