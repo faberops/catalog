@@ -1,11 +1,11 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-02T11:19:09Z",
+  "generatedAt": "2026-12-02T12:23:18Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
-    "connectors": 11,
-    "playbooks": 9,
+    "connectors": 16,
+    "playbooks": 10,
     "signatures": 5,
     "validators": 5
   },
@@ -39,6 +39,134 @@
       "capabilities": [
         "read",
         "trigger"
+      ]
+    },
+    {
+      "id": "connectors/datasource-github-releases",
+      "name": "datasource-github-releases",
+      "category": "connectors",
+      "version": "2.2.0",
+      "title": "GitHub Releases Datasource Connector",
+      "description": "Read-only GitHub Releases and Tags datasource with conditional ETag caching for zero-cost dependency scanning and release note assembly.",
+      "tags": [
+        "datasource",
+        "github",
+        "releases",
+        "tags",
+        "upgrades"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.2.0",
+      "tier": "verified",
+      "path": "connectors/datasource-github-releases",
+      "digest": "sha256:df96e7b6a2480f404d055254894f6da2fa3f234dd5ae3ff08c265a3dcae5dda5",
+      "files": [
+        "README.md",
+        "connector.yaml",
+        "pack.yaml"
+      ],
+      "connectorType": "datasource",
+      "priority": "P0",
+      "capabilities": [
+        "read"
+      ]
+    },
+    {
+      "id": "connectors/datasource-grafana-dashboards",
+      "name": "datasource-grafana-dashboards",
+      "category": "connectors",
+      "version": "2.2.0",
+      "title": "Grafana Dashboards Datasource Connector",
+      "description": "Read-only Grafana.com dashboard revision datasource with conditional ETag caching for tracking pinned GrafanaDashboard JSON updates.",
+      "tags": [
+        "datasource",
+        "grafana",
+        "dashboards",
+        "observability",
+        "upgrades"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.2.0",
+      "tier": "verified",
+      "path": "connectors/datasource-grafana-dashboards",
+      "digest": "sha256:5a0e235384c38d9523302282ca7daed987562fb48324aedc9a782aa368066a2d",
+      "files": [
+        "README.md",
+        "connector.yaml",
+        "pack.yaml"
+      ],
+      "connectorType": "datasource",
+      "priority": "P1",
+      "capabilities": [
+        "read"
+      ]
+    },
+    {
+      "id": "connectors/datasource-helm-index",
+      "name": "datasource-helm-index",
+      "category": "connectors",
+      "version": "2.2.0",
+      "title": "Helm Index Datasource Connector",
+      "description": "Read-only Helm chart repository index.yaml datasource with conditional ETag caching for Flux HelmRelease and Chart.yaml version discovery.",
+      "tags": [
+        "datasource",
+        "helm",
+        "charts",
+        "flux",
+        "upgrades"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.2.0",
+      "tier": "verified",
+      "path": "connectors/datasource-helm-index",
+      "digest": "sha256:e84803298c522ea1fad704b086d95a5a84f612c521f4af2fc3d20282e59a4141",
+      "files": [
+        "README.md",
+        "connector.yaml",
+        "pack.yaml"
+      ],
+      "connectorType": "datasource",
+      "priority": "P0",
+      "capabilities": [
+        "read"
+      ]
+    },
+    {
+      "id": "connectors/datasource-talos-factory",
+      "name": "datasource-talos-factory",
+      "category": "connectors",
+      "version": "2.2.0",
+      "title": "Talos Image Factory Datasource Connector",
+      "description": "Read-only Talos Image Factory version datasource with conditional ETag caching for Talos Linux installer image and schematic upgrades.",
+      "tags": [
+        "datasource",
+        "talos",
+        "kubernetes",
+        "infrastructure",
+        "upgrades"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.2.0",
+      "tier": "verified",
+      "path": "connectors/datasource-talos-factory",
+      "digest": "sha256:456492d458d0629c0ca7cfb192003376f92a41a810a690aadc1b2bc87db5d3ae",
+      "files": [
+        "README.md",
+        "connector.yaml",
+        "pack.yaml"
+      ],
+      "connectorType": "datasource",
+      "priority": "P1",
+      "capabilities": [
+        "read"
       ]
     },
     {
@@ -193,6 +321,38 @@
       "priority": "P0",
       "capabilities": [
         "notify"
+      ]
+    },
+    {
+      "id": "connectors/oci",
+      "name": "oci",
+      "category": "connectors",
+      "version": "2.2.0",
+      "title": "OCI Registry Connector",
+      "description": "Read-only Distribution Spec v2 registry endpoint for container image and OCI Helm chart tag discovery, digest resolution and image config inspection.",
+      "tags": [
+        "oci",
+        "registry",
+        "containers",
+        "helm",
+        "upgrades"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.2.0",
+      "tier": "verified",
+      "path": "connectors/oci",
+      "digest": "sha256:10813132381d93f174ea0e2627d2c39d6f650b68fac7385bf074be8f293d23c1",
+      "files": [
+        "README.md",
+        "connector.yaml",
+        "pack.yaml"
+      ],
+      "connectorType": "oci",
+      "priority": "P0",
+      "capabilities": [
+        "read"
       ]
     },
     {
@@ -636,6 +796,85 @@
         "regression_bad_diff"
       ],
       "fixturesDigest": "sha256:0f91c53aee3fbe52ce6b6ab3b3cf3a920c7109b8b57c1d5851535e0814f2659a"
+    },
+    {
+      "id": "playbooks/gitops-dependency-upgrader",
+      "name": "gitops-dependency-upgrader",
+      "category": "playbooks",
+      "version": "2.2.0",
+      "title": "GitOps Dependency Upgrader",
+      "description": "Scans Kubernetes and GitOps repositories for dependency updates at zero LLM cost, applies soak and cluster pre-flight rules, migrates breaking chart or image updates in gVisor and opens verified HITL pull requests.",
+      "tags": [
+        "upgrades",
+        "dependencies",
+        "gitops",
+        "flux",
+        "helm",
+        "oci",
+        "hitl"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.2.0",
+      "tier": "verified",
+      "path": "playbooks/gitops-dependency-upgrader",
+      "digest": "sha256:803b3f52cb764e9633cb92b10eed6415f854afc693f7d45b41a2042756234419",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "oci",
+          "datasource-github-releases",
+          "datasource-helm-index",
+          "datasource-grafana-dashboards",
+          "datasource-talos-factory"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/gitops-dependency-upgrader:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "Observe",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-upgrade-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm",
+          "oci",
+          "datasource"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:f4eed01a21353f62f578e65c5a8f6d6c0050d8f5eb2e52425c5f6951644700d4"
     },
     {
       "id": "playbooks/hubble-drop-triage",

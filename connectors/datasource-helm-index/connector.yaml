@@ -1,0 +1,12 @@
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: datasource-helm-index
+  namespace: faber
+spec:
+  type: datasource
+  url: https://charts.example.com
+  capabilities:
+    - read
+  config:
+    kind: helm-index

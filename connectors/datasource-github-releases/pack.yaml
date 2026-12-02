@@ -1,0 +1,26 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: datasource-github-releases
+  category: connectors
+  version: 2.2.0
+  title: GitHub Releases Datasource Connector
+  description: Read-only GitHub Releases and Tags datasource with conditional ETag caching for zero-cost dependency scanning and release note assembly.
+  tags:
+    - datasource
+    - github
+    - releases
+    - tags
+    - upgrades
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.2.0
+  tier: verified
+  manifests:
+    - connector.yaml
+  connector:
+    type: datasource
+    priority: P0
+    capabilities:
+      - read

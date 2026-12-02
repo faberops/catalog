@@ -62,8 +62,26 @@ func checkConnectorPack(rep *Report, lp *LoadedPack) {
 					rep.add("CONNECTOR_INLINE_SECRET", dpath, "config key %q looks like a credential, use spec.secretRef", k)
 				}
 			}
+			if info.Type == "datasource" {
+				if kind, _ := cfg["kind"].(string); kind != "" && !datasourceKinds[kind] {
+					rep.add("CONNECTOR_DATASOURCE_KIND", dpath, "datasource config.kind %q is not a supported datasource driver", kind)
+				}
+			}
+		}
+		if info.Type == "datasource" {
+			if u, _ := spec["url"].(string); !strings.HasPrefix(u, "https://") && !strings.HasPrefix(u, "http://") {
+				rep.add("CONNECTOR_URL", dpath, "datasource spec.url %q must use http:// or https://", u)
+			}
 		}
 	}
+}
+
+var datasourceKinds = map[string]bool{
+	"github-releases":    true,
+	"github-tags":        true,
+	"helm-index":         true,
+	"grafana-dashboards": true,
+	"talos-factory":      true,
 }
 
 // placeholderURL accepts in-cluster DNS names, example domains and the public
@@ -80,7 +98,7 @@ func placeholderURL(u string) bool {
 		return true
 	case host == "example.com", strings.HasSuffix(host, ".example.com"):
 		return true
-	case host == "slack.com", host == "hooks.slack.com", host == "events.pagerduty.com", host == "api.anthropic.com", host == "api.openai.com":
+	case host == "slack.com", host == "hooks.slack.com", host == "events.pagerduty.com", host == "api.anthropic.com", host == "api.openai.com", host == "api.github.com", host == "grafana.com", host == "factory.talos.dev":
 		return true
 	}
 	return false

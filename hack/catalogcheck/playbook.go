@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"sort"
 	"strings"
 
@@ -80,6 +81,7 @@ func checkPlaybookPack(ctx context.Context, cat *Catalog, rep *Report, lp *Loade
 	checkSafetyContract(rep, lp, pbSpec, autoSpec)
 	checkPlaybookRoutes(rep, path, pbSpec)
 	checkPlaybookCEL(rep, path, pbSpec)
+	checkPlaybookDependencyScan(rep, path, pbSpec)
 	checkEvals(ctx, cat, rep, lp, pbSpec)
 }
 
@@ -309,6 +311,51 @@ func checkPlaybookCEL(rep *Report, path string, pbSpec map[string]any) {
 		rb, _ := am["rollback"].(map[string]any)
 		if pc, ok := rb["postCheck"].(map[string]any); ok {
 			checkPreCheck(fmt.Sprintf("actions[%d].rollback.postCheck", i), pc)
+		}
+	}
+}
+
+func checkPlaybookDependencyScan(rep *Report, path string, pbSpec map[string]any) {
+	checkDur := func(where, val string) {
+		if strings.TrimSpace(val) == "" {
+			return
+		}
+		if !durationRe.MatchString(val) {
+			rep.add("DEPENDENCY_SCAN_DURATION", path, "%s %q must be a Go duration such as 1h, 72h or 168h", where, val)
+		}
+	}
+	checkRegex := func(where, val string) {
+		if strings.TrimSpace(val) == "" {
+			return
+		}
+		if _, err := regexp.Compile(val); err != nil {
+			rep.add("DEPENDENCY_SCAN_REGEX", path, "%s %q is not valid RE2: %v", where, val, err)
+		}
+	}
+	for i, t := range asList(pbSpec["triggers"]) {
+		tm, _ := t.(map[string]any)
+		ds, ok := tm["dependencyScan"].(map[string]any)
+		if !ok || ds == nil {
+			continue
+		}
+		if iv, _ := ds["interval"].(string); iv != "" {
+			checkDur(fmt.Sprintf("triggers[%d].dependencyScan.interval", i), iv)
+		}
+		if age, ok := ds["minimumReleaseAge"].(map[string]any); ok {
+			for _, k := range []string{"default", "digest", "patch", "minor", "major"} {
+				if v, _ := age[k].(string); v != "" {
+					checkDur(fmt.Sprintf("triggers[%d].dependencyScan.minimumReleaseAge.%s", i, k), v)
+				}
+			}
+		}
+		for j, pat := range stringList(ds["ignorePatterns"]) {
+			checkRegex(fmt.Sprintf("triggers[%d].dependencyScan.ignorePatterns[%d]", i, j), pat)
+		}
+		for j, g := range asList(ds["groups"]) {
+			gm, _ := g.(map[string]any)
+			for k, pat := range stringList(gm["patterns"]) {
+				checkRegex(fmt.Sprintf("triggers[%d].dependencyScan.groups[%d].patterns[%d]", i, j, k), pat)
+			}
 		}
 	}
 }

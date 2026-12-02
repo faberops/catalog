@@ -1,0 +1,10 @@
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: oci-registry
+  namespace: faber
+spec:
+  type: oci
+  url: https://registry.example.com
+  capabilities:
+    - read

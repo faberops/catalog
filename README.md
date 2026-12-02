@@ -10,12 +10,12 @@ Categories map 1:1 to the Faber domain model and the four tabs of the catalog br
 
 | Directory | Holds | Packs |
 | :--- | :--- | :--- |
-| `playbooks/` | a `Playbook` plus an `Automation` template, a safety contract and five offline evals | 9 |
-| `connectors/` | one `Connector` per endpoint type, read-only or notify by default | 11 |
+| `playbooks/` | a `Playbook` plus an `Automation` template, a safety contract and five offline evals | 10 |
+| `connectors/` | reusable `Connector` definitions, read-only or notify by default | 16 |
 | `signatures/` | log, metric, flow and Kubernetes failure patterns with replayed samples | 5 |
 | `validators/` | zero-egress sandbox images and a `Repository` example that binds them | 5 |
 
-Total: 30 packs across four categories, backed by 45 offline evals.
+Total: 36 packs across four categories, backed by 50 offline evals.
 
 ```text
 playbooks/<name>/
@@ -45,6 +45,7 @@ Ceiling is the highest trust any action can ever reach. Faber installs every Pla
 | `playbooks/cert-secret-expiry` | Auto | Observe | `read-only` | Explains why cert-manager Certificates or External Secrets are not Ready or close to expiry, and posts a brief with the exact fix before anything expires. |
 | `playbooks/failed-rollout-revert` | AITL | HITL | `revert-pr` | Detects Deployments that exceed their progress deadline after a Git change and opens a minimal revert pull request back to the last healthy revision. |
 | `playbooks/flux-failure-fixer` | AITL | HITL | `revert-pr` | Diagnoses Flux Kustomization and HelmRelease Ready=False failures and fixes clear manifest errors under kubernetes/apps through validated pull requests. |
+| `playbooks/gitops-dependency-upgrader` | HITL | Observe | `revert-pr` | Scans Kubernetes and GitOps repositories for dependency updates at zero LLM cost, applies soak and cluster pre-flight rules, migrates breaking chart or image updates in gVisor and opens verified HITL pull requests. |
 | `playbooks/hubble-drop-triage` | Auto | Observe | `read-only` | Explains bursts of Cilium packet drops seen by Hubble, separating intended policy denials from policy gaps and datapath faults, in a read-only brief. |
 | `playbooks/image-cve-patch` | Auto | HITL | `revert-pr` | Turns Trivy Operator VulnerabilityReports with a fixed version into digest-pinned image bump pull requests, Auto for patch-level bumps and HITL for minor bumps. |
 | `playbooks/oomkill-rightsizer` | AITL | HITL | `revert-pr` | Raises memory requests and limits for containers that are repeatedly OOMKilled, sized from observed peak usage, through a cooled-down pull request. |
@@ -66,15 +67,20 @@ Every Playbook ships five offline evals that run in the `faber-eval` engine with
 | Pack | Type | Priority | Capabilities | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `connectors/alertmanager` | `alertmanager` | P0 | `read`, `trigger` | Ingests Prometheus Alertmanager webhooks as normalized alert envelopes and reads active alerts and silences. |
+| `connectors/datasource-github-releases` | `datasource` | P0 | `read` | Read-only GitHub Releases and Tags datasource with conditional ETag caching for zero-cost dependency scanning and release note assembly. |
+| `connectors/datasource-helm-index` | `datasource` | P0 | `read` | Read-only Helm chart repository index.yaml datasource with conditional ETag caching for Flux HelmRelease and Chart.yaml version discovery. |
 | `connectors/grafana` | `grafana` | P0 | `read`, `trigger` | Ingests Grafana Alerting contact point webhooks and reads alert rule state through the Grafana HTTP API. |
 | `connectors/hubble` | `hubble` | P0 | `read`, `trigger` | Reads kernel-level network flows from Hubble Relay over gRPC for drop triage and postCheck flow verification. |
 | `connectors/llm` | `llm` | P0 | `read` | OpenAI-compatible or Anthropic model endpoint used for investigation, verification and briefs. |
 | `connectors/loki` | `loki` | P0 | `read` | Read-only LogQL endpoint for log investigation and failure signature queries. |
 | `connectors/matrix` | `matrix` | P0 | `notify` | Delivers briefs and approval reactions to a Matrix room through a homeserver bot account. |
+| `connectors/oci` | `oci` | P0 | `read` | Read-only Distribution Spec v2 registry endpoint for container image and OCI Helm chart tag discovery, digest resolution and image config inspection. |
 | `connectors/prometheus` | `prometheus` | P0 | `read` | Read-only PromQL endpoint for preChecks, investigation queries and post-merge verification. |
 | `connectors/slack` | `slack` | P0 | `notify` | Delivers briefs and interactive HITL approval prompts to a Slack channel with signed callbacks. |
 | `connectors/tetragon` | `tetragon` | P0 | `read`, `trigger` | Streams kernel runtime security events from Tetragon over gRPC for read-only runtime triage. |
 | `connectors/victorialogs` | `victorialogs` | P0 | `read` | Read-only LogsQL endpoint for log investigation and failure signature queries. |
+| `connectors/datasource-grafana-dashboards` | `datasource` | P1 | `read` | Read-only Grafana.com dashboard revision datasource with conditional ETag caching for tracking pinned GrafanaDashboard JSON updates. |
+| `connectors/datasource-talos-factory` | `datasource` | P1 | `read` | Read-only Talos Image Factory version datasource with conditional ETag caching for Talos Linux installer image and schematic upgrades. |
 | `connectors/pagerduty` | `pagerduty` | P1 | `notify`, `trigger` | Receives PagerDuty v3 webhooks as alert envelopes and posts briefs as incident notes through Events v2. |
 
 ## Failure Signatures

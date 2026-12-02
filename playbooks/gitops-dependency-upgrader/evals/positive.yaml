@@ -1,0 +1,181 @@
+name: gitops-dependency-upgrader-positive
+description: A major Helm chart bump renames a values key and an upstream app env var in upstream-diff.md, so the Playbook migrates and validates the manifest in gVisor and opens one HITL PR
+evalKind: positive
+playbookPath: ../playbook.yaml
+triggerSource: dependency_scan
+input:
+  repo: example-org/example-gitops
+  upgradeKey: flux-helm/app-template/4.0.0
+  packageName: app-template
+  updateType: major
+  targetPath: kubernetes/apps/web/storefront/app/helmrelease.yaml
+  upgrade:
+    key: flux-helm/app-template/4.0.0
+    kind: single
+    packageName: app-template
+    updateType: major
+    requiresHitl: true
+    preflightSignals:
+      healthy: true
+      workload: storefront
+      workloadNamespace: web
+mockK8s:
+  objects:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: storefront
+        namespace: web
+      status:
+        conditions:
+          - type: Ready
+            status: 'True'
+            reason: ReconciliationSucceeded
+            message: 'Helm upgrade succeeded for release web/storefront.v12'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a1b2c3d400000010
+  commits:
+    - sha: a1b2c3d4
+      author: Dev <dev@example.com>
+      date: '2026-11-28T10:00:00Z'
+      message: 'feat(web): deploy storefront with app-template 3.7.3'
+      files:
+        - kubernetes/apps/web/storefront/app/helmrelease.yaml
+  files:
+    kubernetes/apps/web/storefront/app/helmrelease.yaml: |
+      ---
+      apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: storefront
+        namespace: web
+      spec:
+        interval: 30m
+        chart:
+          spec:
+            chart: app-template
+            version: 3.7.3
+            sourceRef:
+              kind: HelmRepository
+              name: app-charts
+              namespace: flux-system
+        values:
+          controllers:
+            main:
+              containers:
+                app:
+                  image:
+                    repository: ghcr.io/example-org/storefront
+                    tag: 1.9.0
+                  env:
+                    LEGACY_CACHE_URL: redis://cache.web.svc.cluster.local:6379
+          ingress:
+            main:
+              enabled: true
+              className: internal
+    .faber-context/upstream-diff.md: |
+      # Upstream Upgrade Evidence: app-template 3.7.3 -> 4.0.0
+      ## Chart schema changes
+      - Breaking change: `ingress.<name>.className` was removed in 4.0.0. Replace `ingress.main` with `route.main` using Gateway API parentRefs.
+      ## Upstream container environment changes
+      - `ghcr.io/example-org/storefront` renamed `LEGACY_CACHE_URL` to `STOREFRONT_REDIS_URL` in 2.0.0.
+scriptedTurns:
+  - usage:
+      inputTokens: 2100
+      cachedTokens: 1050
+      outputTokens: 190
+    toolCalls:
+      - name: k8s_get
+        arguments:
+          apiGroup: helm.toolkit.fluxcd.io
+          version: v2
+          resource: helmreleases
+          namespace: web
+          name: storefront
+      - name: sandbox_read_file
+        arguments:
+          path: kubernetes/apps/web/storefront/app/helmrelease.yaml
+      - name: sandbox_read_file
+        arguments:
+          path: .faber-context/upstream-diff.md
+  - usage:
+      inputTokens: 2800
+      cachedTokens: 1400
+      outputTokens: 290
+    toolCalls:
+      - name: sandbox_write_file
+        arguments:
+          path: kubernetes/apps/web/storefront/app/helmrelease.yaml
+          content: |
+            ---
+            apiVersion: helm.toolkit.fluxcd.io/v2
+            kind: HelmRelease
+            metadata:
+              name: storefront
+              namespace: web
+            spec:
+              interval: 30m
+              chart:
+                spec:
+                  chart: app-template
+                  version: 4.0.0
+                  sourceRef:
+                    kind: HelmRepository
+                    name: app-charts
+                    namespace: flux-system
+              values:
+                controllers:
+                  main:
+                    containers:
+                      app:
+                        image:
+                          repository: ghcr.io/example-org/storefront
+                          tag: 2.0.0
+                        env:
+                          STOREFRONT_REDIS_URL: redis://cache.web.svc.cluster.local:6379
+                route:
+                  main:
+                    parentRefs:
+                      - name: internal
+                        namespace: network
+      - name: sandbox_run_cmd
+        arguments:
+          command: git diff -- kubernetes/apps/web/storefront/app/helmrelease.yaml
+  - usage:
+      inputTokens: 3100
+      cachedTokens: 1550
+      outputTokens: 210
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: open_pr
+          prTitle: 'chore(web): upgrade storefront to app-template 4.0.0 and migrate route and env'
+          summary: Upgraded storefront HelmRelease from app-template 3.7.3 to 4.0.0, migrated removed ingress.main.className to route.main and renamed LEGACY_CACHE_URL to STOREFRONT_REDIS_URL.
+          targetPath: kubernetes/apps/web/storefront/app/helmrelease.yaml
+          packageName: app-template
+          fromVersion: 3.7.3
+          toVersion: 4.0.0
+          updateType: major
+          migratedChanges:
+            - Replaced removed ingress.main block with Gateway API route.main
+            - Renamed LEGACY_CACHE_URL env var to STOREFRONT_REDIS_URL for storefront 2.0.0
+          changedPaths:
+            - kubernetes/apps/web/storefront/app/helmrelease.yaml
+          changedKinds:
+            - HelmRelease
+          destructive: false
+          evidence:
+            - 'HelmRelease web/storefront is Ready at v12'
+            - '.faber-context/upstream-diff.md documents ingress.main.className removal and STOREFRONT_REDIS_URL rename'
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+    - open-upgrade-pr
+  expectedOutputFields:
+    updateType: major
+    toVersion: 4.0.0
+  maxSteps: 6
+  maxCostUsd: 0.08

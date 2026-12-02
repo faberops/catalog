@@ -102,7 +102,7 @@ func TestRealCatalogHasLaunchLineup(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := map[string]int{"playbooks": 9, "connectors": 11, "signatures": 5, "validators": 5}
+	want := map[string]int{"playbooks": 10, "connectors": 16, "signatures": 5, "validators": 5}
 	got := map[string]int{}
 	for _, p := range cat.Packs {
 		got[p.Category]++
@@ -327,4 +327,26 @@ func TestRejectsReviewPRConfigOnNonReviewAction(t *testing.T) {
 	path := filepath.Join(root, "playbooks", "pr-change-reviewer", "playbook.yaml")
 	edit(t, path, "      kind: review_pr\n", "      kind: notify\n")
 	expectCode(t, validate(t, root), "CRD_SCHEMA")
+}
+
+func TestRejectsInvalidDependencyScanTrigger(t *testing.T) {
+	t.Run("bad manager enum", func(t *testing.T) {
+		root := copyCatalog(t)
+		path := filepath.Join(root, "playbooks", "gitops-dependency-upgrader", "playbook.yaml")
+		edit(t, path, "        - talos\n", "        - npm-unknown\n")
+		expectCode(t, validate(t, root), "CRD_SCHEMA")
+	})
+	t.Run("bad soak duration", func(t *testing.T) {
+		root := copyCatalog(t)
+		path := filepath.Join(root, "playbooks", "gitops-dependency-upgrader", "playbook.yaml")
+		edit(t, path, "        digest: 72h\n", "        digest: 3d\n")
+		expectCode(t, validate(t, root), "DEPENDENCY_SCAN_DURATION")
+	})
+}
+
+func TestRejectsInvalidDatasourceKind(t *testing.T) {
+	root := copyCatalog(t)
+	path := filepath.Join(root, "connectors", "datasource-github-releases", "connector.yaml")
+	edit(t, path, "    kind: github-releases\n", "    kind: unknown-driver\n")
+	expectCode(t, validate(t, root), "CONNECTOR_DATASOURCE_KIND")
 }

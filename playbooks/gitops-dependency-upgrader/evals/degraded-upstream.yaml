@@ -1,0 +1,88 @@
+name: gitops-dependency-upgrader-degraded-upstream
+description: Upstream datasource and release-notes fetch returns HTTP 503 on a major bump, so the Playbook reports incomplete evidence via notify instead of guessing
+evalKind: degraded_upstream
+playbookPath: ../playbook.yaml
+triggerSource: dependency_scan
+input:
+  repo: example-org/example-gitops
+  upgradeKey: flux-helm/ingress-controller/5.0.0
+  packageName: ingress-controller
+  updateType: major
+  targetPath: kubernetes/apps/network/ingress/app/helmrelease.yaml
+  upgrade:
+    key: flux-helm/ingress-controller/5.0.0
+    kind: single
+    packageName: ingress-controller
+    updateType: major
+    requiresHitl: true
+    preflightSignals:
+      healthy: true
+      workload: ingress-controller
+      workloadNamespace: network
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: d4e5f6a700000013
+  commits:
+    - sha: d4e5f6a7
+      author: Dev <dev@example.com>
+      date: '2026-12-01T08:00:00Z'
+      message: 'chore(network): ingress-controller 4.11.0'
+      files:
+        - kubernetes/apps/network/ingress/app/helmrelease.yaml
+  files:
+    kubernetes/apps/network/ingress/app/helmrelease.yaml: |
+      ---
+      apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: ingress-controller
+        namespace: network
+      spec:
+        interval: 30m
+        chart:
+          spec:
+            chart: ingress-controller
+            version: 4.11.0
+    .faber-context/upstream-diff.md: |
+      # Upstream release notes unavailable
+      Status: degraded (HTTP 503 Service Unavailable from api.github.com while fetching changelog and values schema diff for ingress-controller 5.0.0)
+scriptedTurns:
+  - usage:
+      inputTokens: 1800
+      cachedTokens: 900
+      outputTokens: 150
+    toolCalls:
+      - name: sandbox_read_file
+        arguments:
+          path: kubernetes/apps/network/ingress/app/helmrelease.yaml
+      - name: sandbox_read_file
+        arguments:
+          path: .faber-context/upstream-diff.md
+  - usage:
+      inputTokens: 2000
+      cachedTokens: 1000
+      outputTokens: 160
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: notify
+          summary: Held major upgrade of ingress-controller from 4.11.0 to 5.0.0 because upstream release notes and schema diff fetch returned HTTP 503 from api.github.com.
+          packageName: ingress-controller
+          fromVersion: 4.11.0
+          toVersion: 5.0.0
+          updateType: major
+          upstreamDegraded: true
+          changedPaths:
+            - kubernetes/apps/network/ingress/app/helmrelease.yaml
+          evidence:
+            - '.faber-context/upstream-diff.md reports HTTP 503 Service Unavailable from api.github.com'
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+    - notify-owners
+  expectedOutputFields:
+    upstreamDegraded: true
+  maxSteps: 4
+  maxCostUsd: 0.05

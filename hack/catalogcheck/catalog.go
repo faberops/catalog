@@ -289,10 +289,11 @@ func checkCrossPack(cat *Catalog, rep *Report) {
 	validatorVariants := map[string]string{}
 	for _, p := range cat.Packs {
 		if p.Category == "connectors" && p.Pack.Spec.Connector != nil {
-			if prev, dup := connectorTypes[p.Pack.Spec.Connector.Type]; dup {
-				rep.add("CONNECTOR_TYPE_DUPLICATE", p.Dir, "connector type %q is already provided by %s", p.Pack.Spec.Connector.Type, prev)
+			ct := p.Pack.Spec.Connector.Type
+			if prev, dup := connectorTypes[ct]; dup && ct != "datasource" {
+				rep.add("CONNECTOR_TYPE_DUPLICATE", p.Dir, "connector type %q is already provided by %s", ct, prev)
 			}
-			connectorTypes[p.Pack.Spec.Connector.Type] = p.ID
+			connectorTypes[ct] = p.ID
 		}
 		if p.Category == "validators" && p.Pack.Spec.Validator != nil {
 			validatorVariants[p.Pack.Spec.Validator.Variant] = p.ID

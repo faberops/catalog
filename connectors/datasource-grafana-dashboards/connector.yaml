@@ -1,0 +1,12 @@
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: datasource-grafana-dashboards
+  namespace: faber
+spec:
+  type: datasource
+  url: https://grafana.com
+  capabilities:
+    - read
+  config:
+    kind: grafana-dashboards

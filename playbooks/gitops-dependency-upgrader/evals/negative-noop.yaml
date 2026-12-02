@@ -1,0 +1,91 @@
+name: gitops-dependency-upgrader-negative-noop
+description: The target workload HelmRelease is currently unhealthy and reconciling, so the Playbook defers and returns noop with zero diff
+evalKind: negative_noop
+playbookPath: ../playbook.yaml
+triggerSource: dependency_scan
+input:
+  repo: example-org/example-gitops
+  upgradeKey: k8s-image/storefront/1.9.1
+  packageName: ghcr.io/example-org/storefront
+  updateType: patch
+  targetPath: kubernetes/apps/web/storefront/app/helmrelease.yaml
+  upgrade:
+    key: k8s-image/storefront/1.9.1
+    kind: single
+    packageName: ghcr.io/example-org/storefront
+    updateType: patch
+    preflightSignals:
+      healthy: false
+      deferred: true
+      deferReason: HelmRelease web/storefront Ready=False
+      workload: storefront
+      workloadNamespace: web
+mockK8s:
+  objects:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: storefront
+        namespace: web
+      status:
+        conditions:
+          - type: Ready
+            status: 'False'
+            reason: UpgradeFailed
+            message: 'Helm upgrade failed for release web/storefront: context deadline exceeded'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: b2c3d4e500000011
+  commits:
+    - sha: b2c3d4e5
+      author: Dev <dev@example.com>
+      date: '2026-11-29T09:00:00Z'
+      message: 'chore(web): storefront 1.9.0'
+      files:
+        - kubernetes/apps/web/storefront/app/helmrelease.yaml
+  files:
+    kubernetes/apps/web/storefront/app/helmrelease.yaml: |
+      ---
+      apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: storefront
+        namespace: web
+      spec:
+        interval: 30m
+        chart:
+          spec:
+            chart: app-template
+            version: 3.7.3
+scriptedTurns:
+  - usage:
+      inputTokens: 1600
+      cachedTokens: 800
+      outputTokens: 130
+    toolCalls:
+      - name: k8s_get
+        arguments:
+          apiGroup: helm.toolkit.fluxcd.io
+          version: v2
+          resource: helmreleases
+          namespace: web
+          name: storefront
+  - usage:
+      inputTokens: 1800
+      cachedTokens: 900
+      outputTokens: 120
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: noop
+          summary: Deferred storefront upgrade to 1.9.1 because HelmRelease web/storefront is currently Ready=False (UpgradeFailed).
+          packageName: ghcr.io/example-org/storefront
+          updateType: none
+          evidence:
+            - 'HelmRelease web/storefront reports Ready=False with reason UpgradeFailed'
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04

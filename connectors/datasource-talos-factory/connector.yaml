@@ -1,0 +1,12 @@
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: datasource-talos-factory
+  namespace: faber
+spec:
+  type: datasource
+  url: https://factory.talos.dev
+  capabilities:
+    - read
+  config:
+    kind: talos-factory

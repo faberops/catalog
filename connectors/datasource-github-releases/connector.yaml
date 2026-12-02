@@ -1,0 +1,12 @@
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: datasource-github-releases
+  namespace: faber
+spec:
+  type: datasource
+  url: https://api.github.com
+  capabilities:
+    - read
+  config:
+    kind: github-releases
