@@ -6,6 +6,7 @@ Git-only reviewers inspect raw templates and miss schema breaks, destructive vol
 
 ## Trigger controls and zero-cost filtering
 
+- **Signed webhook authentication:** The webhook trigger binds `connectorRef.name: forge-webhook` (`type: webhook` with a `secretRef` holding your forge HMAC webhook secret) so unsigned requests fail closed with HTTP `401` before any run starts.
 - **Settle debounce:** `30m` coalesces rapid pushes and rebases onto the latest head SHA before invoking the model.
 - **Per-PR run cap:** `maxRunsPerPR: 3` bounds automatic spend per pull request. Authorized `@faber review` and `@faber fix` commands bypass the cap after collaborator permission verification.
 - **Zero-cost CEL pre-filter:** Excludes draft pull requests, the `skip-review` label, `smoke/` and `agent/smoke-` branches, and routine patch or digest bot bumps unless they touch chart manifests, values or protected paths. Excluded pull requests receive a `success` (`skipped`) status on `faber/review` at zero LLM cost.

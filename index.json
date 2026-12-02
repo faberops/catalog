@@ -1,6 +1,6 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-02T10:36:58Z",
+  "generatedAt": "2026-12-02T11:19:09Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
@@ -930,7 +930,7 @@
       "id": "playbooks/pr-change-reviewer",
       "name": "pr-change-reviewer",
       "category": "playbooks",
-      "version": "2.1.0",
+      "version": "2.1.1",
       "title": "PR Change Reviewer",
       "description": "Reviews Kubernetes and GitOps pull requests with rendered flate diffs, controller-fetched release notes, live cluster context, risk scoring and optional HITL fixes.",
       "tags": [
@@ -948,7 +948,7 @@
       "minFaberVersion": "v2.1.0",
       "tier": "verified",
       "path": "playbooks/pr-change-reviewer",
-      "digest": "sha256:1e99cdb886cc2a1d82cc58d95e5f1d0ffc103ca6153f5a710e2c0273702e6fe0",
+      "digest": "sha256:a49bec16772014987813f556e409c23325970be5759403cdb2bbfbb6a4e542c8",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
