@@ -3,7 +3,7 @@ kind: CatalogPack
 metadata:
   name: failed-rollout-revert
   category: playbooks
-  version: 2.0.0
+  version: 2.0.1
   title: Failed Rollout Revert
   description: Detects Deployments that exceed their progress deadline after a Git change and opens a minimal revert pull request back to the last healthy revision.
   tags:
@@ -39,7 +39,13 @@ spec:
         ceiling: AITL
         blastRadius:
           paths:
-            - kubernetes/apps/**
+            - kubernetes/**
+            - clusters/**
+            - apps/**
+            - deploy/**
+            - manifests/**
+            - k8s/**
+            - charts/**
           maxFiles: 3
           maxLines: 40
         rollback:

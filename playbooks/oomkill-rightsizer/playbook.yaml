@@ -6,7 +6,7 @@ metadata:
   labels:
     app.kubernetes.io/part-of: faber-catalog
 spec:
-  version: 2.0.0
+  version: 2.0.1
   description: Raises memory requests and limits for containers that are repeatedly OOMKilled, sized from observed peak usage, through a cooled-down pull request.
   source:
     oci: ghcr.io/faberops/catalog/playbooks/oomkill-rightsizer:2
@@ -64,7 +64,13 @@ spec:
       ceiling: AITL
       blastRadius:
         paths:
-          - kubernetes/apps/**
+          - kubernetes/**
+          - clusters/**
+          - apps/**
+          - deploy/**
+          - manifests/**
+          - k8s/**
+          - charts/**
         maxFiles: 2
         maxLines: 20
       rollback:
@@ -120,9 +126,9 @@ spec:
         - kubeconform
   fixturesDigest: "sha256:6eab2bf21fa865f5b28c5ddb77bd22a06be0123b80ca7a25efe3d0303706e67e"
   limits:
-    maxSteps: 30
+    maxSteps: 50
     maxCostUsd: '0.20'
-    timeout: 6m
+    timeout: 8m
 ---
 apiVersion: faberops.dev/v1beta1
 kind: Automation

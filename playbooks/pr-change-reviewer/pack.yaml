@@ -3,7 +3,7 @@ kind: CatalogPack
 metadata:
   name: pr-change-reviewer
   category: playbooks
-  version: 2.1.1
+  version: 2.1.2
   title: PR Change Reviewer
   description: Reviews Kubernetes and GitOps pull requests with rendered flate diffs, controller-fetched release notes, live cluster context, risk scoring and optional HITL fixes.
   tags:
@@ -42,8 +42,13 @@ spec:
         ceiling: HITL
         blastRadius:
           paths:
-            - kubernetes/apps/**
+            - kubernetes/**
+            - clusters/**
+            - apps/**
             - deploy/**
+            - manifests/**
+            - k8s/**
+            - charts/**
           maxFiles: 8
           maxLines: 200
         rollback:

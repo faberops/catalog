@@ -6,7 +6,7 @@ metadata:
   labels:
     app.kubernetes.io/part-of: faber-catalog
 spec:
-  version: 2.1.1
+  version: 2.1.2
   description: Reviews Kubernetes and GitOps pull requests with rendered flate diffs, controller-fetched release notes, live cluster context, risk scoring and optional HITL fixes.
   source:
     oci: ghcr.io/faberops/catalog/playbooks/pr-change-reviewer:2
@@ -134,8 +134,13 @@ spec:
       ceiling: HITL
       blastRadius:
         paths:
-          - kubernetes/apps/**
+          - kubernetes/**
+          - clusters/**
+          - apps/**
           - deploy/**
+          - manifests/**
+          - k8s/**
+          - charts/**
         maxFiles: 8
         maxLines: 200
       rollback:
@@ -202,9 +207,9 @@ spec:
         - kubeconform
   fixturesDigest: "sha256:7f817916928c360c14e9a8d6465e7f929c6926655d5457cab3b011f7b0a4e186"
   limits:
-    maxSteps: 30
+    maxSteps: 50
     maxCostUsd: '0.20'
-    timeout: 6m
+    timeout: 8m
 ---
 apiVersion: faberops.dev/v1beta1
 kind: Automation

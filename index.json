@@ -1,6 +1,6 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-03T15:46:17Z",
+  "generatedAt": "2026-12-03T16:23:48Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
@@ -653,7 +653,7 @@
       "id": "playbooks/failed-rollout-revert",
       "name": "failed-rollout-revert",
       "category": "playbooks",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "title": "Failed Rollout Revert",
       "description": "Detects Deployments that exceed their progress deadline after a Git change and opens a minimal revert pull request back to the last healthy revision.",
       "tags": [
@@ -668,7 +668,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/failed-rollout-revert",
-      "digest": "sha256:a57d9d6229919bcc4b5dcc21ece408b3c2e76907f9a88c8a84188d129a4d57ce",
+      "digest": "sha256:e6251985c88c308f1625652ede2ac11d70fc10ed8298a47503dc99185fe6d260",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -727,7 +727,7 @@
       "id": "playbooks/flux-failure-fixer",
       "name": "flux-failure-fixer",
       "category": "playbooks",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "title": "Flux Failure Fixer",
       "description": "Diagnoses Flux Kustomization and HelmRelease Ready=False failures and fixes clear manifest errors under kubernetes/apps through validated pull requests.",
       "tags": [
@@ -742,7 +742,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/flux-failure-fixer",
-      "digest": "sha256:d8065c7eca73225b2a5a1c1fbb806ecaec60000949163dcf23929b0973ea637f",
+      "digest": "sha256:ca488e6363dac7b75af67421eeb1d3590f8d7d8f85eab2d330b2b5e09f50907c",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -801,7 +801,7 @@
       "id": "playbooks/gitops-dependency-upgrader",
       "name": "gitops-dependency-upgrader",
       "category": "playbooks",
-      "version": "2.2.1",
+      "version": "2.2.2",
       "title": "GitOps Dependency Upgrader",
       "description": "Scans Kubernetes and GitOps repositories for dependency updates at zero LLM cost, applies soak and cluster pre-flight rules, migrates breaking chart or image updates in gVisor and opens verified HITL pull requests.",
       "tags": [
@@ -819,7 +819,7 @@
       "minFaberVersion": "v2.2.0",
       "tier": "verified",
       "path": "playbooks/gitops-dependency-upgrader",
-      "digest": "sha256:57f22eaf68ccdd683cb09399a3fa2d66ea509e89bcf9467205d4cd1c38276e2f",
+      "digest": "sha256:dfce2fc6f59459d891a6bbbbd50dc058e0c4eac747d284f7b9fe7f74bc2b887a",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -949,7 +949,7 @@
       "id": "playbooks/image-cve-patch",
       "name": "image-cve-patch",
       "category": "playbooks",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "title": "Image CVE Patch",
       "description": "Turns Trivy Operator VulnerabilityReports with a fixed version into digest-pinned image bump pull requests, Auto for patch-level bumps and HITL for minor bumps.",
       "tags": [
@@ -965,7 +965,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/image-cve-patch",
-      "digest": "sha256:b850d14a7cc2c50b6cc5a58f5f353981b2e1d6b001e2407fd80a77216fc42bb0",
+      "digest": "sha256:bbe39a3a13660fb29deb2a68bb32fba923066a354d4c57ca7abc890f7729a5e3",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -1024,7 +1024,7 @@
       "id": "playbooks/oomkill-rightsizer",
       "name": "oomkill-rightsizer",
       "category": "playbooks",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "title": "OOMKill Rightsizer",
       "description": "Raises memory requests and limits for containers that are repeatedly OOMKilled, sized from observed peak usage, through a cooled-down pull request.",
       "tags": [
@@ -1039,7 +1039,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/oomkill-rightsizer",
-      "digest": "sha256:55da030f62d090765d521d1f9fadad797d89973434eed4ddcfba5a4879eb150e",
+      "digest": "sha256:42a7aa088db66e98ae64bab3bf56d50e2b27298de420d75b8f89e7ab83df9fde",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -1098,7 +1098,7 @@
       "id": "playbooks/ops-hygiene",
       "name": "ops-hygiene",
       "category": "playbooks",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "title": "Ops Hygiene",
       "description": "Weekly audit that migrates manifests off deprecated or removed Kubernetes API versions through small validated pull requests.",
       "tags": [
@@ -1113,7 +1113,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/ops-hygiene",
-      "digest": "sha256:fd9d8a66a94df88f3695e88093013ecc929d7f0fbfadf6f45b5d21804b3a0e0e",
+      "digest": "sha256:4a414b078c0f1b64ec4376679c97943bc9f97587c48a16a2300fa89f7db4656a",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -1232,7 +1232,7 @@
       "id": "playbooks/pqc-tls-migrator",
       "name": "pqc-tls-migrator",
       "category": "playbooks",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "title": "Post-Quantum TLS Migrator",
       "description": "Opens small, sandbox-validated GitOps pull requests under strict HITL approval to enforce TLS 1.3 with hybrid post-quantum key exchange (X25519MLKEM768) on gateways and upgrade cert-manager Certificates from RSA-2048 to ECDSA P-384 with Always rotation.",
       "tags": [
@@ -1250,7 +1250,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/pqc-tls-migrator",
-      "digest": "sha256:7cd7cd257aa85fda6fba5ffb147b052f9fb73b11da01bb96cf4f519e5b282614",
+      "digest": "sha256:82912bc7b46da1ac900f648aa1aff6f3354e6663326ae6d8080365c38c88d70c",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -1305,7 +1305,7 @@
       "id": "playbooks/pr-change-reviewer",
       "name": "pr-change-reviewer",
       "category": "playbooks",
-      "version": "2.1.1",
+      "version": "2.1.2",
       "title": "PR Change Reviewer",
       "description": "Reviews Kubernetes and GitOps pull requests with rendered flate diffs, controller-fetched release notes, live cluster context, risk scoring and optional HITL fixes.",
       "tags": [
@@ -1323,7 +1323,7 @@
       "minFaberVersion": "v2.1.0",
       "tier": "verified",
       "path": "playbooks/pr-change-reviewer",
-      "digest": "sha256:a49bec16772014987813f556e409c23325970be5759403cdb2bbfbb6a4e542c8",
+      "digest": "sha256:ae3b4e9cd2fa9956ae8a267c363bd84938ba9fe607937bb37d98122779e679bb",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",

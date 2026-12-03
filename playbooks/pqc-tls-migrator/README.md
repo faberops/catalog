@@ -15,7 +15,7 @@ Faber by FaberOps enforces this contract in the controller. Catalog CI rejects t
 
 | Action | Kind | Ceiling | Blast radius |
 | :--- | :--- | :--- | :--- |
-| `open-pqc-pr` | `open_pr` | HITL | `kubernetes/**`, max 3 files, max 40 lines |
+| `open-pqc-pr` | `open_pr` | HITL | `kubernetes/**`, `clusters/**`, `apps/**`, `deploy/**`, `manifests/**`, `k8s/**`, `charts/**`, max 3 files, max 40 lines |
 | `notify-owners` | `notify` | Auto | none (no mutation) |
 
 ## Offline evals

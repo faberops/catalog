@@ -3,7 +3,7 @@ kind: CatalogPack
 metadata:
   name: ops-hygiene
   category: playbooks
-  version: 2.0.0
+  version: 2.0.1
   title: Ops Hygiene
   description: Weekly audit that migrates manifests off deprecated or removed Kubernetes API versions through small validated pull requests.
   tags:
@@ -38,6 +38,12 @@ spec:
         blastRadius:
           paths:
             - kubernetes/**
+            - clusters/**
+            - apps/**
+            - deploy/**
+            - manifests/**
+            - k8s/**
+            - charts/**
           maxFiles: 10
           maxLines: 60
         rollback:

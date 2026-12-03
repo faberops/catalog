@@ -6,7 +6,7 @@ metadata:
   labels:
     app.kubernetes.io/part-of: faber-catalog
 spec:
-  version: 2.0.0
+  version: 2.0.1
   description: Detects Deployments that exceed their progress deadline after a Git change and opens a minimal revert pull request back to the last healthy revision.
   source:
     oci: ghcr.io/faberops/catalog/playbooks/failed-rollout-revert:2
@@ -61,7 +61,13 @@ spec:
       ceiling: AITL
       blastRadius:
         paths:
-          - kubernetes/apps/**
+          - kubernetes/**
+          - clusters/**
+          - apps/**
+          - deploy/**
+          - manifests/**
+          - k8s/**
+          - charts/**
         maxFiles: 3
         maxLines: 40
       rollback:
@@ -115,9 +121,9 @@ spec:
         - kubeconform
   fixturesDigest: "sha256:85457d6061e7be24cc460a4409713b11b742f1f36a83e539d1e65cfdbb5d23cb"
   limits:
-    maxSteps: 30
+    maxSteps: 50
     maxCostUsd: '0.20'
-    timeout: 6m
+    timeout: 8m
 ---
 apiVersion: faberops.dev/v1beta1
 kind: Automation

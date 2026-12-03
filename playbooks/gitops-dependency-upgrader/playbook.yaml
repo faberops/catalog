@@ -6,7 +6,7 @@ metadata:
   labels:
     app.kubernetes.io/part-of: faber-catalog
 spec:
-  version: 2.2.1
+  version: 2.2.2
   description: Scans Kubernetes and GitOps repositories for dependency updates at zero LLM cost, applies soak and cluster pre-flight rules, migrates breaking chart or image updates in gVisor and opens verified HITL pull requests.
   source:
     oci: ghcr.io/faberops/catalog/playbooks/gitops-dependency-upgrader:2
@@ -118,8 +118,13 @@ spec:
       ceiling: HITL
       blastRadius:
         paths:
-          - kubernetes/apps/**
+          - kubernetes/**
+          - clusters/**
+          - apps/**
           - deploy/**
+          - manifests/**
+          - k8s/**
+          - charts/**
         maxFiles: 12
         maxLines: 300
       rollback:
@@ -210,7 +215,7 @@ spec:
         - kubeconform
   fixturesDigest: "sha256:f4eed01a21353f62f578e65c5a8f6d6c0050d8f5eb2e52425c5f6951644700d4"
   limits:
-    maxSteps: 30
+    maxSteps: 50
     maxCostUsd: '0.25'
     timeout: 8m
 ---

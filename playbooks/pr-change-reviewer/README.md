@@ -25,7 +25,7 @@ Faber by FaberOps enforces this contract in the controller. Catalog CI rejects t
 | Action | Kind | Ceiling | Blast radius |
 | :--- | :--- | :--- | :--- |
 | `review-pr` | `review_pr` | AITL | none (review comments and commit status only) |
-| `push-pr-fix` | `push_to_pr` | HITL | paths `kubernetes/apps/**`, `deploy/**`, maxFiles 8, maxLines 200 |
+| `push-pr-fix` | `push_to_pr` | HITL | paths `kubernetes/**`, `clusters/**`, `apps/**`, `deploy/**`, `manifests/**`, `k8s/**`, `charts/**`, maxFiles 8, maxLines 200 |
 | `notify-owners` | `notify` | Auto | none (no mutation) |
 
 ## Offline evals

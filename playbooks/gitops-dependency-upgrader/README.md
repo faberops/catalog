@@ -23,7 +23,7 @@ Faber by FaberOps enforces this contract in the controller. Catalog CI rejects t
 
 | Action | Kind | Ceiling | Blast radius |
 | :--- | :--- | :--- | :--- |
-| `open-upgrade-pr` | `open_pr` | HITL | paths `kubernetes/apps/**`, `deploy/**`, maxFiles 12, maxLines 300 |
+| `open-upgrade-pr` | `open_pr` | HITL | paths `kubernetes/**`, `clusters/**`, `apps/**`, `deploy/**`, `manifests/**`, `k8s/**`, `charts/**`, maxFiles 12, maxLines 300 |
 | `notify-owners` | `notify` | Auto | none (no mutation) |
 
 ## Offline evals

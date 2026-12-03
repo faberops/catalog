@@ -3,7 +3,7 @@ kind: CatalogPack
 metadata:
   name: gitops-dependency-upgrader
   category: playbooks
-  version: 2.2.1
+  version: 2.2.2
   title: GitOps Dependency Upgrader
   description: Scans Kubernetes and GitOps repositories for dependency updates at zero LLM cost, applies soak and cluster pre-flight rules, migrates breaking chart or image updates in gVisor and opens verified HITL pull requests.
   tags:
@@ -44,8 +44,13 @@ spec:
         ceiling: HITL
         blastRadius:
           paths:
-            - kubernetes/apps/**
+            - kubernetes/**
+            - clusters/**
+            - apps/**
             - deploy/**
+            - manifests/**
+            - k8s/**
+            - charts/**
           maxFiles: 12
           maxLines: 300
         rollback:
