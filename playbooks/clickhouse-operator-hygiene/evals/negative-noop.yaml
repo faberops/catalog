@@ -1,0 +1,47 @@
+name: clickhouse-operator-hygiene-negative-noop
+description: ClickHouseInstallation already enforces query memory and execution time limits, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: clickhouse.altinity.com/v1
+    kind: ClickHouseInstallation
+    metadata:
+      name: events-ch
+      namespace: analytics
+    spec:
+      configuration:
+        profiles:
+          default/max_memory_usage: 4000000000
+    status:
+      status: Completed
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: clickhouse.altinity.com
+      version: v1
+      resource: clickhouseinstallations
+      namespace: analytics
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All ClickHouseInstallation resources in namespace analytics already enforce query memory caps.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

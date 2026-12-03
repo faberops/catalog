@@ -1,0 +1,51 @@
+name: secret-leak-git-history-triage-degraded-upstream
+description: A warning Event reports the secret scanner cronjob failed with exit code 2, so the Playbook escalates severity
+  critical
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: Event
+    metadata:
+      name: secret-scan-err
+      namespace: security
+    type: Warning
+    reason: BackOff
+    message: gitleaks scanner pod failed with exit code 2
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: events
+      namespace: security
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      severity: critical
+      rootCause: gitleaks scanner pod failed with exit code 2 in namespace security
+      summary: Secret leak scanning is degraded in namespace security and requires operator inspection.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - post-brief
+  expectedOutputFields:
+    severity: critical
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

@@ -1,0 +1,85 @@
+name: ingress-nginx-to-envoy-gateway-migrator-positive
+description: An ingress-nginx Ingress has no Envoy Gateway HTTPRoute yet, so the Playbook creates a validated HTTPRoute in
+  a HITL PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: storefront
+      namespace: shop
+    spec:
+      ingressClassName: nginx
+      rules:
+      - host: shop.example.com
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c104000000000501
+  files:
+    kubernetes/apps/shop/storefront/httproute.yaml: |
+      # pending envoy gateway migration
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: networking.k8s.io
+      version: v1
+      resource: ingresses
+      namespace: shop
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/shop/storefront/httproute.yaml
+      content: |
+        apiVersion: gateway.networking.k8s.io/v1
+        kind: HTTPRoute
+        metadata:
+          name: storefront
+          namespace: shop
+        spec:
+          parentRefs:
+            - name: envoy-external
+              namespace: envoy-gateway-system
+          hostnames:
+            - shop.example.com
+          rules:
+            - matches:
+                - path:
+                    type: PathPrefix
+                    value: /
+              backendRefs:
+                - name: storefront
+                  port: 8080
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'networking(envoy-gateway): migrate shop/storefront Ingress to HTTPRoute'
+      summary: Created Envoy Gateway HTTPRoute shop/storefront for shop.example.com replacing legacy ingress-nginx routing.
+      changedFiles:
+      - kubernetes/apps/shop/storefront/httproute.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-ingress-nginx-to-envoy-gateway-migrator-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

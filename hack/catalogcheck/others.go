@@ -82,6 +82,10 @@ var datasourceKinds = map[string]bool{
 	"helm-index":         true,
 	"grafana-dashboards": true,
 	"talos-factory":      true,
+	"dockerhub-tags":     true,
+	"pypi-releases":      true,
+	"npm-registry":       true,
+	"terraform-registry": true,
 }
 
 // placeholderURL accepts in-cluster DNS names, example domains and the public
@@ -98,7 +102,7 @@ func placeholderURL(u string) bool {
 		return true
 	case host == "example.com", strings.HasSuffix(host, ".example.com"):
 		return true
-	case host == "slack.com", host == "hooks.slack.com", host == "events.pagerduty.com", host == "api.anthropic.com", host == "api.openai.com", host == "api.github.com", host == "grafana.com", host == "factory.talos.dev", strings.HasSuffix(host, ".pkg.dev"), host == "monitoring.googleapis.com", host == "logging.googleapis.com":
+	case host == "slack.com", host == "hooks.slack.com", host == "events.pagerduty.com", host == "api.anthropic.com", host == "api.openai.com", host == "api.github.com", host == "grafana.com", host == "factory.talos.dev", strings.HasSuffix(host, ".pkg.dev"), host == "monitoring.googleapis.com", host == "logging.googleapis.com", host == "hub.docker.com", host == "registry-1.docker.io", host == "pypi.org", host == "registry.npmjs.org", host == "registry.terraform.io":
 		return true
 	}
 	return false

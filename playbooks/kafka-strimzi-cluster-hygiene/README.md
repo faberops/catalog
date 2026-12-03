@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `kafka,streaming` | Comma-separated namespaces containing Strimzi Kafka and KafkaTopic resources |
 | `defaultMinInsyncReplicas` | `2` | Minimum min.insync.replicas enforced on production replicated KafkaTopics |
 | `defaultRetentionMs` | `604800000` | Default 7-day retention.ms ceiling preventing unbounded broker disk exhaustion |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

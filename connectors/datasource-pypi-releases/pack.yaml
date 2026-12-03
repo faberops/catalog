@@ -1,0 +1,27 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: datasource-pypi-releases
+  category: connectors
+  version: 2.0.0
+  title: PyPI Python Package Releases Datasource
+  description: Read-only Python Package Index (PyPI) JSON release metadata datasource with conditional caching for zero-cost
+    Python dependency tracking.
+  tags:
+  - datasource
+  - pypi
+  - python
+  - dependencies
+  - zero-cost
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - connector.yaml
+  connector:
+    type: datasource
+    priority: P1
+    capabilities:
+    - read

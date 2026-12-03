@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `edge,ingress-system` | Comma-separated namespaces containing Hetzner LoadBalancer Services |
 | `hcloudLocation` | `fsn1` | Default Hetzner Cloud location annotation (fsn1, nbg1, or hel1) |
 | `enforcePrivateIp` | `true` | Enforce load-balancer.hetzner.cloud/use-private-ip true to keep worker traffic on private vSwitch networks |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

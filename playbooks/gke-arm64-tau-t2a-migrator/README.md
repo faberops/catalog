@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `apps,staging` | Comma-separated namespaces scanned for Arm64-eligible multi-arch Deployments |
 | `arm64ComputeClass` | `Balanced` | Optional GKE Autopilot ComputeClass paired with kubernetes.io/arch arm64 |
 | `requireMultiArchAnnotation` | `faberops.dev/multiarch-verified` | Annotation confirming the container image manifest list includes linux/arm64 |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

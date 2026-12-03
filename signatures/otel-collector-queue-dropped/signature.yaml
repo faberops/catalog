@@ -1,0 +1,26 @@
+apiVersion: catalog.faberops.dev/v2
+kind: FailureSignature
+metadata:
+  name: otel-collector-queue-dropped
+spec:
+  description: Matches OpenTelemetry Collector sending_queue full rejections, memory_limiter refused data points, and exporter
+    timeout drops.
+  sources:
+  - kubernetes
+  - prometheus
+  - loki
+  logPatterns:
+  - sending_queue is full|dropping data.*queue full
+  - memory_limiter.*data refused due to high memory usage
+  - Exporting failed\. Dropping data\.
+  samples:
+    match:
+    - 'otelcol error: sending_queue is full, dropping batch of 512 spans'
+    - 'processor/memory_limiter: data refused due to high memory usage'
+    - 'exporterhelper: Exporting failed. Dropping data.'
+    noMatch:
+    - Everything is ready. Begin running and processing data.
+    - otelcol exported 1024 spans to tempo-distributor in 18ms
+  queries:
+    loki: '{app=~"otel-collector.*"} |= "sending_queue is full" or |= "data refused"'
+    promql: sum by (namespace, pod) (rate(otelcol_exporter_send_failed_spans[5m])) > 0

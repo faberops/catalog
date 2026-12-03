@@ -1,0 +1,49 @@
+name: mongodb-replica-set-hygiene-negative-noop
+description: PerconaServerMongoDB already enforces safe config and PITR, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: psmdb.percona.com/v1
+    kind: PerconaServerMongoDB
+    metadata:
+      name: catalog-mongo
+      namespace: databases
+    spec:
+      allowUnsafeConfigurations: false
+      backup:
+        enabled: true
+        pitr:
+          enabled: true
+    status:
+      state: ready
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: psmdb.percona.com
+      version: v1
+      resource: perconaservermongodbs
+      namespace: databases
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All PerconaServerMongoDB clusters in namespace databases already satisfy replica set hygiene.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

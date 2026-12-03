@@ -66,11 +66,26 @@ spec:
       paths:
       - kubernetes/**
       - clusters/**
+      - infrastructure/**
       - apps/**
-      - deploy/**
-      - manifests/**
-      - k8s/**
+      - platform/**
+      - tenants/**
+      - workloads/**
+      - services/**
+      - base/**
+      - overlays/**
+      - environments/**
+      - envs/**
       - charts/**
+      - helm/**
+      - kustomize/**
+      - manifests/**
+      - deploy/**
+      - deployments/**
+      - k8s/**
+      - argocd/**
+      - gitops/**
+      - config/**
       maxFiles: 3
       maxLines: 50
     rollback:
@@ -156,3 +171,4 @@ spec:
     targetNamespaces: staging,dev
     targetNonProdMinReplicas: '2'
     optOutAnnotation: faberops.dev/skip-cost-reap
+    repoLayout: auto

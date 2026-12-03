@@ -1,0 +1,51 @@
+name: github-actions-ci-pinning-audit-degraded-upstream
+description: A warning Event reports the CI workflow inventory collector failed authentication, so the Playbook escalates
+  severity critical
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: Event
+    metadata:
+      name: ci-audit-err
+      namespace: platform
+    type: Warning
+    reason: InventorySyncFailed
+    message: GitHub Actions inventory collector failed with HTTP 403 rate limit
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: events
+      namespace: platform
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      severity: critical
+      rootCause: CI inventory collector failed with HTTP 403 rate limit
+      summary: GitHub Actions pinning audit could not refresh workflow metadata due to collector HTTP 403.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - post-brief
+  expectedOutputFields:
+    severity: critical
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

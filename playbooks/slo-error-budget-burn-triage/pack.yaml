@@ -1,0 +1,70 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: slo-error-budget-burn-triage
+  category: playbooks
+  version: 2.0.0
+  title: SLO Multi-Window Error Budget Burn Triage
+  description: Read-only SRE triage that correlates fast and slow SLO error-budget burn alerts with recent Deployment rollouts,
+    pod restarts, and Prometheus latency or 5xx metrics.
+  tags:
+  - sre
+  - slo
+  - error-budget
+  - prometheus
+  - read-only
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - prometheus
+    - slack
+  safety:
+    ceiling: Auto
+    defaultTrust: Observe
+    rollback:
+      strategy: read-only
+      description: Read-only Tier 0 Observe SLO triage. Posts structured error-budget burn briefs without modifying cluster
+        or repository state.
+    actions:
+    - name: post-brief
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      - prometheus
+      k8sReadScopes:
+      - apiGroups:
+        - ''
+        resources:
+        - pods
+        - events
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - apps
+        resources:
+        - deployments
+        - replicasets
+        verbs:
+        - get
+        - list
+  evals:
+  - kind: positive
+    file: evals/positive.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml

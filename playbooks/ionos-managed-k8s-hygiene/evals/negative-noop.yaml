@@ -1,0 +1,43 @@
+name: ionos-managed-k8s-hygiene-negative-noop
+description: IONOS StorageClass already enforces WaitForFirstConsumer, Retain, and expansion, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: storage.k8s.io/v1
+    kind: StorageClass
+    metadata:
+      name: ionos-ssd-retain
+    provisioner: ionoscloud-csi
+    volumeBindingMode: WaitForFirstConsumer
+    reclaimPolicy: Retain
+    allowVolumeExpansion: true
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: storage.k8s.io
+      version: v1
+      resource: storageclasses
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All IONOS Cloud Managed Kubernetes StorageClasses already satisfy sovereign storage baselines.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

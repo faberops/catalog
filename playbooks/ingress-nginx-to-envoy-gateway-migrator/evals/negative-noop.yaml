@@ -1,0 +1,36 @@
+name: ingress-nginx-to-envoy-gateway-migrator-negative-noop
+description: No legacy nginx Ingress manifests remain in namespace shop, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects: []
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: networking.k8s.io
+      version: v1
+      resource: ingresses
+      namespace: shop
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All services in namespace shop have already migrated off ingress-nginx onto Envoy Gateway.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

@@ -1,0 +1,78 @@
+name: app-dependency-lockfile-upgrader-positive
+description: package.json pins an outdated patch release of fastify, so the Playbook bumps it cleanly in a HITL PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: storefront-web
+      namespace: web
+    spec:
+      replicas: 2
+    status:
+      readyReplicas: 2
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c104000000000301
+  files:
+    package.json: |
+      {
+        "name": "storefront-web",
+        "version": "1.0.0",
+        "dependencies": {
+          "fastify": "5.1.0"
+        }
+      }
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: deployments
+      namespace: web
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: package.json
+      content: |
+        {
+          "name": "storefront-web",
+          "version": "1.0.0",
+          "dependencies": {
+            "fastify": "5.2.1"
+          }
+        }
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'deps(web): bump fastify from 5.1.0 to 5.2.1'
+      summary: Upgraded fastify from 5.1.0 to 5.2.1 in package.json after verifying soak window compliance.
+      changedFiles:
+      - package.json
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-app-dependency-lockfile-upgrader-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

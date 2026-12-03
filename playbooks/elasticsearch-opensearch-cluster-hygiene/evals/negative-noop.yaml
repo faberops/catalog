@@ -1,0 +1,58 @@
+name: elasticsearch-opensearch-cluster-hygiene-negative-noop
+description: Elasticsearch cluster is green with HTTP TLS and bounded JVM heap, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: elasticsearch.k8s.elastic.co/v1
+    kind: Elasticsearch
+    metadata:
+      name: logs-es
+      namespace: search
+    spec:
+      http:
+        tls:
+          selfSignedCertificate:
+            disabled: false
+      nodeSets:
+      - name: default
+        count: 3
+        podTemplate:
+          spec:
+            containers:
+            - name: elasticsearch
+              env:
+              - name: ES_JAVA_OPTS
+                value: -Xms2g -Xmx2g
+    status:
+      health: green
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: elasticsearch.k8s.elastic.co
+      version: v1
+      resource: elasticsearches
+      namespace: search
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All Elasticsearch clusters in namespace search already enforce HTTP TLS and bounded JVM heaps.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

@@ -1,0 +1,112 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: elasticsearch-opensearch-cluster-hygiene
+  category: playbooks
+  version: 2.0.0
+  title: Elasticsearch and OpenSearch Cluster JVM and Shard Hygiene
+  description: Audits ECK Elasticsearch manifests for missing JVM heap bounds, single-node production nodeSets, and disabled
+    HTTP TLS, opening small HITL GitOps pull requests.
+  tags:
+  - search
+  - elasticsearch
+  - opensearch
+  - jvm
+  - stateful
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - slack
+    validators:
+    - gitops-flate
+  safety:
+    ceiling: HITL
+    defaultTrust: HITL
+    rollback:
+      strategy: revert-pr
+      verificationWindow: 30m
+      description: Every Elasticsearch or OpenSearch hygiene fix lands as a small HITL pull request in Proba. If cluster health
+        drops from green within 30 minutes, Faber opens a revert PR and demotes trust.
+    actions:
+    - name: open-elasticsearch-opensearch-cluster-hygiene-pr
+      kind: open_pr
+      ceiling: HITL
+      blastRadius:
+        paths:
+        - kubernetes/**
+        - clusters/**
+        - infrastructure/**
+        - apps/**
+        - platform/**
+        - tenants/**
+        - workloads/**
+        - services/**
+        - base/**
+        - overlays/**
+        - environments/**
+        - envs/**
+        - charts/**
+        - helm/**
+        - kustomize/**
+        - manifests/**
+        - deploy/**
+        - deployments/**
+        - k8s/**
+        - argocd/**
+        - gitops/**
+        - config/**
+        maxFiles: 3
+        maxLines: 80
+      rollback:
+        verificationWindow: 30m
+        onFailure: rollback_and_demote
+        postCheck:
+          name: elasticsearch-clusters-green
+          kubernetes:
+            apiVersion: elasticsearch.k8s.elastic.co/v1
+            kind: Elasticsearch
+            passWhen: items.all(e, !has(e.status) || !has(e.status.health) || e.status.health == "green")
+    - name: notify-owners
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      k8sReadScopes:
+      - apiGroups:
+        - elasticsearch.k8s.elastic.co
+        resources:
+        - elasticsearches
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - ''
+        resources:
+        - events
+        verbs:
+        - get
+        - list
+      validator:
+        required: true
+        variant: gitops
+        profiles:
+        - kubeconform
+  evals:
+  - kind: positive
+    file: evals/positive.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml

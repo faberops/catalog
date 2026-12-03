@@ -23,6 +23,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | --- | --- | --- |
 | `targetNamespaces` | `apps,platform` | Comma-separated namespaces to monitor for ExternalSecret sync failures |
 | `defaultSecretStore` | `gcp-secret-manager` | Default ClusterSecretStore name expected for managed cloud secrets |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

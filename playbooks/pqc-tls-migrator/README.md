@@ -30,6 +30,15 @@ All five evals run offline with scripted model turns and mocked Kubernetes and G
 | `degraded_upstream` | The target Certificate is currently Failed in the cluster, so the Playbook notifies operators instead of opening a blind migration PR |
 | `regression_bad_diff` | The model edits a protected Talos machine patch alongside the TLS policy, and the hard deny path gate blocks the diff |
 
+## Parameters
+
+Configure these optional values under `spec.parameters` on the `Automation` resource (sensible defaults are pre-populated):
+
+| Parameter | Default | Description |
+| :--- | :--- | :--- |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
+| `excludeNamespaces` | `kube-system,kube-public,kube-node-lease` | Comma-separated namespaces excluded from post-quantum TLS migration PRs |
+
 ## Install
 
 ```bash

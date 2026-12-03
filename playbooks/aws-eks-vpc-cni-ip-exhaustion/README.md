@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `enablePrefixDelegation` | `true` | Enable ENABLE_PREFIX_DELEGATION on aws-node to allocate /28 IPv4 prefixes per ENI |
 | `warmPrefixTarget` | `1` | Number of warm /28 prefixes kept per node to balance launch latency against subnet usage |
 | `minimumIpTarget` | `16` | Minimum warm IPv4 addresses maintained per node |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

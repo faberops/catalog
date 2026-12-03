@@ -1,0 +1,46 @@
+name: velero-backup-restore-hygiene-negative-noop
+description: Velero Schedule is active with 720h TTL and snapshotVolumes enabled, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: velero.io/v1
+    kind: Schedule
+    metadata:
+      name: prod-daily
+      namespace: velero
+    spec:
+      schedule: 0 3 * * *
+      template:
+        ttl: 720h0m0s
+        snapshotVolumes: true
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: velero.io
+      version: v1
+      resource: schedules
+      namespace: velero
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All Velero Schedules in namespace velero already enforce retention TTLs and volume snapshots.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

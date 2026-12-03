@@ -1,0 +1,46 @@
+name: velero-backup-restore-hygiene-degraded-upstream
+description: BackupStorageLocation is Unavailable, so the Playbook notifies owners instead of editing Schedules
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: velero.io/v1
+    kind: BackupStorageLocation
+    metadata:
+      name: default
+      namespace: velero
+    status:
+      phase: Unavailable
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: velero.io
+      version: v1
+      resource: backupstoragelocations
+      namespace: velero
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: BackupStorageLocation velero/default phase is Unavailable
+      summary: Velero BackupStorageLocation velero/default is Unavailable and requires bucket connectivity recovery.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

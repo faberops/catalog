@@ -25,6 +25,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `armorSecurityPolicy` | `prod-edge-armor` | Cloud Armor security policy name attached via GCPBackendPolicy |
 | `connectionDrainingSec` | `30` | Backend connection draining timeout in seconds |
 | `targetNamespaces` | `edge,network` | Comma-separated namespaces holding GKE Gateways and HTTPRoutes |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

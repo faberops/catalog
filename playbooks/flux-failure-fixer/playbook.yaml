@@ -69,11 +69,26 @@ spec:
         paths:
           - kubernetes/**
           - clusters/**
+          - infrastructure/**
           - apps/**
-          - deploy/**
-          - manifests/**
-          - k8s/**
+          - platform/**
+          - tenants/**
+          - workloads/**
+          - services/**
+          - base/**
+          - overlays/**
+          - environments/**
+          - envs/**
           - charts/**
+          - helm/**
+          - kustomize/**
+          - manifests/**
+          - deploy/**
+          - deployments/**
+          - k8s/**
+          - argocd/**
+          - gitops/**
+          - config/**
         maxFiles: 5
         maxLines: 150
       rollback:
@@ -164,5 +179,8 @@ spec:
   notify:
     - name: slack
   trust: HITL
+  parameters:
+    repoLayout: "auto"
+    excludeNamespaces: "kube-system,kube-public,kube-node-lease"
   overrides:
     dedupeKey: input.kind + "/" + input.namespace + "/" + input.name

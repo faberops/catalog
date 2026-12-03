@@ -1,0 +1,25 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: argo-rollouts-canary-aborted
+  category: signatures
+  version: 2.0.0
+  title: Argo Rollouts Canary Analysis Failed and Aborted
+  description: Matches Argo Rollouts AnalysisRun metric failures, RolloutDegraded status conditions, and automated canary
+    abort events.
+  tags:
+  - argo-rollouts
+  - canary
+  - progressive-delivery
+  - cd
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  signature:
+    file: signature.yaml
+    sources:
+    - kubernetes
+    - loki
+    - prometheus

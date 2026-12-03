@@ -1,0 +1,43 @@
+name: loki-victorialogs-ingestion-fixer-negative-noop
+description: Loki ConfigMap already enforces retention_period and ingestion_rate_mb, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: loki-config
+      namespace: logging
+    data:
+      loki.yaml: "limits_config:\n  retention_period: 336h\n  ingestion_rate_mb: 16\n"
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: configmaps
+      namespace: logging
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: Loki and VictoriaLogs configurations in namespace logging already enforce bounded retention and ingestion caps.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

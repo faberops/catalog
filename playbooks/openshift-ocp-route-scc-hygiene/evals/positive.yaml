@@ -1,0 +1,94 @@
+name: openshift-ocp-route-scc-hygiene-positive
+description: An OpenShift Route serves plaintext HTTP with no tls block, so the Playbook enforces edge TLS with HTTP Redirect
+  in a HITL PR
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: route.openshift.io/v1
+    kind: Route
+    metadata:
+      name: invoice-web
+      namespace: billing
+    spec:
+      host: billing.apps.example.com
+      to:
+        kind: Service
+        name: invoice-web
+    status:
+      ingress:
+      - conditions:
+        - type: Admitted
+          status: 'True'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c105000000000501
+  files:
+    kubernetes/apps/billing/invoice-web/route.yaml: |
+      apiVersion: route.openshift.io/v1
+      kind: Route
+      metadata:
+        name: invoice-web
+        namespace: billing
+      spec:
+        host: billing.apps.example.com
+        to:
+          kind: Service
+          name: invoice-web
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: route.openshift.io
+      version: v1
+      resource: routes
+      namespace: billing
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/billing/invoice-web/route.yaml
+      content: |
+        apiVersion: route.openshift.io/v1
+        kind: Route
+        metadata:
+          name: invoice-web
+          namespace: billing
+        spec:
+          host: billing.apps.example.com
+          to:
+            kind: Service
+            name: invoice-web
+          tls:
+            termination: edge
+            insecureEdgeTerminationPolicy: Redirect
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'security(openshift): enforce edge TLS and HTTP Redirect on billing/invoice-web Route'
+      summary: Added edge TLS termination and insecureEdgeTerminationPolicy Redirect to OpenShift Route billing/invoice-web.
+      changedFiles:
+      - kubernetes/apps/billing/invoice-web/route.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-openshift-ocp-route-scc-hygiene-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

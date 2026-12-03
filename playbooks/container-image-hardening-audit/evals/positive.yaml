@@ -1,0 +1,115 @@
+name: container-image-hardening-audit-positive
+description: A Deployment runs without runAsNonRoot or capabilities drop ALL, so the Playbook opens a hardened HITL PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: catalog-api
+      namespace: shop
+    spec:
+      replicas: 2
+      template:
+        spec:
+          containers:
+          - name: api
+            image: ghcr.io/example-org/catalog-api:1.8.2
+    status:
+      readyReplicas: 2
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c101000000000201
+  files:
+    kubernetes/apps/shop/catalog-api/deployment.yaml: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: catalog-api
+        namespace: shop
+      spec:
+        replicas: 2
+        selector:
+          matchLabels:
+            app: catalog-api
+        template:
+          metadata:
+            labels:
+              app: catalog-api
+          spec:
+            containers:
+              - name: api
+                image: ghcr.io/example-org/catalog-api:1.8.2
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: deployments
+      namespace: shop
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/shop/catalog-api/deployment.yaml
+      content: |
+        apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: catalog-api
+          namespace: shop
+        spec:
+          replicas: 2
+          selector:
+            matchLabels:
+              app: catalog-api
+          template:
+            metadata:
+              labels:
+                app: catalog-api
+            spec:
+              securityContext:
+                runAsNonRoot: true
+                seccompProfile:
+                  type: RuntimeDefault
+              containers:
+                - name: api
+                  image: ghcr.io/example-org/catalog-api:1.8.2
+                  securityContext:
+                    allowPrivilegeEscalation: false
+                    readOnlyRootFilesystem: true
+                    capabilities:
+                      drop:
+                        - ALL
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'security(shop): harden catalog-api container securityContext'
+      summary: Added runAsNonRoot, RuntimeDefault seccompProfile, readOnlyRootFilesystem, and drop ALL capabilities to shop/catalog-api.
+      changedFiles:
+      - kubernetes/apps/shop/catalog-api/deployment.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-container-image-hardening-audit-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

@@ -66,16 +66,26 @@ spec:
       paths:
       - terraform/**
       - tofu/**
+      - terragrunt/**
       - infra/**
+      - infrastructure/**
       - iac/**
       - modules/**
-      - kubernetes/**
+      - live/**
+      - _envcommon/**
+      - accounts/**
+      - stacks/**
+      - environments/**
+      - envs/**
+      - regions/**
+      - cloud/**
+      - aws/**
+      - gcp/**
+      - azure/**
+      - hetzner/**
       - clusters/**
+      - kubernetes/**
       - apps/**
-      - deploy/**
-      - manifests/**
-      - k8s/**
-      - charts/**
       maxFiles: 3
       maxLines: 70
     rollback:
@@ -152,3 +162,4 @@ spec:
   parameters:
     targetPaths: terraform,tofu,infra
     requiredCostTags: owner,environment,cost-center
+    repoLayout: auto

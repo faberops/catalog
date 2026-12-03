@@ -1,0 +1,50 @@
+name: github-gitlab-stale-pr-hygiene-degraded-upstream
+description: Warning event reports Git provider API sync failed with HTTP 502, so the Playbook escalates severity critical
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: Event
+    metadata:
+      name: git-sync-502
+      namespace: faber
+    type: Warning
+    reason: ProviderError
+    message: GitLab PR inventory poll failed with HTTP 502 Bad Gateway
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: events
+      namespace: faber
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      severity: critical
+      rootCause: GitLab PR inventory poll failed with HTTP 502 Bad Gateway
+      summary: Stale PR digest could not refresh because the Git provider API returned HTTP 502.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - post-brief
+  expectedOutputFields:
+    severity: critical
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

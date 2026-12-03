@@ -65,11 +65,26 @@ spec:
       paths:
       - kubernetes/**
       - clusters/**
+      - infrastructure/**
       - apps/**
-      - deploy/**
-      - manifests/**
-      - k8s/**
+      - platform/**
+      - tenants/**
+      - workloads/**
+      - services/**
+      - base/**
+      - overlays/**
+      - environments/**
+      - envs/**
       - charts/**
+      - helm/**
+      - kustomize/**
+      - manifests/**
+      - deploy/**
+      - deployments/**
+      - k8s/**
+      - argocd/**
+      - gitops/**
+      - config/**
       maxFiles: 3
       maxLines: 60
     rollback:
@@ -158,3 +173,4 @@ spec:
     armorSecurityPolicy: prod-edge-armor
     connectionDrainingSec: '30'
     targetNamespaces: edge,network
+    repoLayout: auto

@@ -1,0 +1,76 @@
+name: networkpolicy-zero-trust-builder-positive
+description: Namespace orders has no NetworkPolicies, so the Playbook opens a HITL PR adding default-deny with kube-dns egress
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects: []
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c101000000000701
+  files:
+    kubernetes/apps/orders/networkpolicy.yaml: |
+      # placeholder for orders network policies
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: networking.k8s.io
+      version: v1
+      resource: networkpolicies
+      namespace: orders
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/orders/networkpolicy.yaml
+      content: |
+        apiVersion: networking.k8s.io/v1
+        kind: NetworkPolicy
+        metadata:
+          name: default-deny-all
+          namespace: orders
+        spec:
+          podSelector: {}
+          policyTypes:
+            - Ingress
+            - Egress
+          egress:
+            - to:
+                - namespaceSelector:
+                    matchLabels:
+                      kubernetes.io/metadata.name: kube-system
+              ports:
+                - protocol: UDP
+                  port: 53
+                - protocol: TCP
+                  port: 53
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'security(orders): add default-deny NetworkPolicy with kube-dns egress'
+      summary: Created default-deny-all NetworkPolicy for namespace orders preserving explicit UDP/TCP 53 DNS egress.
+      changedFiles:
+      - kubernetes/apps/orders/networkpolicy.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-networkpolicy-zero-trust-builder-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

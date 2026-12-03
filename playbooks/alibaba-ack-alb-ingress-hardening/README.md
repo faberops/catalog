@@ -23,6 +23,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | --- | --- | --- |
 | `tlsSecurityPolicyId` | `tls_cipher_policy_1_2_strict_with_1_3` | Alibaba Cloud ALB TLS security policy enforcing TLS 1.3 and strict TLS 1.2 ciphers |
 | `targetNamespaces` | `edge,apps` | Comma-separated namespaces containing ACK ALB Ingress resources |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

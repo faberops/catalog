@@ -1,0 +1,55 @@
+name: slo-error-budget-burn-triage-positive
+description: Payments checkout Deployment degraded after a rollout while burning SLO error budget, so the Playbook posts a
+  critical brief
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: checkout-api
+      namespace: payments
+      annotations:
+        deployment.kubernetes.io/revision: '14'
+    spec:
+      replicas: 4
+    status:
+      readyReplicas: 1
+      unavailableReplicas: 3
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: deployments
+      namespace: payments
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 150
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      severity: critical
+      summary: Fast SLO burn on payments/checkout-api correlates with revision 14 leaving 3 of 4 replicas unavailable.
+      findings:
+      - Deployment payments/checkout-api revision 14 has only 1/4 ready replicas
+      recommendedFix: Revert payments/checkout-api to revision 13 via failed-rollout-revert and verify 5xx burn rate drops.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - post-brief
+  maxSteps: 4
+  maxCostUsd: 0.05
+playbookPath: ../playbook.yaml
+evalKind: positive

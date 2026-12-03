@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `edge,apps` | Comma-separated namespaces audited on OVHcloud MKS |
 | `ovhLbSize` | `small` | OVHcloud Octavia LoadBalancer size annotation (small, medium, large) |
 | `enforceProxyProtocol` | `true` | Enable loadbalancer.openstack.org/proxy-protocol true on public OVHcloud LoadBalancer Services |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

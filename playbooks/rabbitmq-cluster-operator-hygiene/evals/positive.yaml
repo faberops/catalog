@@ -1,0 +1,86 @@
+name: rabbitmq-cluster-operator-hygiene-positive
+description: A RabbitmqCluster omits memory watermark and partition handling config, so the Playbook adds safe defaults in
+  a HITL PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: rabbitmq.com/v1beta1
+    kind: RabbitmqCluster
+    metadata:
+      name: events-rmq
+      namespace: messaging
+    spec:
+      replicas: 3
+    status:
+      conditions:
+      - type: AllReplicasReady
+        status: 'True'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c103000000000501
+  files:
+    kubernetes/apps/messaging/events-rmq/cluster.yaml: |
+      apiVersion: rabbitmq.com/v1beta1
+      kind: RabbitmqCluster
+      metadata:
+        name: events-rmq
+        namespace: messaging
+      spec:
+        replicas: 3
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: rabbitmq.com
+      version: v1beta1
+      resource: rabbitmqclusters
+      namespace: messaging
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/messaging/events-rmq/cluster.yaml
+      content: |
+        apiVersion: rabbitmq.com/v1beta1
+        kind: RabbitmqCluster
+        metadata:
+          name: events-rmq
+          namespace: messaging
+        spec:
+          replicas: 3
+          rabbitmq:
+            additionalConfig: |
+              vm_memory_high_watermark.relative = 0.6
+              disk_free_limit.absolute = 2GB
+              cluster_partition_handling = pause_minority
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'messaging(rabbitmq): set 0.6 memory watermark, 2GB disk limit, and pause_minority'
+      summary: Configured vm_memory_high_watermark 0.6, disk_free_limit 2GB, and pause_minority on messaging/events-rmq.
+      changedFiles:
+      - kubernetes/apps/messaging/events-rmq/cluster.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-rabbitmq-cluster-operator-hygiene-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

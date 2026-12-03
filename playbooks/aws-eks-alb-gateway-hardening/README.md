@@ -25,6 +25,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `wafAclArn` | `arn:aws:wafv2:eu-west-1:123456789012:regional/webacl/eks-prod-waf/00000000-0000-0000-0000-000000000001` | Regional AWS WAFv2 Web ACL ARN attached to internet-facing ALBs |
 | `deregistrationDelaySec` | `30` | Target group deregistration_delay.timeout_seconds for zero-downtime pod drains |
 | `targetNamespaces` | `edge,apps` | Comma-separated namespaces containing ALB Ingress resources |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

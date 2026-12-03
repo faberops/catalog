@@ -1,0 +1,43 @@
+name: coredns-dns-latency-fixer-negative-noop
+description: CoreDNS Corefile already includes cache, loop, ready, and max_concurrent bounds, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: coredns
+      namespace: kube-system
+    data:
+      Corefile: ".:53 {\n  ready\n  cache 30\n  loop\n  forward . /etc/resolv.conf {\n    max_concurrent 1000\n  }\n}\n"
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: configmaps
+      namespace: kube-system
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: CoreDNS Corefile already enforces caching, loop protection, and concurrency limits.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

@@ -1,0 +1,67 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: github-actions-ci-pinning-audit
+  category: playbooks
+  version: 2.0.0
+  title: GitHub Actions SHA Pinning and Permissions Audit
+  description: Read-only CI supply-chain audit inspecting workflow metadata for unpinned mutable action tags, overly broad
+    write-all GITHUB_TOKEN permissions, and unsafe pull_request_target triggers.
+  tags:
+  - ci-cd
+  - github-actions
+  - supply-chain
+  - security
+  - read-only
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - slack
+  safety:
+    ceiling: Auto
+    defaultTrust: Observe
+    rollback:
+      strategy: read-only
+      description: Read-only Tier 0 Observe CI security audit. Never modifies .github/workflows/ files (which remain hard
+        deny paths) and posts exact SHA-pinning remediation guidance.
+    actions:
+    - name: post-brief
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      k8sReadScopes:
+      - apiGroups:
+        - ''
+        resources:
+        - configmaps
+        - events
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - apps
+        resources:
+        - deployments
+        verbs:
+        - get
+        - list
+  evals:
+  - kind: positive
+    file: evals/positive.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml

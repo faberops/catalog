@@ -25,6 +25,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `gcpProjectId` | `my-gcp-project` | Default GCP project ID used in iam.gke.io/gcp-service-account annotations |
 | `disableDefaultAutomount` | `true` | Set automountServiceAccountToken false on workloads that do not call the Kubernetes API |
 | `maxChangesPerPR` | `1` | Maximum number of workloads migrated per pull request |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

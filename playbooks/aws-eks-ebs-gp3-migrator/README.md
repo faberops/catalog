@@ -25,6 +25,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `gp3Iops` | `3000` | Baseline gp3 IOPS provisioned per volume |
 | `gp3ThroughputMiB` | `125` | Baseline gp3 throughput in MiB per second |
 | `requireEncryption` | `true` | Require encrypted parameter set to true on all gp3 StorageClasses |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

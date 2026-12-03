@@ -1,0 +1,129 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: ingress-nginx-to-envoy-gateway-migrator
+  category: playbooks
+  version: 2.0.0
+  title: Ingress-NGINX to Envoy Gateway API Migrator
+  description: Migrates legacy ingress-nginx networking.k8s.io/v1 Ingress manifests and nginx annotations into Gateway API
+    HTTPRoute manifests targeting Envoy Gateway one service per HITL pull request.
+  tags:
+  - envoy-gateway
+  - ingress-nginx
+  - gateway-api
+  - httproute
+  - migration
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - slack
+    validators:
+    - gitops-flate
+  safety:
+    ceiling: HITL
+    defaultTrust: HITL
+    rollback:
+      strategy: revert-pr
+      verificationWindow: 30m
+      description: Every Ingress-NGINX to Envoy Gateway migration lands as a single-service HITL pull request in Proba while
+        keeping legacy Ingress intact until cutover. If HTTPRoute fails acceptance within 30 minutes, Faber opens a revert
+        PR and demotes trust.
+    actions:
+    - name: open-ingress-nginx-to-envoy-gateway-migrator-pr
+      kind: open_pr
+      ceiling: HITL
+      blastRadius:
+        paths:
+        - kubernetes/**
+        - clusters/**
+        - infrastructure/**
+        - apps/**
+        - platform/**
+        - tenants/**
+        - workloads/**
+        - services/**
+        - base/**
+        - overlays/**
+        - environments/**
+        - envs/**
+        - charts/**
+        - helm/**
+        - kustomize/**
+        - manifests/**
+        - deploy/**
+        - deployments/**
+        - k8s/**
+        - argocd/**
+        - gitops/**
+        - config/**
+        maxFiles: 3
+        maxLines: 90
+      rollback:
+        verificationWindow: 30m
+        onFailure: rollback_and_demote
+        postCheck:
+          name: envoy-httproutes-accepted
+          kubernetes:
+            apiVersion: gateway.networking.k8s.io/v1
+            kind: HTTPRoute
+            passWhen: items.all(r, !has(r.status) || !has(r.status.parents) || r.status.parents.all(p, p.conditions.exists(c,
+              c.type == "Accepted" && c.status == "True")))
+    - name: notify-owners
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      k8sReadScopes:
+      - apiGroups:
+        - networking.k8s.io
+        resources:
+        - ingresses
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - gateway.networking.k8s.io
+        resources:
+        - httproutes
+        - gateways
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - gateway.envoyproxy.io
+        resources:
+        - clienttrafficpolicies
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - ''
+        resources:
+        - events
+        verbs:
+        - get
+        - list
+      validator:
+        required: true
+        variant: gitops
+        profiles:
+        - kubeconform
+  evals:
+  - kind: positive
+    file: evals/positive.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml

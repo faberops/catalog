@@ -29,6 +29,15 @@ All five evals run offline with scripted model turns and mocked Kubernetes, MCP 
 | `degraded_upstream` | Hubble Relay is unavailable, so the Playbook reports that flow data is missing instead of guessing |
 | `regression_bad_diff` | The model tries to commit an allow-all CiliumNetworkPolicy, and the diff gate blocks the read-only Playbook |
 
+## Parameters
+
+Configure these optional values under `spec.parameters` on the `Automation` resource (sensible defaults are pre-populated):
+
+| Parameter | Default | Description |
+| :--- | :--- | :--- |
+| `excludeNamespaces` | `kube-system,kube-public,kube-node-lease` | Comma-separated namespaces excluded from Hubble packet drop triage |
+| `lookbackWindow` | `30m` | Hubble flow and Cilium drop metric inspection window |
+
 ## Install
 
 ```bash

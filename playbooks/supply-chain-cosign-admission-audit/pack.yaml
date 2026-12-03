@@ -1,0 +1,121 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: supply-chain-cosign-admission-audit
+  category: playbooks
+  version: 2.0.0
+  title: Supply Chain Cosign Image Signature Admission Audit
+  description: Audits Kubernetes deployments and Kyverno verifyImages policies for unpinned mutable tags and missing keyless
+    Cosign OIDC verification rules, opening validated HITL pull requests.
+  tags:
+  - security
+  - supply-chain
+  - cosign
+  - sigstore
+  - kyverno
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - slack
+    validators:
+    - security
+  safety:
+    ceiling: HITL
+    defaultTrust: HITL
+    rollback:
+      strategy: revert-pr
+      verificationWindow: 30m
+      description: Every Cosign admission or digest-pinning update lands as a small HITL pull request in Proba. If admission
+        or rollouts fail within 30 minutes, Faber opens a revert PR and demotes trust.
+    actions:
+    - name: open-supply-chain-cosign-admission-audit-pr
+      kind: open_pr
+      ceiling: HITL
+      blastRadius:
+        paths:
+        - kubernetes/**
+        - clusters/**
+        - infrastructure/**
+        - apps/**
+        - platform/**
+        - tenants/**
+        - workloads/**
+        - services/**
+        - base/**
+        - overlays/**
+        - environments/**
+        - envs/**
+        - charts/**
+        - helm/**
+        - kustomize/**
+        - manifests/**
+        - deploy/**
+        - deployments/**
+        - k8s/**
+        - argocd/**
+        - gitops/**
+        - config/**
+        maxFiles: 3
+        maxLines: 80
+      rollback:
+        verificationWindow: 30m
+        onFailure: rollback_and_demote
+        postCheck:
+          name: cosign-verified-workloads-ready
+          kubernetes:
+            apiVersion: apps/v1
+            kind: Deployment
+            passWhen: items.all(d, !has(d.status) || !has(d.spec.replicas) || d.spec.replicas == 0 || (has(d.status.readyReplicas)
+              && d.status.readyReplicas >= d.spec.replicas))
+    - name: notify-owners
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      k8sReadScopes:
+      - apiGroups:
+        - kyverno.io
+        resources:
+        - clusterpolicies
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - apps
+        resources:
+        - deployments
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - ''
+        resources:
+        - events
+        verbs:
+        - get
+        - list
+      validator:
+        required: true
+        variant: security
+        profiles:
+        - kubeconform
+        - kyverno
+  evals:
+  - kind: positive
+    file: evals/positive.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml

@@ -38,6 +38,15 @@ All five evals run offline with scripted model turns and mocked Kubernetes and G
 | `degraded_upstream` | Upstream datasource and release-notes fetch returns HTTP 503 on a major bump, so the Playbook reports incomplete evidence via notify instead of guessing |
 | `regression_bad_diff` | The model attempts to edit `.github/workflows/ci.yaml` outside allowed paths, and the hard deny path gate blocks the diff |
 
+## Parameters
+
+Configure these optional values under `spec.parameters` on the `Automation` resource (sensible defaults are pre-populated):
+
+| Parameter | Default | Description |
+| :--- | :--- | :--- |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
+| `excludeNamespaces` | `kube-system,kube-public,kube-node-lease` | Comma-separated namespaces excluded from dependency upgrade pre-flight checks |
+
 ## Install
 
 ```bash

@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `apps,workers` | Comma-separated namespaces scanned for KEDA ScaledObject guardrails |
 | `defaultCooldownPeriodSec` | `300` | Minimum cooldownPeriod in seconds to prevent rapid scale-to-zero oscillation |
 | `defaultMaxReplicaCount` | `20` | Safe upper maxReplicaCount cap when a ScaledObject leaves it unset |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

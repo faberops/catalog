@@ -1,0 +1,121 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: rancher-rke2-fleet-hygiene
+  category: playbooks
+  version: 2.0.0
+  title: Rancher RKE2 and Fleet GitRepo Drift Hygiene
+  description: Audits Rancher Fleet fleet.cattle.io/v1alpha1 GitRepo manifests for missing drift correction, unbounded pollingInterval,
+    and unpinned branch targeting, opening small HITL GitOps pull requests.
+  tags:
+  - rancher
+  - rke2
+  - fleet
+  - gitops
+  - multi-cluster
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - slack
+    validators:
+    - gitops-flate
+  safety:
+    ceiling: HITL
+    defaultTrust: HITL
+    rollback:
+      strategy: revert-pr
+      verificationWindow: 30m
+      description: Every Rancher Fleet GitRepo hygiene fix lands as a small HITL pull request in Proba. If Fleet GitRepo leaves
+        Ready=True within 30 minutes, Faber opens a revert PR and demotes trust.
+    actions:
+    - name: open-rancher-rke2-fleet-hygiene-pr
+      kind: open_pr
+      ceiling: HITL
+      blastRadius:
+        paths:
+        - kubernetes/**
+        - clusters/**
+        - infrastructure/**
+        - apps/**
+        - platform/**
+        - tenants/**
+        - workloads/**
+        - services/**
+        - base/**
+        - overlays/**
+        - environments/**
+        - envs/**
+        - charts/**
+        - helm/**
+        - kustomize/**
+        - manifests/**
+        - deploy/**
+        - deployments/**
+        - k8s/**
+        - argocd/**
+        - gitops/**
+        - config/**
+        maxFiles: 3
+        maxLines: 60
+      rollback:
+        verificationWindow: 30m
+        onFailure: rollback_and_demote
+        postCheck:
+          name: fleet-gitrepos-ready
+          kubernetes:
+            apiVersion: fleet.cattle.io/v1alpha1
+            kind: GitRepo
+            namespace: fleet-default
+            passWhen: items.all(g, !has(g.status) || !has(g.status.conditions) || g.status.conditions.exists(c, c.type ==
+              "Ready" && c.status == "True"))
+    - name: notify-owners
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      k8sReadScopes:
+      - apiGroups:
+        - fleet.cattle.io
+        resources:
+        - gitrepos
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - apps
+        resources:
+        - deployments
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - ''
+        resources:
+        - events
+        verbs:
+        - get
+        - list
+      validator:
+        required: true
+        variant: gitops
+        profiles:
+        - kubeconform
+  evals:
+  - kind: positive
+    file: evals/positive.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml

@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `cnrm-system,platform` | Comma-separated namespaces containing Config Connector manifests |
 | `allowDestructiveRecreate` | `false` | Never propose deletion or destructive recreate of stateful GCP resources |
 | `maxResourcesPerPR` | `1` | Maximum number of Config Connector resources repaired per pull request |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

@@ -66,11 +66,26 @@ spec:
       paths:
       - kubernetes/**
       - clusters/**
+      - infrastructure/**
       - apps/**
-      - deploy/**
-      - manifests/**
-      - k8s/**
+      - platform/**
+      - tenants/**
+      - workloads/**
+      - services/**
+      - base/**
+      - overlays/**
+      - environments/**
+      - envs/**
       - charts/**
+      - helm/**
+      - kustomize/**
+      - manifests/**
+      - deploy/**
+      - deployments/**
+      - k8s/**
+      - argocd/**
+      - gitops/**
+      - config/**
       maxFiles: 3
       maxLines: 60
     rollback:
@@ -150,3 +165,4 @@ spec:
     targetNamespaces: apps,payments
     entraTenantId: 00000000-0000-0000-0000-000000000001
     defaultClientId: 11111111-1111-1111-1111-111111111111
+    repoLayout: auto

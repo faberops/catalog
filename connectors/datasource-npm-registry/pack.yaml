@@ -1,0 +1,27 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: datasource-npm-registry
+  category: connectors
+  version: 2.0.0
+  title: npm Registry Package Metadata Datasource
+  description: Read-only npm registry package version and dist-tag datasource with conditional caching for zero-cost JavaScript
+    and TypeScript dependency tracking.
+  tags:
+  - datasource
+  - npm
+  - nodejs
+  - dependencies
+  - zero-cost
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - connector.yaml
+  connector:
+    type: datasource
+    priority: P1
+    capabilities:
+    - read

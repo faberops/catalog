@@ -29,6 +29,15 @@ All five evals run offline with scripted model turns and mocked Kubernetes, MCP 
 | `degraded_upstream` | The ACME server rate limits new orders, so the Playbook reports an upstream-layer brief instead of a config fix |
 | `regression_bad_diff` | The model tries to commit a Certificate edit, and the diff gate blocks it because a read-only Playbook has no validator |
 
+## Parameters
+
+Configure these optional values under `spec.parameters` on the `Automation` resource (sensible defaults are pre-populated):
+
+| Parameter | Default | Description |
+| :--- | :--- | :--- |
+| `excludeNamespaces` | `kube-system,kube-public,kube-node-lease` | Comma-separated namespaces excluded from certificate and secret expiry checks |
+| `expiryWarningDays` | `14` | Days before certificate expiry to flag a warning brief |
+
 ## Install
 
 ```bash

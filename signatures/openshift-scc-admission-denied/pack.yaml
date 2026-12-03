@@ -1,0 +1,25 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: openshift-scc-admission-denied
+  category: signatures
+  version: 2.0.0
+  title: OpenShift SecurityContextConstraints Admission Denied
+  description: Matches OpenShift SCC admission denials where pods specify hardcoded root UIDs, disallowed capabilities, or
+    hostPath mounts rejected by restricted-v2.
+  tags:
+  - openshift
+  - ocp
+  - scc
+  - security
+  - admission
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  signature:
+    file: signature.yaml
+    sources:
+    - kubernetes
+    - loki

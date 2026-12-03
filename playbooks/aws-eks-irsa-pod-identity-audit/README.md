@@ -25,6 +25,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `awsAccountId` | `123456789012` | Target AWS account ID expected in least-privilege IAM role ARNs |
 | `enforceRegionalSts` | `true` | Require eks.amazonaws.com/sts-regional-endpoints set to true on IRSA ServiceAccounts |
 | `disableUnusedAutomount` | `true` | Set automountServiceAccountToken false on ServiceAccounts that do not call the Kubernetes API |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

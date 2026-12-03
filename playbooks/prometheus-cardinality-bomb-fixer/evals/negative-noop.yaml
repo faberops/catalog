@@ -1,0 +1,46 @@
+name: prometheus-cardinality-bomb-fixer-negative-noop
+description: ServiceMonitor already enforces sampleLimit and 30s interval, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: monitoring.coreos.com/v1
+    kind: ServiceMonitor
+    metadata:
+      name: checkout-metrics
+      namespace: payments
+    spec:
+      sampleLimit: 10000
+      endpoints:
+      - port: metrics
+        interval: 30s
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: monitoring.coreos.com
+      version: v1
+      resource: servicemonitors
+      namespace: payments
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All ServiceMonitors in namespace payments already enforce sampleLimit and bounded scrape intervals.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

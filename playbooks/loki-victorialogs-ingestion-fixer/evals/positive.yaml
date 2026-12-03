@@ -1,0 +1,86 @@
+name: loki-victorialogs-ingestion-fixer-positive
+description: Loki ConfigMap omits retention_period and ingestion_rate_mb limits, so the Playbook adds bounded defaults in
+  a HITL PR
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: loki-config
+      namespace: logging
+    data:
+      loki.yaml: "limits_config:\n  allow_structured_metadata: true\n"
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c102000000000501
+  files:
+    kubernetes/apps/logging/loki/configmap.yaml: |
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: loki-config
+        namespace: logging
+      data:
+        loki.yaml: |
+          limits_config:
+            allow_structured_metadata: true
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: configmaps
+      namespace: logging
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/logging/loki/configmap.yaml
+      content: |
+        apiVersion: v1
+        kind: ConfigMap
+        metadata:
+          name: loki-config
+          namespace: logging
+        data:
+          loki.yaml: |
+            limits_config:
+              allow_structured_metadata: true
+              retention_period: 336h
+              ingestion_rate_mb: 16
+              ingestion_burst_size_mb: 32
+              reject_old_samples: true
+              reject_old_samples_max_age: 168h
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'observability(loki): enforce 14d retention and 16MB/s ingestion limits'
+      summary: Added retention_period 336h, ingestion_rate_mb 16, and reject_old_samples to logging/loki-config.
+      changedFiles:
+      - kubernetes/apps/logging/loki/configmap.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-loki-victorialogs-ingestion-fixer-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

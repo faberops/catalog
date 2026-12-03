@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `proxyImage` | `gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.14.2` | Target Cloud SQL Auth Proxy v2 container image |
 | `enableAutoIamAuthn` | `true` | Pass --auto-iam-authn and --structured-logs to Cloud SQL Auth Proxy v2 |
 | `targetNamespaces` | `apps,payments` | Comma-separated namespaces to audit for legacy Cloud SQL sidecars |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

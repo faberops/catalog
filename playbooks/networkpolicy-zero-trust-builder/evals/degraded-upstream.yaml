@@ -1,0 +1,49 @@
+name: networkpolicy-zero-trust-builder-degraded-upstream
+description: Orders API deployment has zero ready replicas, so the Playbook notifies owners instead of applying new network
+  restrictions
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: orders-api
+      namespace: orders
+    spec:
+      replicas: 2
+    status:
+      readyReplicas: 0
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: deployments
+      namespace: orders
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: Deployment orders/orders-api has 0/2 ready replicas
+      summary: Deferred zero-trust NetworkPolicy creation for orders because orders-api is degraded.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

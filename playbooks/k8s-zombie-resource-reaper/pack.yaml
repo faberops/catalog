@@ -1,0 +1,123 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: k8s-zombie-resource-reaper
+  category: playbooks
+  version: 2.0.0
+  title: Kubernetes Zombie Job and CronJob History Reaper
+  description: Audits batch/v1 CronJobs and Jobs for missing ttlSecondsAfterFinished, unbounded job history limits, and missing
+    activeDeadlineSeconds, opening small HITL pull requests to eliminate etcd and pod clutter.
+  tags:
+  - finops
+  - hygiene
+  - cronjob
+  - jobs
+  - etcd
+  - kubernetes
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - slack
+    validators:
+    - gitops-flate
+  safety:
+    ceiling: HITL
+    defaultTrust: HITL
+    rollback:
+      strategy: revert-pr
+      verificationWindow: 30m
+      description: Every CronJob or Job TTL hygiene change lands as a small HITL pull request in Proba. If cluster workloads
+        degrade within 30 minutes, Faber opens a revert PR and demotes trust.
+    actions:
+    - name: open-k8s-zombie-resource-reaper-pr
+      kind: open_pr
+      ceiling: HITL
+      blastRadius:
+        paths:
+        - kubernetes/**
+        - clusters/**
+        - infrastructure/**
+        - apps/**
+        - platform/**
+        - tenants/**
+        - workloads/**
+        - services/**
+        - base/**
+        - overlays/**
+        - environments/**
+        - envs/**
+        - charts/**
+        - helm/**
+        - kustomize/**
+        - manifests/**
+        - deploy/**
+        - deployments/**
+        - k8s/**
+        - argocd/**
+        - gitops/**
+        - config/**
+        maxFiles: 4
+        maxLines: 70
+      rollback:
+        verificationWindow: 30m
+        onFailure: rollback_and_demote
+        postCheck:
+          name: workloads-stable-after-reaper
+          kubernetes:
+            apiVersion: apps/v1
+            kind: Deployment
+            passWhen: items.all(d, !has(d.status) || !has(d.spec.replicas) || d.spec.replicas == 0 || (has(d.status.readyReplicas)
+              && d.status.readyReplicas >= d.spec.replicas))
+    - name: notify-owners
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      k8sReadScopes:
+      - apiGroups:
+        - batch
+        resources:
+        - jobs
+        - cronjobs
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - ''
+        resources:
+        - persistentvolumeclaims
+        - events
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - apps
+        resources:
+        - deployments
+        verbs:
+        - get
+        - list
+      validator:
+        required: true
+        variant: gitops
+        profiles:
+        - kubeconform
+  evals:
+  - kind: positive
+    file: evals/positive.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml

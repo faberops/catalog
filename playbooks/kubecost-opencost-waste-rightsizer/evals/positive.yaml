@@ -1,0 +1,124 @@
+name: kubecost-opencost-waste-rightsizer-positive
+description: A staging Deployment requests 4 CPU and 8Gi memory for a lightweight worker, so the Playbook rightsizes it in
+  a HITL PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: preview-api
+      namespace: staging
+    spec:
+      replicas: 2
+      template:
+        spec:
+          containers:
+          - name: api
+            image: ghcr.io/example-org/api:2.1.0
+            resources:
+              requests:
+                cpu: 4000m
+                memory: 8Gi
+              limits:
+                memory: 8Gi
+    status:
+      readyReplicas: 2
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c102000000000901
+  files:
+    kubernetes/overlays/staging/preview-api/deployment.yaml: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: preview-api
+        namespace: staging
+      spec:
+        replicas: 2
+        selector:
+          matchLabels:
+            app: preview-api
+        template:
+          metadata:
+            labels:
+              app: preview-api
+          spec:
+            containers:
+              - name: api
+                image: ghcr.io/example-org/api:2.1.0
+                resources:
+                  requests:
+                    cpu: 4000m
+                    memory: 8Gi
+                  limits:
+                    memory: 8Gi
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: deployments
+      namespace: staging
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/overlays/staging/preview-api/deployment.yaml
+      content: |
+        apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: preview-api
+          namespace: staging
+        spec:
+          replicas: 2
+          selector:
+            matchLabels:
+              app: preview-api
+          template:
+            metadata:
+              labels:
+                app: preview-api
+            spec:
+              containers:
+                - name: api
+                  image: ghcr.io/example-org/api:2.1.0
+                  resources:
+                    requests:
+                      cpu: 500m
+                      memory: 1Gi
+                    limits:
+                      memory: 2Gi
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'finops(staging): rightsize over-provisioned preview-api requests'
+      summary: Reduced staging/preview-api requests from 4000m/8Gi to 500m/1Gi with 2Gi memory limit.
+      changedFiles:
+      - kubernetes/overlays/staging/preview-api/deployment.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-kubecost-opencost-waste-rightsizer-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

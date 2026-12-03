@@ -1,0 +1,73 @@
+name: pod-security-standards-enforcer-positive
+description: Application namespace billing lacks pod-security.kubernetes.io labels, so the Playbook opens a HITL PR adding
+  restricted PSA labels
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: billing
+      labels:
+        kubernetes.io/metadata.name: billing
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c101000000000401
+  files:
+    kubernetes/tenants/billing/namespace.yaml: |
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: billing
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: namespaces
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/tenants/billing/namespace.yaml
+      content: |
+        apiVersion: v1
+        kind: Namespace
+        metadata:
+          name: billing
+          labels:
+            pod-security.kubernetes.io/enforce: restricted
+            pod-security.kubernetes.io/audit: restricted
+            pod-security.kubernetes.io/warn: restricted
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'security(pss): enforce restricted Pod Security Standards on billing namespace'
+      summary: Added restricted Pod Security Admission enforce, audit, and warn labels to Namespace billing.
+      changedFiles:
+      - kubernetes/tenants/billing/namespace.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-pod-security-standards-enforcer-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

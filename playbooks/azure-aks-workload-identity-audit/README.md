@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `apps,payments` | Comma-separated namespaces scanned for Azure Workload Identity compliance |
 | `entraTenantId` | `00000000-0000-0000-0000-000000000001` | Default Microsoft Entra ID tenant ID annotated on ServiceAccounts when explicit tenant binding is used |
 | `defaultClientId` | `11111111-1111-1111-1111-111111111111` | Fallback User-Assigned Managed Identity client ID placeholder replaced per workload |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

@@ -1,0 +1,112 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: mysql-innodb-operator-hygiene
+  category: playbooks
+  version: 2.0.0
+  title: Percona MySQL InnoDB Operator Cluster Hygiene
+  description: Audits PerconaXtraDBCluster manifests for allowUnsafeConfigurations enabled, missing scheduled backups, and
+    missing InnoDB buffer pool memory bounds, opening small HITL pull requests.
+  tags:
+  - database
+  - mysql
+  - innodb
+  - percona
+  - stateful
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - slack
+    validators:
+    - gitops-flate
+  safety:
+    ceiling: HITL
+    defaultTrust: HITL
+    rollback:
+      strategy: revert-pr
+      verificationWindow: 30m
+      description: Every MySQL operator hygiene fix lands as a small HITL pull request in Proba. If PerconaXtraDBCluster reports
+        Ready=False within 30 minutes, Faber opens a revert PR and demotes trust.
+    actions:
+    - name: open-mysql-innodb-operator-hygiene-pr
+      kind: open_pr
+      ceiling: HITL
+      blastRadius:
+        paths:
+        - kubernetes/**
+        - clusters/**
+        - infrastructure/**
+        - apps/**
+        - platform/**
+        - tenants/**
+        - workloads/**
+        - services/**
+        - base/**
+        - overlays/**
+        - environments/**
+        - envs/**
+        - charts/**
+        - helm/**
+        - kustomize/**
+        - manifests/**
+        - deploy/**
+        - deployments/**
+        - k8s/**
+        - argocd/**
+        - gitops/**
+        - config/**
+        maxFiles: 3
+        maxLines: 70
+      rollback:
+        verificationWindow: 30m
+        onFailure: rollback_and_demote
+        postCheck:
+          name: pxc-clusters-ready
+          kubernetes:
+            apiVersion: pxc.percona.com/v1
+            kind: PerconaXtraDBCluster
+            passWhen: items.all(c, !has(c.status) || !has(c.status.state) || c.status.state == "ready")
+    - name: notify-owners
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      k8sReadScopes:
+      - apiGroups:
+        - pxc.percona.com
+        resources:
+        - perconaxtradbclusters
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - ''
+        resources:
+        - events
+        verbs:
+        - get
+        - list
+      validator:
+        required: true
+        variant: gitops
+        profiles:
+        - kubeconform
+  evals:
+  - kind: positive
+    file: evals/positive.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml

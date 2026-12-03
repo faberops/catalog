@@ -40,6 +40,15 @@ All five evals run offline with scripted model turns and mocked Kubernetes and G
 | `degraded_upstream` | Controller release-notes fetch returns a 503 degraded notice for a major upgrade, so the Playbook reports incomplete evidence instead of approving or speculating |
 | `regression_bad_diff` | During `@faber fix`, the model edits a workflow under `.github/workflows/`, and the hard deny path gate blocks the diff |
 
+## Parameters
+
+Configure these optional values under `spec.parameters` on the `Automation` resource (sensible defaults are pre-populated):
+
+| Parameter | Default | Description |
+| :--- | :--- | :--- |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
+| `excludeNamespaces` | `kube-system,kube-public,kube-node-lease` | Comma-separated namespaces excluded from live cluster PR review context |
+
 ## Install
 
 ```bash

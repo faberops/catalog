@@ -1,0 +1,42 @@
+name: github-gitlab-stale-pr-hygiene-negative-noop
+description: No pull requests exceed the 14-day stale threshold, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: gitops-pr-backlog
+      namespace: faber
+    data: {}
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: configmaps
+      namespace: faber
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: Zero stale GitHub or GitLab pull requests exceed the 14-day threshold.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

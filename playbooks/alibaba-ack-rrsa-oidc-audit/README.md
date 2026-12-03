@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `apps,payments` | Comma-separated namespaces scanned for ACK RRSA OIDC compliance |
 | `alibabaAccountId` | `1234567890123456` | Target Alibaba Cloud account UID used in least-privilege RAM role ARNs |
 | `oidcTokenExpirationSec` | `3600` | Maximum projected OIDC token expirationSeconds for RRSA pods |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

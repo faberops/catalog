@@ -1,0 +1,57 @@
+name: secret-leak-git-history-triage-positive
+description: A Deployment defines a literal DB_PASSWORD env var instead of secretKeyRef, so the Playbook posts a critical
+  redacted rotation brief
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: ledger-worker
+      namespace: payments
+    spec:
+      template:
+        spec:
+          containers:
+          - name: worker
+            image: ghcr.io/example-org/ledger:1.2.0
+            env:
+            - name: DB_PASSWORD
+              value: REDACTED_LITERAL_PLACEHOLDER
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: deployments
+      namespace: payments
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 150
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      severity: critical
+      summary: Deployment payments/ledger-worker injects DB_PASSWORD as a plaintext literal instead of a secretKeyRef.
+      findings:
+      - Deployment payments/ledger-worker container worker sets literal env DB_PASSWORD
+      recommendedFix: Rotate the database password immediately, move it to ExternalSecret, and reference it via valueFrom.secretKeyRef.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - post-brief
+  maxSteps: 4
+  maxCostUsd: 0.05
+playbookPath: ../playbook.yaml
+evalKind: positive

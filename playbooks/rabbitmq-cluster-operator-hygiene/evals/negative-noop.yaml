@@ -1,0 +1,53 @@
+name: rabbitmq-cluster-operator-hygiene-negative-noop
+description: RabbitmqCluster already enforces memory watermark and pause_minority, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: rabbitmq.com/v1beta1
+    kind: RabbitmqCluster
+    metadata:
+      name: events-rmq
+      namespace: messaging
+    spec:
+      replicas: 3
+      rabbitmq:
+        additionalConfig: 'vm_memory_high_watermark.relative = 0.6
+
+          cluster_partition_handling = pause_minority
+
+          '
+    status:
+      conditions:
+      - type: AllReplicasReady
+        status: 'True'
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: rabbitmq.com
+      version: v1beta1
+      resource: rabbitmqclusters
+      namespace: messaging
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All RabbitmqCluster resources in namespace messaging already enforce safe watermarks and partition handling.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

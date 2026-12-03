@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `platform,apps` | Comma-separated namespaces containing ASO v2 managed Azure resources |
 | `statefulReconcilePolicy` | `detach-on-delete` | Required serviceoperator.azure.com/reconcile-policy annotation on production databases and storage |
 | `minimumTlsVersion` | `TLS1_2` | Minimum TLS version enforced on ASO StorageAccount manifests |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

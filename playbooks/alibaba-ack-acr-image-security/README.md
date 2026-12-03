@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `apps,payments` | Comma-separated namespaces scanned for ACR VPC endpoint and digest compliance |
 | `acrVpcRegistryHost` | `registry-vpc.eu-central-1.aliyuncs.com` | Private VPC Alibaba Cloud Container Registry host replacing public internet endpoints |
 | `requireImagePullPolicyIfNotPresent` | `true` | Enforce IfNotPresent pull policy on digest-pinned ACR images |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

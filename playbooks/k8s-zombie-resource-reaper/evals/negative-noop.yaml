@@ -1,0 +1,49 @@
+name: k8s-zombie-resource-reaper-negative-noop
+description: CronJob already sets history limits and ttlSecondsAfterFinished, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: batch/v1
+    kind: CronJob
+    metadata:
+      name: nightly-rollup
+      namespace: analytics
+    spec:
+      schedule: 0 2 * * *
+      concurrencyPolicy: Forbid
+      successfulJobsHistoryLimit: 3
+      failedJobsHistoryLimit: 3
+      jobTemplate:
+        spec:
+          ttlSecondsAfterFinished: 86400
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: batch
+      version: v1
+      resource: cronjobs
+      namespace: analytics
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All CronJobs in namespace analytics already enforce bounded job history and TTL cleanup.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

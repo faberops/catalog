@@ -23,6 +23,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | --- | --- | --- |
 | `defaultReclaimPolicy` | `Retain` | Required reclaimPolicy on production Hetzner CSI database StorageClasses |
 | `minVolumeSizeGi` | `10` | Minimum Hetzner Cloud volume allocation size in GiB |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

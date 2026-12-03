@@ -1,0 +1,14 @@
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: datasource-terraform-registry
+  namespace: faber
+  labels:
+    app.kubernetes.io/part-of: faber-catalog
+spec:
+  type: datasource
+  url: https://registry.terraform.io
+  capabilities:
+  - read
+  config:
+    kind: terraform-registry

@@ -1,0 +1,50 @@
+name: falco-tetragon-runtime-triage-degraded-upstream
+description: Tetragon DaemonSet has zero ready pods on nodes, so the Playbook escalates blind-spot severity critical
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: DaemonSet
+    metadata:
+      name: tetragon
+      namespace: kube-system
+    status:
+      desiredNumberScheduled: 6
+      numberReady: 0
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: daemonsets
+      namespace: kube-system
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      severity: critical
+      rootCause: DaemonSet kube-system/tetragon has 0/6 ready pods
+      summary: Runtime eBPF telemetry is blind because kube-system/tetragon DaemonSet has 0/6 ready pods.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - post-brief
+  expectedOutputFields:
+    severity: critical
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

@@ -1,0 +1,91 @@
+name: mysql-innodb-operator-hygiene-positive
+description: A PerconaXtraDBCluster enables allowUnsafeConfigurations true, so the Playbook disables it and adds a daily backup
+  schedule in a HITL PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: pxc.percona.com/v1
+    kind: PerconaXtraDBCluster
+    metadata:
+      name: orders-mysql
+      namespace: databases
+    spec:
+      allowUnsafeConfigurations: true
+      pxc:
+        size: 3
+    status:
+      state: ready
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c103000000000101
+  files:
+    kubernetes/apps/databases/orders-mysql/cluster.yaml: |
+      apiVersion: pxc.percona.com/v1
+      kind: PerconaXtraDBCluster
+      metadata:
+        name: orders-mysql
+        namespace: databases
+      spec:
+        allowUnsafeConfigurations: true
+        pxc:
+          size: 3
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: pxc.percona.com
+      version: v1
+      resource: perconaxtradbclusters
+      namespace: databases
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/databases/orders-mysql/cluster.yaml
+      content: |
+        apiVersion: pxc.percona.com/v1
+        kind: PerconaXtraDBCluster
+        metadata:
+          name: orders-mysql
+          namespace: databases
+        spec:
+          allowUnsafeConfigurations: false
+          pxc:
+            size: 3
+          backup:
+            schedule:
+              - name: daily-backup
+                schedule: "0 2 * * *"
+                keep: 7
+                storageName: s3-backups
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'database(mysql): disable allowUnsafeConfigurations and add daily backup schedule'
+      summary: 'Set allowUnsafeConfigurations: false and added daily backup schedule on databases/orders-mysql.'
+      changedFiles:
+      - kubernetes/apps/databases/orders-mysql/cluster.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-mysql-innodb-operator-hygiene-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

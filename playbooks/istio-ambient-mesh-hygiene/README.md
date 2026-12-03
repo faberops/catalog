@@ -23,6 +23,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | --- | --- | --- |
 | `targetNamespaces` | `apps,payments` | Comma-separated ambient-enrolled namespaces enforcing STRICT mTLS |
 | `mtlsMode` | `STRICT` | Required PeerAuthentication mtls mode for ambient namespaces |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

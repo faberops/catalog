@@ -65,11 +65,26 @@ spec:
       paths:
       - kubernetes/**
       - clusters/**
+      - infrastructure/**
       - apps/**
-      - deploy/**
-      - manifests/**
-      - k8s/**
+      - platform/**
+      - tenants/**
+      - workloads/**
+      - services/**
+      - base/**
+      - overlays/**
+      - environments/**
+      - envs/**
       - charts/**
+      - helm/**
+      - kustomize/**
+      - manifests/**
+      - deploy/**
+      - deployments/**
+      - k8s/**
+      - argocd/**
+      - gitops/**
+      - config/**
       maxFiles: 3
       maxLines: 65
     rollback:
@@ -162,3 +177,4 @@ spec:
   parameters:
     targetNamespaces: apps,payments
     maxViolationsPerPR: '1'
+    repoLayout: auto

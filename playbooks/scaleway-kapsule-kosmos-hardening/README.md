@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `edge,apps` | Comma-separated namespaces audited on Scaleway Kapsule or Kosmos |
 | `lbType` | `LB-S` | Scaleway LoadBalancer SKU configured via service.beta.kubernetes.io/scw-loadbalancer-type |
 | `enforceProxyProtocolV2` | `true` | Enforce scw-loadbalancer-proxy-protocol-v2 on public Scaleway LoadBalancer Services |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

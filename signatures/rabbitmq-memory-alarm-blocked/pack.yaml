@@ -1,0 +1,25 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: rabbitmq-memory-alarm-blocked
+  category: signatures
+  version: 2.0.0
+  title: RabbitMQ Memory and Disk Resource Alarm Blocking Publishers
+  description: Matches RabbitMQ vm_memory_high_watermark and disk_free_limit alarms that throttle or block AMQP message publishers.
+  tags:
+  - rabbitmq
+  - messaging
+  - memory
+  - alarm
+  - amqp
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  signature:
+    file: signature.yaml
+    sources:
+    - kubernetes
+    - loki
+    - prometheus

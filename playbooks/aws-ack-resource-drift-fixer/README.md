@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `platform,apps` | Comma-separated namespaces containing ACK RDS, S3, and SQS manifests |
 | `statefulDeletionPolicy` | `retain` | Required services.k8s.aws/deletion-policy value for production RDS DBInstances and S3 Buckets |
 | `requireStorageEncrypted` | `true` | Enforce storageEncrypted true on ACK RDS DBInstance manifests |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

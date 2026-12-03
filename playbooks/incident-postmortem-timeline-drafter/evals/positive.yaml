@@ -1,0 +1,51 @@
+name: incident-postmortem-timeline-drafter-positive
+description: Warning events capture an OOMKill cascade and subsequent rollback in payments, so the Playbook drafts a postmortem
+  brief
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: Event
+    metadata:
+      name: ev-oom-1
+      namespace: payments
+    type: Warning
+    reason: OOMKilled
+    message: Container checkout terminated with exit code 137 after revision 22 rollout
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: events
+      namespace: payments
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 150
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      severity: warning
+      summary: Drafted postmortem timeline for payments/checkout revision 22 OOMKill incident.
+      findings:
+      - Warning OOMKilled on payments/checkout container after revision 22 rollout
+      recommendedFix: Add memory regression load test in staging and enable oomkill-rightsizer guardrail.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - post-brief
+  maxSteps: 4
+  maxCostUsd: 0.05
+playbookPath: ../playbook.yaml
+evalKind: positive

@@ -23,6 +23,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | --- | --- | --- |
 | `backupVSwitchIds` | `vsw-eu-central-1a,vsw-eu-central-1b` | Comma-separated multi-zone vSwitch IDs configured on PodNetworking manifests |
 | `allocationType` | `Elastic` | Default Terway ENI allocationType (Elastic or Fixed) |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

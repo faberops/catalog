@@ -1,0 +1,82 @@
+name: ionos-managed-k8s-hygiene-positive
+description: An IONOS SSD StorageClass uses Immediate binding and omits allowVolumeExpansion, so the Playbook hardens it in
+  a HITL PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: storage.k8s.io/v1
+    kind: StorageClass
+    metadata:
+      name: ionos-ssd-retain
+    provisioner: ionoscloud-csi
+    volumeBindingMode: Immediate
+    reclaimPolicy: Delete
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c105000000000401
+  files:
+    kubernetes/infrastructure/ionos/storageclass.yaml: |
+      apiVersion: storage.k8s.io/v1
+      kind: StorageClass
+      metadata:
+        name: ionos-ssd-retain
+      provisioner: ionoscloud-csi
+      reclaimPolicy: Delete
+      volumeBindingMode: Immediate
+      parameters:
+        type: SSD
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: storage.k8s.io
+      version: v1
+      resource: storageclasses
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/infrastructure/ionos/storageclass.yaml
+      content: |
+        apiVersion: storage.k8s.io/v1
+        kind: StorageClass
+        metadata:
+          name: ionos-ssd-retain
+        provisioner: ionoscloud-csi
+        reclaimPolicy: Retain
+        volumeBindingMode: WaitForFirstConsumer
+        allowVolumeExpansion: true
+        parameters:
+          type: SSD
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'cloud(ionos): enforce WaitForFirstConsumer, Retain, and expansion on ionos-ssd-retain'
+      summary: 'Updated IONOS StorageClass ionos-ssd-retain to WaitForFirstConsumer, Retain reclaimPolicy, and allowVolumeExpansion:
+        true.'
+      changedFiles:
+      - kubernetes/infrastructure/ionos/storageclass.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-ionos-managed-k8s-hygiene-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

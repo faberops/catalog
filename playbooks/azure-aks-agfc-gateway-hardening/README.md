@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `edge,apps` | Comma-separated namespaces containing AGFC Gateways and HTTPRoutes |
 | `wafPolicyResourceId` | `/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/prod-rg/providers/Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolicies/prod-waf` | Azure WAF policy ARM resource ID referenced by AGFC security policies |
 | `enforceBackendTls` | `true` | Require alb.networking.azure.io/v1 BackendTLSPolicy on sensitive backend Services |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

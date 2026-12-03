@@ -122,5 +122,8 @@ spec:
   notify:
     - name: slack
   trust: Observe
+  parameters:
+    excludeNamespaces: "kube-system,kube-public,kube-node-lease"
+    lookbackWindow: "2h"
   overrides:
     dedupeKey: 'input.commonLabels.alertname + "/" + (has(input.commonLabels.namespace) ? input.commonLabels.namespace : "cluster")'

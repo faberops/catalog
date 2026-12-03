@@ -1,0 +1,44 @@
+name: longhorn-rook-ceph-storage-triage-negative-noop
+description: CephCluster reports HEALTH_OK with no warnings, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: ceph.rook.io/v1
+    kind: CephCluster
+    metadata:
+      name: rook-ceph
+      namespace: rook-ceph
+    status:
+      ceph:
+        health: HEALTH_OK
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ceph.rook.io
+      version: v1
+      resource: cephclusters
+      namespace: rook-ceph
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: Rook-Ceph and Longhorn storage clusters are completely healthy.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

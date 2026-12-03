@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `apps,payments` | Comma-separated namespaces scanned for Azure Key Vault SecretProviderClass manifests |
 | `entraTenantId` | `00000000-0000-0000-0000-000000000001` | Microsoft Entra ID tenant ID expected in SecretProviderClass spec.parameters.tenantId |
 | `disableLegacyPodIdentity` | `true` | Replace deprecated usePodIdentity true with Workload Identity clientID authentication |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

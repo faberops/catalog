@@ -1,0 +1,26 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: falco-container-escape-syscall
+  category: signatures
+  version: 2.0.0
+  title: Falco and Tetragon Container Escape Syscall Alert
+  description: Matches Falco and Tetragon kernel runtime alerts for container namespace escapes, privileged mount attempts,
+    and unexpected host binary execution.
+  tags:
+  - security
+  - runtime
+  - falco
+  - tetragon
+  - ebpf
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  signature:
+    file: signature.yaml
+    sources:
+    - tetragon
+    - loki
+    - kubernetes

@@ -1,0 +1,53 @@
+name: longhorn-rook-ceph-storage-triage-positive
+description: Rook-Ceph CephCluster reports HEALTH_WARN with OSD_NEARFULL, so the Playbook posts a warning storage brief
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: ceph.rook.io/v1
+    kind: CephCluster
+    metadata:
+      name: rook-ceph
+      namespace: rook-ceph
+    status:
+      ceph:
+        health: HEALTH_WARN
+        details:
+          OSD_NEARFULL:
+            message: 1 nearfull osd(s)
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ceph.rook.io
+      version: v1
+      resource: cephclusters
+      namespace: rook-ceph
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 150
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      severity: warning
+      summary: Rook-Ceph cluster rook-ceph/rook-ceph is in HEALTH_WARN due to 1 nearfull OSD.
+      findings:
+      - 'CephCluster rook-ceph/rook-ceph: HEALTH_WARN (OSD_NEARFULL)'
+      recommendedFix: Expand storage node disks or add an OSD before cluster reaches full_ratio and blocks writes.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - post-brief
+  maxSteps: 4
+  maxCostUsd: 0.05
+playbookPath: ../playbook.yaml
+evalKind: positive

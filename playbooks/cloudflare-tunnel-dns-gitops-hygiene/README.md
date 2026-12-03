@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `network,edge` | Comma-separated namespaces running cloudflared and external-dns annotated Ingresses |
 | `minTunnelReplicas` | `2` | Minimum cloudflared Deployment replicas for Zero Trust Tunnel high availability |
 | `defaultCloudflareProxied` | `true` | Require external-dns.alpha.kubernetes.io/cloudflare-proxied true on public web Ingresses |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

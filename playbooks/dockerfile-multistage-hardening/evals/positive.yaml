@@ -1,0 +1,81 @@
+name: dockerfile-multistage-hardening-positive
+description: An application Dockerfile uses golang:latest as a single root runtime stage, so the Playbook converts it to a
+  multi-stage non-root distroless build in a HITL PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: checkout-api
+      namespace: payments
+    spec:
+      replicas: 2
+    status:
+      readyReplicas: 2
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c104000000000101
+  files:
+    Dockerfile: |
+      FROM golang:latest
+      WORKDIR /app
+      COPY . .
+      RUN go build -o /checkout ./cmd/checkout
+      CMD ["/checkout"]
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: deployments
+      namespace: payments
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: Dockerfile
+      content: |
+        FROM golang:1.24.2-alpine AS builder
+        WORKDIR /app
+        COPY go.mod go.sum ./
+        RUN go mod download
+        COPY . .
+        RUN CGO_ENABLED=0 go build -trimpath -o /checkout ./cmd/checkout
+
+        FROM gcr.io/distroless/static-debian12:nonroot
+        COPY --from=builder /checkout /checkout
+        USER 65532:65532
+        ENTRYPOINT ["/checkout"]
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'security(docker): convert Dockerfile to multi-stage non-root distroless build'
+      summary: Converted single-stage root golang:latest Dockerfile into a multi-stage pinned non-root distroless build.
+      changedFiles:
+      - Dockerfile
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-dockerfile-multistage-hardening-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

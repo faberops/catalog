@@ -23,6 +23,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | --- | --- | --- |
 | `requireOrphanOnStateful` | `true` | Require managementPolicies or deletionPolicy Orphan on production stateful Compositions |
 | `pinProviderPackages` | `true` | Require explicit semantic version tags on pkg.crossplane.io/v1 Provider packages |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

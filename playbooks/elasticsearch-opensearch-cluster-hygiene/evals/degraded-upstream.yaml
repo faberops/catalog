@@ -1,0 +1,46 @@
+name: elasticsearch-opensearch-cluster-hygiene-degraded-upstream
+description: Elasticsearch cluster health is red, so the Playbook notifies owners instead of changing JVM config
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: elasticsearch.k8s.elastic.co/v1
+    kind: Elasticsearch
+    metadata:
+      name: logs-es
+      namespace: search
+    status:
+      health: red
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: elasticsearch.k8s.elastic.co
+      version: v1
+      resource: elasticsearches
+      namespace: search
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: Elasticsearch search/logs-es health is red
+      summary: Paused Elasticsearch hygiene edits because search/logs-es is in red health state.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

@@ -1,0 +1,91 @@
+name: mongodb-replica-set-hygiene-positive
+description: A PerconaServerMongoDB disables PITR and allows unsafe configurations, so the Playbook hardens it in a HITL PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: psmdb.percona.com/v1
+    kind: PerconaServerMongoDB
+    metadata:
+      name: catalog-mongo
+      namespace: databases
+    spec:
+      allowUnsafeConfigurations: true
+      backup:
+        enabled: true
+        pitr:
+          enabled: false
+    status:
+      state: ready
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c103000000000201
+  files:
+    kubernetes/apps/databases/catalog-mongo/cluster.yaml: |
+      apiVersion: psmdb.percona.com/v1
+      kind: PerconaServerMongoDB
+      metadata:
+        name: catalog-mongo
+        namespace: databases
+      spec:
+        allowUnsafeConfigurations: true
+        backup:
+          enabled: true
+          pitr:
+            enabled: false
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: psmdb.percona.com
+      version: v1
+      resource: perconaservermongodbs
+      namespace: databases
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/databases/catalog-mongo/cluster.yaml
+      content: |
+        apiVersion: psmdb.percona.com/v1
+        kind: PerconaServerMongoDB
+        metadata:
+          name: catalog-mongo
+          namespace: databases
+        spec:
+          allowUnsafeConfigurations: false
+          backup:
+            enabled: true
+            pitr:
+              enabled: true
+              oplogSpanMin: 10
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'database(mongodb): enforce safe config and enable PITR on catalog-mongo'
+      summary: Disabled allowUnsafeConfigurations and enabled 10-minute PITR oplog archiving on databases/catalog-mongo.
+      changedFiles:
+      - kubernetes/apps/databases/catalog-mongo/cluster.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-mongodb-replica-set-hygiene-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

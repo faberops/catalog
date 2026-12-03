@@ -1,0 +1,48 @@
+name: ingress-nginx-to-envoy-gateway-migrator-degraded-upstream
+description: Target Envoy Gateway reports Programmed False, so the Playbook notifies owners instead of migrating
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: gateway.networking.k8s.io/v1
+    kind: Gateway
+    metadata:
+      name: envoy-external
+      namespace: envoy-gateway-system
+    status:
+      conditions:
+      - type: Programmed
+        status: 'False'
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: gateway.networking.k8s.io
+      version: v1
+      resource: gateways
+      namespace: envoy-gateway-system
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: Gateway envoy-gateway-system/envoy-external Programmed=False
+      summary: Paused ingress-nginx migration because target Envoy Gateway is not Programmed.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

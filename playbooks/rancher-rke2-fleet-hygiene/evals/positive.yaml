@@ -1,0 +1,92 @@
+name: rancher-rke2-fleet-hygiene-positive
+description: A Rancher Fleet GitRepo omits pollingInterval and correctDrift, so the Playbook configures both in a HITL PR
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: fleet.cattle.io/v1alpha1
+    kind: GitRepo
+    metadata:
+      name: eu-rke2-apps
+      namespace: fleet-default
+    spec:
+      repo: https://github.com/example-org/fleet-gitops
+      branch: main
+      paths:
+      - clusters/eu-rke2
+    status:
+      conditions:
+      - type: Ready
+        status: 'True'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c105000000000601
+  files:
+    kubernetes/platform/fleet/eu-rke2-apps.yaml: |
+      apiVersion: fleet.cattle.io/v1alpha1
+      kind: GitRepo
+      metadata:
+        name: eu-rke2-apps
+        namespace: fleet-default
+      spec:
+        repo: https://github.com/example-org/fleet-gitops
+        branch: main
+        paths:
+          - clusters/eu-rke2
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: fleet.cattle.io
+      version: v1alpha1
+      resource: gitrepos
+      namespace: fleet-default
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/platform/fleet/eu-rke2-apps.yaml
+      content: |
+        apiVersion: fleet.cattle.io/v1alpha1
+        kind: GitRepo
+        metadata:
+          name: eu-rke2-apps
+          namespace: fleet-default
+        spec:
+          repo: https://github.com/example-org/fleet-gitops
+          branch: main
+          pollingInterval: 60s
+          correctDrift:
+            enabled: true
+          paths:
+            - clusters/eu-rke2
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'gitops(rancher-fleet): enable correctDrift and 60s pollingInterval on eu-rke2-apps'
+      summary: 'Added 60s pollingInterval and correctDrift.enabled: true to Fleet GitRepo fleet-default/eu-rke2-apps.'
+      changedFiles:
+      - kubernetes/platform/fleet/eu-rke2-apps.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-rancher-rke2-fleet-hygiene-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

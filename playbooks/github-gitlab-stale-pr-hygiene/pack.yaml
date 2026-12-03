@@ -1,0 +1,68 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: github-gitlab-stale-pr-hygiene
+  category: playbooks
+  version: 2.0.0
+  title: GitHub and GitLab Stale GitOps PR Hygiene Digest
+  description: Read-only governance digest summarizing stale GitOps pull requests, unmerged dependency upgrades, and blocked
+    merge checks without auto-closing or merging PRs.
+  tags:
+  - gitops
+  - github
+  - gitlab
+  - pr-hygiene
+  - governance
+  - read-only
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - slack
+  safety:
+    ceiling: Auto
+    defaultTrust: Observe
+    rollback:
+      strategy: read-only
+      description: Read-only Tier 0 Observe PR hygiene digest. Never merges, closes, or modifies pull requests or repository
+        files.
+    actions:
+    - name: post-brief
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      k8sReadScopes:
+      - apiGroups:
+        - ''
+        resources:
+        - configmaps
+        - events
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - apps
+        resources:
+        - deployments
+        verbs:
+        - get
+        - list
+  evals:
+  - kind: positive
+    file: evals/positive.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml

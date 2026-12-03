@@ -23,6 +23,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | --- | --- | --- |
 | `targetPaths` | `terraform,tofu,infra` | Comma-separated repository directories containing multi-cloud Terraform or OpenTofu code |
 | `requiredCostTags` | `owner,environment,cost-center` | Comma-separated FinOps tags enforced on cloud provider default_tags or resource labels |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, terraform, opentofu, terragrunt, or gitops) |
 
 ## Install
 

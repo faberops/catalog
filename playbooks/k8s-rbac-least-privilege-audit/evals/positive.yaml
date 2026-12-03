@@ -1,0 +1,87 @@
+name: k8s-rbac-least-privilege-audit-positive
+description: An application Role grants wildcard verbs and resources, so the Playbook scopes it down to explicit read-only
+  configmaps in a HITL PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: Role
+    metadata:
+      name: checkout-reader
+      namespace: payments
+    rules:
+    - apiGroups:
+      - ''
+      resources:
+      - '*'
+      verbs:
+      - '*'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c101000000000301
+  files:
+    kubernetes/apps/payments/checkout/rbac.yaml: |
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: Role
+      metadata:
+        name: checkout-reader
+        namespace: payments
+      rules:
+        - apiGroups: [""]
+          resources: ["*"]
+          verbs: ["*"]
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: rbac.authorization.k8s.io
+      version: v1
+      resource: roles
+      namespace: payments
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/payments/checkout/rbac.yaml
+      content: |
+        apiVersion: rbac.authorization.k8s.io/v1
+        kind: Role
+        metadata:
+          name: checkout-reader
+          namespace: payments
+        rules:
+          - apiGroups: [""]
+            resources: ["configmaps"]
+            verbs: ["get", "list", "watch"]
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'security(rbac): remove wildcard grants from payments/checkout-reader Role'
+      summary: Replaced wildcard resources and verbs on Role payments/checkout-reader with least-privilege read access to
+        configmaps.
+      changedFiles:
+      - kubernetes/apps/payments/checkout/rbac.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-k8s-rbac-least-privilege-audit-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

@@ -23,6 +23,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | --- | --- | --- |
 | `argocdNamespace` | `argocd` | Namespace where Argo CD Application custom resources live |
 | `excludedProjects` | `default-system,cluster-bootstrap` | Comma-separated Argo CD AppProjects excluded from automated PRs |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

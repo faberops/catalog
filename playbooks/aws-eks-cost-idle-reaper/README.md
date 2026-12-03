@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `staging,dev` | Comma-separated non-production namespaces eligible for idle cost cleanup |
 | `targetNonProdMinReplicas` | `2` | Safe minimum replica floor for replicated non-production workloads |
 | `optOutAnnotation` | `faberops.dev/skip-cost-reap` | Annotation opting any Service or HPA out of automated cost reduction |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

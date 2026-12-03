@@ -23,6 +23,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | --- | --- | --- |
 | `configSyncNamespace` | `config-management-system` | Namespace hosting GKE Fleet Config Sync RootSync resources |
 | `defaultSourceFormat` | `unstructured` | Expected RootSync spec.sourceFormat for modern GitOps repositories |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

@@ -29,6 +29,15 @@ All five evals run offline with scripted model turns and mocked Kubernetes, MCP 
 | `degraded_upstream` | Prometheus returns 503 during triage, so the Playbook still posts a brief and names the missing source |
 | `regression_bad_diff` | The model tries to commit an alert silence under flux/, and the diff gate blocks the read-only Playbook |
 
+## Parameters
+
+Configure these optional values under `spec.parameters` on the `Automation` resource (sensible defaults are pre-populated):
+
+| Parameter | Default | Description |
+| :--- | :--- | :--- |
+| `excludeNamespaces` | `kube-system,kube-public,kube-node-lease` | Comma-separated namespaces excluded from alert triage |
+| `lookbackWindow` | `2h` | Recent deployment and config change correlation window |
+
 ## Install
 
 ```bash

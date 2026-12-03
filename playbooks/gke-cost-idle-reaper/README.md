@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `staging,dev` | Comma-separated namespaces eligible for idle HPA minReplicas rightsizing |
 | `targetMinReplicas` | `2` | Safe default minimum replica floor for non-production replicated services |
 | `excludeCriticalAnnotation` | `faberops.dev/skip-cost-reap` | Annotation that opts any HPA or Deployment out of automated floor reductions |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

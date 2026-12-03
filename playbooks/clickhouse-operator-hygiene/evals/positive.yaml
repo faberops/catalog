@@ -1,0 +1,84 @@
+name: clickhouse-operator-hygiene-positive
+description: A ClickHouseInstallation lacks default profile max_memory_usage caps, so the Playbook bounds query memory in
+  a HITL PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: clickhouse.altinity.com/v1
+    kind: ClickHouseInstallation
+    metadata:
+      name: events-ch
+      namespace: analytics
+    spec:
+      configuration:
+        profiles: {}
+    status:
+      status: Completed
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c103000000000401
+  files:
+    kubernetes/apps/analytics/events-ch/clickhouse.yaml: |
+      apiVersion: clickhouse.altinity.com/v1
+      kind: ClickHouseInstallation
+      metadata:
+        name: events-ch
+        namespace: analytics
+      spec:
+        configuration:
+          profiles: {}
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: clickhouse.altinity.com
+      version: v1
+      resource: clickhouseinstallations
+      namespace: analytics
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/analytics/events-ch/clickhouse.yaml
+      content: |
+        apiVersion: clickhouse.altinity.com/v1
+        kind: ClickHouseInstallation
+        metadata:
+          name: events-ch
+          namespace: analytics
+        spec:
+          configuration:
+            profiles:
+              default/max_memory_usage: 4000000000
+              default/max_execution_time: 120
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'database(clickhouse): cap default query memory and execution time on events-ch'
+      summary: Added 4GB max_memory_usage and 120s max_execution_time limits to analytics/events-ch.
+      changedFiles:
+      - kubernetes/apps/analytics/events-ch/clickhouse.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-clickhouse-operator-hygiene-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

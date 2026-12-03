@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `minScrapeInterval` | `30s` | Minimum allowed scrape interval for non-critical application PodMonitoring targets |
 | `sampleLimit` | `5000` | Per-scrape sampleLimit guard against cardinality explosions |
 | `targetNamespaces` | `apps,monitoring` | Comma-separated namespaces to scan for GMP PodMonitoring manifests |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

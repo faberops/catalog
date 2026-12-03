@@ -1,0 +1,95 @@
+name: alertmanager-noisy-alert-tuner-positive
+description: A PrometheusRule alert fires immediately with no for duration, so the Playbook adds for 5m in a HITL PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: monitoring.coreos.com/v1
+    kind: PrometheusRule
+    metadata:
+      name: checkout-alerts
+      namespace: monitoring
+    spec:
+      groups:
+      - name: checkout
+        rules:
+        - alert: CheckoutHighLatency
+          expr: http_request_duration_seconds > 1
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c102000000000201
+  files:
+    kubernetes/apps/monitoring/rules/checkout-alerts.yaml: |
+      apiVersion: monitoring.coreos.com/v1
+      kind: PrometheusRule
+      metadata:
+        name: checkout-alerts
+        namespace: monitoring
+      spec:
+        groups:
+          - name: checkout
+            rules:
+              - alert: CheckoutHighLatency
+                expr: http_request_duration_seconds > 1
+                labels:
+                  severity: warning
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: monitoring.coreos.com
+      version: v1
+      resource: prometheusrules
+      namespace: monitoring
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/monitoring/rules/checkout-alerts.yaml
+      content: |
+        apiVersion: monitoring.coreos.com/v1
+        kind: PrometheusRule
+        metadata:
+          name: checkout-alerts
+          namespace: monitoring
+        spec:
+          groups:
+            - name: checkout
+              rules:
+                - alert: CheckoutHighLatency
+                  expr: http_request_duration_seconds > 1
+                  for: 5m
+                  labels:
+                    severity: warning
+                  annotations:
+                    summary: Checkout latency above 1s for 5 minutes
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'sre(alerts): add 5m soak window to CheckoutHighLatency alert rule'
+      summary: 'Added for: 5m and summary annotation to CheckoutHighLatency in monitoring/checkout-alerts.'
+      changedFiles:
+      - kubernetes/apps/monitoring/rules/checkout-alerts.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-alertmanager-noisy-alert-tuner-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

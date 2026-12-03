@@ -1,0 +1,54 @@
+name: compliance-soc2-iso27001-drift-audit-positive
+description: A non-system ServiceAccount is bound to cluster-admin, so the Playbook posts a warning SOC 2 CC6.1 compliance
+  drift brief
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRoleBinding
+    metadata:
+      name: analytics-admin-drift
+    roleRef:
+      apiGroup: rbac.authorization.k8s.io
+      kind: ClusterRole
+      name: cluster-admin
+    subjects:
+    - kind: ServiceAccount
+      name: analytics-job
+      namespace: analytics
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: rbac.authorization.k8s.io
+      version: v1
+      resource: clusterrolebindings
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 150
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      severity: warning
+      summary: 'SOC 2 CC6.1 drift: ClusterRoleBinding analytics-admin-drift grants cluster-admin to analytics/analytics-job.'
+      findings:
+      - 'CC6.1/A.8.2: ClusterRoleBinding analytics-admin-drift binds ServiceAccount analytics/analytics-job to cluster-admin'
+      recommendedFix: Replace analytics-admin-drift with a namespace-scoped least-privilege RoleBinding.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - post-brief
+  maxSteps: 4
+  maxCostUsd: 0.05
+playbookPath: ../playbook.yaml
+evalKind: positive

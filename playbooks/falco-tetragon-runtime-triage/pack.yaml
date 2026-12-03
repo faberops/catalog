@@ -1,0 +1,71 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: falco-tetragon-runtime-triage
+  category: playbooks
+  version: 2.0.0
+  title: Falco and Tetragon eBPF Runtime Security Triage
+  description: Read-only eBPF runtime security triage that correlates Falco and Tetragon unexpected shell spawns, sensitive
+    file reads, and privilege escalations with pod metadata and recent deployments.
+  tags:
+  - security
+  - runtime
+  - falco
+  - tetragon
+  - ebpf
+  - read-only
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - tetragon
+    - slack
+  safety:
+    ceiling: Auto
+    defaultTrust: Observe
+    rollback:
+      strategy: read-only
+      description: Read-only Tier 0 Observe runtime triage. Never kills pods, never edits cluster state, and never modifies
+        repositories.
+    actions:
+    - name: post-brief
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      - tetragon
+      k8sReadScopes:
+      - apiGroups:
+        - ''
+        resources:
+        - pods
+        - events
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - apps
+        resources:
+        - daemonsets
+        - deployments
+        verbs:
+        - get
+        - list
+  evals:
+  - kind: positive
+    file: evals/positive.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml

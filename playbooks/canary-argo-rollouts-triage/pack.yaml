@@ -1,0 +1,112 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: canary-argo-rollouts-triage
+  category: playbooks
+  version: 2.0.0
+  title: Argo Rollouts Canary Analysis and Abort Hygiene
+  description: Audits Argo Rollouts Rollout and AnalysisTemplate manifests for missing canary analysis gates, zero pause windows,
+    and missing abortScaleDownDelaySeconds, opening validated HITL pull requests.
+  tags:
+  - argo-rollouts
+  - canary
+  - progressive-delivery
+  - gitops
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - slack
+    validators:
+    - gitops-flate
+  safety:
+    ceiling: HITL
+    defaultTrust: HITL
+    rollback:
+      strategy: revert-pr
+      verificationWindow: 30m
+      description: Every Argo Rollouts manifest fix lands as a small HITL pull request in Proba. If Rollout status enters
+        Degraded within 30 minutes, Faber opens a revert PR and demotes trust.
+    actions:
+    - name: open-canary-argo-rollouts-triage-pr
+      kind: open_pr
+      ceiling: HITL
+      blastRadius:
+        paths:
+        - kubernetes/**
+        - clusters/**
+        - infrastructure/**
+        - apps/**
+        - platform/**
+        - tenants/**
+        - workloads/**
+        - services/**
+        - base/**
+        - overlays/**
+        - environments/**
+        - envs/**
+        - charts/**
+        - helm/**
+        - kustomize/**
+        - manifests/**
+        - deploy/**
+        - deployments/**
+        - k8s/**
+        - argocd/**
+        - gitops/**
+        - config/**
+        maxFiles: 3
+        maxLines: 70
+      rollback:
+        verificationWindow: 30m
+        onFailure: rollback_and_demote
+        postCheck:
+          name: rollouts-healthy
+          kubernetes:
+            apiVersion: argoproj.io/v1alpha1
+            kind: Rollout
+            passWhen: items.all(r, !has(r.status) || !has(r.status.phase) || r.status.phase == "Healthy")
+    - name: notify-owners
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      k8sReadScopes:
+      - apiGroups:
+        - argoproj.io
+        resources:
+        - rollouts
+        - analysistemplates
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - ''
+        resources:
+        - events
+        verbs:
+        - get
+        - list
+      validator:
+        required: true
+        variant: gitops
+        profiles:
+        - kubeconform
+  evals:
+  - kind: positive
+    file: evals/positive.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml

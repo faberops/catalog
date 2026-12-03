@@ -1,0 +1,90 @@
+name: prometheus-cardinality-bomb-fixer-positive
+description: A ServiceMonitor has no sampleLimit and scrapes every 5s, so the Playbook caps sampleLimit at 10000 and sets
+  30s interval in a HITL PR
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: monitoring.coreos.com/v1
+    kind: ServiceMonitor
+    metadata:
+      name: checkout-metrics
+      namespace: payments
+    spec:
+      endpoints:
+      - port: metrics
+        interval: 5s
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c102000000000101
+  files:
+    kubernetes/apps/payments/checkout/servicemonitor.yaml: |
+      apiVersion: monitoring.coreos.com/v1
+      kind: ServiceMonitor
+      metadata:
+        name: checkout-metrics
+        namespace: payments
+      spec:
+        selector:
+          matchLabels:
+            app: checkout
+        endpoints:
+          - port: metrics
+            interval: 5s
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: monitoring.coreos.com
+      version: v1
+      resource: servicemonitors
+      namespace: payments
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/payments/checkout/servicemonitor.yaml
+      content: |
+        apiVersion: monitoring.coreos.com/v1
+        kind: ServiceMonitor
+        metadata:
+          name: checkout-metrics
+          namespace: payments
+        spec:
+          sampleLimit: 10000
+          selector:
+            matchLabels:
+              app: checkout
+          endpoints:
+            - port: metrics
+              interval: 30s
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'observability(prometheus): cap sampleLimit and scrape interval on checkout-metrics'
+      summary: Added sampleLimit 10000 and raised scrape interval from 5s to 30s on payments/checkout-metrics ServiceMonitor.
+      changedFiles:
+      - kubernetes/apps/payments/checkout/servicemonitor.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-prometheus-cardinality-bomb-fixer-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

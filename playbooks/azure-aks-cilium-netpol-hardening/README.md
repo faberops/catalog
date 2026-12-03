@@ -23,6 +23,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | --- | --- | --- |
 | `targetNamespaces` | `apps,payments` | Comma-separated namespaces requiring CiliumNetworkPolicy default-deny coverage |
 | `dnsNamespace` | `kube-system` | Namespace running CoreDNS allowed on UDP and TCP port 53 |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

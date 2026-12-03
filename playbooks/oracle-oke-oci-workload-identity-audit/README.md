@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `edge,apps` | Comma-separated namespaces audited on Oracle OKE |
 | `flexLbMinMbps` | `10` | OCI Flexible Load Balancer minimum bandwidth in Mbps |
 | `flexLbMaxMbps` | `100` | OCI Flexible Load Balancer maximum bandwidth cap in Mbps |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

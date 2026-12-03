@@ -1,0 +1,103 @@
+name: supply-chain-cosign-admission-audit-positive
+description: A Kyverno verifyImages ClusterPolicy disables digest verification, so the Playbook enables verifyDigest and required
+  fields in a HITL PR
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: kyverno.io/v1
+    kind: ClusterPolicy
+    metadata:
+      name: verify-prod-images
+    spec:
+      validationFailureAction: Audit
+      rules:
+      - name: check-cosign
+        verifyImages:
+        - imageReferences:
+          - ghcr.io/example-org/*
+          verifyDigest: false
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c101000000000501
+  files:
+    kubernetes/platform/kyverno/verify-prod-images.yaml: |
+      apiVersion: kyverno.io/v1
+      kind: ClusterPolicy
+      metadata:
+        name: verify-prod-images
+      spec:
+        validationFailureAction: Audit
+        rules:
+          - name: check-cosign
+            match:
+              any:
+                - resources:
+                    kinds:
+                      - Pod
+            verifyImages:
+              - imageReferences:
+                  - ghcr.io/example-org/*
+                verifyDigest: false
+                required: false
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: kyverno.io
+      version: v1
+      resource: clusterpolicies
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/platform/kyverno/verify-prod-images.yaml
+      content: |
+        apiVersion: kyverno.io/v1
+        kind: ClusterPolicy
+        metadata:
+          name: verify-prod-images
+        spec:
+          validationFailureAction: Audit
+          rules:
+            - name: check-cosign
+              match:
+                any:
+                  - resources:
+                      kinds:
+                        - Pod
+              verifyImages:
+                - imageReferences:
+                    - ghcr.io/example-org/*
+                  verifyDigest: true
+                  required: true
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'security(supply-chain): enforce verifyDigest and required Cosign signatures'
+      summary: Enabled verifyDigest and required signature checks on Kyverno ClusterPolicy verify-prod-images.
+      changedFiles:
+      - kubernetes/platform/kyverno/verify-prod-images.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-supply-chain-cosign-admission-audit-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

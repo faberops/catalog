@@ -1,0 +1,14 @@
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: datasource-pypi-releases
+  namespace: faber
+  labels:
+    app.kubernetes.io/part-of: faber-catalog
+spec:
+  type: datasource
+  url: https://pypi.org
+  capabilities:
+  - read
+  config:
+    kind: pypi-releases

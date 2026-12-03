@@ -1,0 +1,117 @@
+name: opentelemetry-collector-pipeline-fixer-positive
+description: An OpenTelemetryCollector lacks memory_limiter and batch processors, so the Playbook adds them in a HITL PR
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: opentelemetry.io/v1beta1
+    kind: OpenTelemetryCollector
+    metadata:
+      name: gateway-otel
+      namespace: observability
+    spec:
+      mode: deployment
+      config:
+        service:
+          pipelines:
+            traces:
+              processors: []
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c102000000000401
+  files:
+    kubernetes/apps/observability/otel-collector/collector.yaml: |
+      apiVersion: opentelemetry.io/v1beta1
+      kind: OpenTelemetryCollector
+      metadata:
+        name: gateway-otel
+        namespace: observability
+      spec:
+        mode: deployment
+        config:
+          receivers:
+            otlp:
+              protocols:
+                grpc: {}
+          exporters:
+            otlp:
+              endpoint: tempo.observability.svc.cluster.local:4317
+          service:
+            pipelines:
+              traces:
+                receivers: [otlp]
+                processors: []
+                exporters: [otlp]
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: opentelemetry.io
+      version: v1beta1
+      resource: opentelemetrycollectors
+      namespace: observability
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/observability/otel-collector/collector.yaml
+      content: |
+        apiVersion: opentelemetry.io/v1beta1
+        kind: OpenTelemetryCollector
+        metadata:
+          name: gateway-otel
+          namespace: observability
+        spec:
+          mode: deployment
+          config:
+            receivers:
+              otlp:
+                protocols:
+                  grpc: {}
+            processors:
+              memory_limiter:
+                check_interval: 1s
+                limit_percentage: 75
+                spike_limit_percentage: 20
+              batch:
+                send_batch_size: 1024
+                timeout: 5s
+            exporters:
+              otlp:
+                endpoint: tempo.observability.svc.cluster.local:4317
+            service:
+              pipelines:
+                traces:
+                  receivers: [otlp]
+                  processors: [memory_limiter, batch]
+                  exporters: [otlp]
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'observability(otel): add memory_limiter and batch processors to gateway-otel'
+      summary: Configured memory_limiter and batch processors on observability/gateway-otel OpenTelemetryCollector.
+      changedFiles:
+      - kubernetes/apps/observability/otel-collector/collector.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-opentelemetry-collector-pipeline-fixer-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

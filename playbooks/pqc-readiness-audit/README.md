@@ -29,6 +29,15 @@ All five evals run offline with scripted model turns and mocked Kubernetes and G
 | `degraded_upstream` | Cluster API access to ClientTrafficPolicies fails with an upstream error, so the Playbook reports incomplete visibility instead of false compliance |
 | `regression_bad_diff` | The model attempts to write a manifest edit in a read-only Playbook, and the diff gate blocks it because no validator is attached |
 
+## Parameters
+
+Configure these optional values under `spec.parameters` on the `Automation` resource (sensible defaults are pre-populated):
+
+| Parameter | Default | Description |
+| :--- | :--- | :--- |
+| `excludeNamespaces` | `kube-system,kube-public,kube-node-lease` | Comma-separated namespaces excluded from post-quantum TLS readiness audits |
+| `targetStandard` | `cnsa-2.0` | Target post-quantum readiness baseline (cnsa-2.0 or hybrid-mlkem768) |
+
 ## Install
 
 ```bash

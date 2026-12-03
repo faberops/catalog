@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `cache,apps` | Comma-separated namespaces running Redis or Valkey StatefulSets |
 | `maxmemoryHeadroomRatio` | `0.75` | Maximum fraction of container memory limit allocated to Redis or Valkey maxmemory |
 | `cacheEvictionPolicy` | `allkeys-lru` | Recommended maxmemory-policy for ephemeral cache tiers |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

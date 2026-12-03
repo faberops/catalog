@@ -1,0 +1,14 @@
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: datasource-dockerhub-tags
+  namespace: faber
+  labels:
+    app.kubernetes.io/part-of: faber-catalog
+spec:
+  type: datasource
+  url: https://hub.docker.com
+  capabilities:
+  - read
+  config:
+    kind: dockerhub-tags

@@ -1,0 +1,93 @@
+name: linode-akamai-lke-hygiene-positive
+description: An Akamai LKE LoadBalancer Service lacks Proxy Protocol v2 and connection throttle annotations, so the Playbook
+  adds them in a HITL PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: envoy-lke
+      namespace: ingress
+    spec:
+      type: LoadBalancer
+      ports:
+      - port: 443
+        targetPort: 8443
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c105000000000101
+  files:
+    kubernetes/infrastructure/lke/envoy-service.yaml: |
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: envoy-lke
+        namespace: ingress
+      spec:
+        type: LoadBalancer
+        ports:
+          - port: 443
+            targetPort: 8443
+        selector:
+          app: envoy
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: services
+      namespace: ingress
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/infrastructure/lke/envoy-service.yaml
+      content: |
+        apiVersion: v1
+        kind: Service
+        metadata:
+          name: envoy-lke
+          namespace: ingress
+          annotations:
+            service.beta.kubernetes.io/linode-loadbalancer-proxy-protocol: v2
+            service.beta.kubernetes.io/linode-loadbalancer-throttle: "20"
+        spec:
+          type: LoadBalancer
+          ports:
+            - port: 443
+              targetPort: 8443
+          selector:
+            app: envoy
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'cloud(lke): enable NodeBalancer Proxy Protocol v2 and throttle on envoy-lke'
+      summary: Added Linode NodeBalancer Proxy Protocol v2 and connection throttle annotations to ingress/envoy-lke.
+      changedFiles:
+      - kubernetes/infrastructure/lke/envoy-service.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-linode-akamai-lke-hygiene-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

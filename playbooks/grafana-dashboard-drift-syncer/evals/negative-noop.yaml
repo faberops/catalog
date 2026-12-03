@@ -1,0 +1,45 @@
+name: grafana-dashboard-drift-syncer-negative-noop
+description: Dashboard ConfigMap already carries grafana_dashboard label and folder annotation, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: dashboard-checkout-slo
+      namespace: monitoring
+      labels:
+        grafana_dashboard: '1'
+      annotations:
+        grafana_folder: Payments
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: configmaps
+      namespace: monitoring
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All Grafana dashboard ConfigMaps in namespace monitoring are properly labeled and annotated.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

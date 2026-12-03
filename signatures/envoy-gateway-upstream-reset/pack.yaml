@@ -1,0 +1,26 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: envoy-gateway-upstream-reset
+  category: signatures
+  version: 2.0.0
+  title: Envoy Gateway Upstream Reset and 503 Overflow
+  description: Matches Envoy Gateway proxy access log response flags URX, UF, UO, and UH indicating upstream connection resets,
+    circuit breaker overflows, or missing healthy endpoints.
+  tags:
+  - envoy-gateway
+  - gateway-api
+  - networking
+  - '503'
+  - edge
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  signature:
+    file: signature.yaml
+    sources:
+    - kubernetes
+    - loki
+    - prometheus

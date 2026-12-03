@@ -1,0 +1,47 @@
+name: supply-chain-cosign-admission-audit-negative-noop
+description: Kyverno ClusterPolicy already requires verified Cosign digests, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: kyverno.io/v1
+    kind: ClusterPolicy
+    metadata:
+      name: verify-prod-images
+    spec:
+      rules:
+      - name: check-cosign
+        verifyImages:
+        - imageReferences:
+          - ghcr.io/example-org/*
+          verifyDigest: true
+          required: true
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: kyverno.io
+      version: v1
+      resource: clusterpolicies
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All Cosign verifyImages ClusterPolicies already enforce digest and signature checks.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

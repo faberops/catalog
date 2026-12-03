@@ -1,0 +1,27 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: datasource-terraform-registry
+  category: connectors
+  version: 2.0.0
+  title: Terraform and OpenTofu Registry Datasource
+  description: Read-only Terraform and OpenTofu provider and module registry datasource with conditional caching for zero-cost
+    IaC version tracking.
+  tags:
+  - datasource
+  - terraform
+  - opentofu
+  - iac
+  - dependencies
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - connector.yaml
+  connector:
+    type: datasource
+    priority: P1
+    capabilities:
+    - read

@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `apps,edge` | Comma-separated namespaces audited on Civo k3s clusters |
 | `defaultMemoryLimit` | `512Mi` | Default lean memory limit applied to unbounded Civo edge containers |
 | `defaultCpuRequest` | `100m` | Default lean CPU request applied to unbounded Civo edge containers |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

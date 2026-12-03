@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `runtimeClassName` | `gvisor` | RuntimeClass applied to untrusted or internet-facing GKE pods |
 | `targetNamespaces` | `edge,apps` | Comma-separated namespaces to enforce gVisor and digest pinning |
 | `requireReadOnlyRootFs` | `true` | Enforce readOnlyRootFilesystem true and drop ALL Linux capabilities |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

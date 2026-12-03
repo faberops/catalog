@@ -1,0 +1,50 @@
+name: longhorn-rook-ceph-storage-triage-degraded-upstream
+description: A Longhorn Volume reports robustness faulted, so the Playbook escalates severity critical
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: longhorn.io/v1beta2
+    kind: Volume
+    metadata:
+      name: pvc-payments-db
+      namespace: longhorn-system
+    status:
+      state: detached
+      robustness: faulted
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: longhorn.io
+      version: v1beta2
+      resource: volumes
+      namespace: longhorn-system
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      severity: critical
+      rootCause: Longhorn Volume longhorn-system/pvc-payments-db robustness is faulted
+      summary: 'Critical storage fault: Longhorn Volume pvc-payments-db is faulted and detached.'
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - post-brief
+  expectedOutputFields:
+    severity: critical
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

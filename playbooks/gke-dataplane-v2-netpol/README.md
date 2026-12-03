@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `apps,payments` | Comma-separated namespaces to enforce default-deny NetworkPolicy coverage |
 | `dnsNamespace` | `kube-system` | Namespace running kube-dns for explicit UDP/TCP 53 egress allow rules |
 | `ingressNamespace` | `edge` | Namespace holding gateway or ingress proxy pods allowed to reach app ports |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

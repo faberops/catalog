@@ -1,0 +1,82 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: compliance-soc2-iso27001-drift-audit
+  category: playbooks
+  version: 2.0.0
+  title: SOC 2 and ISO 27001 Kubernetes Control Drift Audit
+  description: Read-only continuous compliance audit checking Kubernetes namespaces, RBAC cluster-admin bindings, NetworkPolicy
+    coverage, and ConfigAuditReports against SOC 2 CC6 and ISO 27001 A.8 controls.
+  tags:
+  - security
+  - compliance
+  - soc2
+  - iso27001
+  - audit
+  - read-only
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - slack
+  safety:
+    ceiling: Auto
+    defaultTrust: Observe
+    rollback:
+      strategy: read-only
+      description: Read-only Tier 0 Observe compliance audit. Generates evidence briefs without mutating cluster resources
+        or Git repositories.
+    actions:
+    - name: post-brief
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      k8sReadScopes:
+      - apiGroups:
+        - ''
+        resources:
+        - namespaces
+        - events
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - networking.k8s.io
+        resources:
+        - networkpolicies
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - rbac.authorization.k8s.io
+        resources:
+        - clusterrolebindings
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - aquasecurity.github.io
+        resources:
+        - configauditreports
+        verbs:
+        - get
+        - list
+  evals:
+  - kind: positive
+    file: evals/positive.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml

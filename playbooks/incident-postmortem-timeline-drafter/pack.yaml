@@ -1,0 +1,70 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: incident-postmortem-timeline-drafter
+  category: playbooks
+  version: 2.0.0
+  title: Incident Postmortem Timeline and Root-Cause Drafter
+  description: Read-only SRE assistant that assembles a chronological blameless incident timeline from Kubernetes events,
+    rollout revisions, pod restarts, and Loki logs after an outage.
+  tags:
+  - sre
+  - incident
+  - postmortem
+  - timeline
+  - loki
+  - read-only
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - loki
+    - slack
+  safety:
+    ceiling: Auto
+    defaultTrust: Observe
+    rollback:
+      strategy: read-only
+      description: Read-only Tier 0 Observe postmortem drafter. Never mutates cluster resources or commits files directly.
+    actions:
+    - name: post-brief
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      - loki
+      k8sReadScopes:
+      - apiGroups:
+        - ''
+        resources:
+        - events
+        - pods
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - apps
+        resources:
+        - deployments
+        - replicasets
+        verbs:
+        - get
+        - list
+  evals:
+  - kind: positive
+    file: evals/positive.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml

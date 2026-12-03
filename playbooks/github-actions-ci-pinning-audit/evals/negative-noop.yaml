@@ -1,0 +1,43 @@
+name: github-actions-ci-pinning-audit-negative-noop
+description: 'CI inventory ConfigMap shows all workflows SHA-pinned with contents: read, so the Playbook returns noop'
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: ci-workflow-inventory
+      namespace: platform
+    data:
+      release.yaml: 'uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, permissions: contents:read'
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: configmaps
+      namespace: platform
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All audited GitHub Actions workflows enforce full SHA pinning and least-privilege permissions.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

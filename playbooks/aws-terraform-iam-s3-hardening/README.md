@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetPaths` | `terraform/aws,infra/aws` | Comma-separated repository directories containing AWS Terraform or OpenTofu modules |
 | `enforceImdsv2` | `true` | Require metadata_options http_tokens set to required on EC2 launch templates |
 | `kmsKeyAlias` | `alias/aws/s3` | Default KMS key alias or ARN used when enabling S3 server-side encryption |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, terraform, opentofu, terragrunt, or gitops) |
 
 ## Install
 

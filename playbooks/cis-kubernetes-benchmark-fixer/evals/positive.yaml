@@ -1,0 +1,80 @@
+name: cis-kubernetes-benchmark-fixer-positive
+description: A ConfigAuditReport flags CIS 5.1.6 automountServiceAccountToken enabled on search-api ServiceAccount, so the
+  Playbook disables it in a HITL PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: aquasecurity.github.io/v1alpha1
+    kind: ConfigAuditReport
+    metadata:
+      name: sa-search-api
+      namespace: search
+    report:
+      summary:
+        criticalCount: 0
+        highCount: 1
+      checks:
+      - checkID: KSV036
+        success: false
+        title: Automount service account token
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c101000000000801
+  files:
+    kubernetes/apps/search/serviceaccount.yaml: |
+      apiVersion: v1
+      kind: ServiceAccount
+      metadata:
+        name: search-api
+        namespace: search
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: aquasecurity.github.io
+      version: v1alpha1
+      resource: configauditreports
+      namespace: search
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/search/serviceaccount.yaml
+      content: |
+        apiVersion: v1
+        kind: ServiceAccount
+        metadata:
+          name: search-api
+          namespace: search
+        automountServiceAccountToken: false
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'security(cis): disable automountServiceAccountToken on search/search-api'
+      summary: 'Set automountServiceAccountToken: false on ServiceAccount search/search-api to remediate CIS 5.1.6.'
+      changedFiles:
+      - kubernetes/apps/search/serviceaccount.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-cis-kubernetes-benchmark-fixer-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

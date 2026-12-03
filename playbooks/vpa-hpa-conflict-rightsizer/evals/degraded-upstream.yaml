@@ -1,0 +1,49 @@
+name: vpa-hpa-conflict-rightsizer-degraded-upstream
+description: HPA reports ScalingActive False due to metrics-server failure, so the Playbook notifies owners
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: autoscaling/v2
+    kind: HorizontalPodAutoscaler
+    metadata:
+      name: storefront-hpa
+      namespace: shop
+    status:
+      conditions:
+      - type: ScalingActive
+        status: 'False'
+        reason: FailedGetResourceMetric
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: autoscaling
+      version: v2
+      resource: horizontalpodautoscalers
+      namespace: shop
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: HPA shop/storefront-hpa ScalingActive=False (FailedGetResourceMetric)
+      summary: Metrics pipeline is degraded for shop/storefront-hpa so VPA/HPA tuning was deferred.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

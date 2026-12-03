@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `apps,workers` | Comma-separated namespaces running AKS Spot workloads |
 | `spotTerminationGraceSec` | `30` | Termination grace period aligned with the Azure Spot 30-second eviction notice |
 | `enforceZoneSpread` | `true` | Add topologySpreadConstraints across topology.kubernetes.io/zone for Spot Deployments |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

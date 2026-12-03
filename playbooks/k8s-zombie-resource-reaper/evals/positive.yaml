@@ -1,0 +1,97 @@
+name: k8s-zombie-resource-reaper-positive
+description: A CronJob lacks history limits and ttlSecondsAfterFinished, so the Playbook adds bounded cleanup settings in
+  a HITL PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: batch/v1
+    kind: CronJob
+    metadata:
+      name: nightly-rollup
+      namespace: analytics
+    spec:
+      schedule: 0 2 * * *
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c102000000000701
+  files:
+    kubernetes/apps/analytics/nightly-rollup/cronjob.yaml: |
+      apiVersion: batch/v1
+      kind: CronJob
+      metadata:
+        name: nightly-rollup
+        namespace: analytics
+      spec:
+        schedule: "0 2 * * *"
+        jobTemplate:
+          spec:
+            template:
+              spec:
+                restartPolicy: OnFailure
+                containers:
+                  - name: rollup
+                    image: ghcr.io/example-org/rollup:1.4.0
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: batch
+      version: v1
+      resource: cronjobs
+      namespace: analytics
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/analytics/nightly-rollup/cronjob.yaml
+      content: |
+        apiVersion: batch/v1
+        kind: CronJob
+        metadata:
+          name: nightly-rollup
+          namespace: analytics
+        spec:
+          schedule: "0 2 * * *"
+          concurrencyPolicy: Forbid
+          successfulJobsHistoryLimit: 3
+          failedJobsHistoryLimit: 3
+          jobTemplate:
+            spec:
+              ttlSecondsAfterFinished: 86400
+              template:
+                spec:
+                  restartPolicy: OnFailure
+                  containers:
+                    - name: rollup
+                      image: ghcr.io/example-org/rollup:1.4.0
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'hygiene(analytics): bound CronJob history and add 24h TTL on nightly-rollup'
+      summary: Added concurrencyPolicy Forbid, history limits of 3, and 86400s ttlSecondsAfterFinished to analytics/nightly-rollup.
+      changedFiles:
+      - kubernetes/apps/analytics/nightly-rollup/cronjob.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-k8s-zombie-resource-reaper-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

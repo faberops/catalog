@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `edge,apps` | Comma-separated namespaces audited on DigitalOcean DOKS |
 | `enforceProxyProtocol` | `true` | Require service.beta.kubernetes.io/do-loadbalancer-enable-proxy-protocol true on DOKS LoadBalancer Services |
 | `enforceHttpRedirect` | `true` | Require service.beta.kubernetes.io/do-loadbalancer-redirect-http-to-https true |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

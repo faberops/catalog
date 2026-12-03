@@ -1,0 +1,52 @@
+name: falco-tetragon-runtime-triage-positive
+description: A runtime warning event reports an unexpected interactive shell inside payments/checkout-api, so the Playbook
+  posts a critical runtime brief
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: Event
+    metadata:
+      name: tetragon-shell-1
+      namespace: payments
+    type: Warning
+    reason: RuntimeAlert
+    message: Tetragon detected /bin/sh spawned by nginx inside pod checkout-api-7f9b
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: events
+      namespace: payments
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 150
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      severity: critical
+      summary: Unexpected /bin/sh process spawned by nginx inside pod payments/checkout-api-7f9b.
+      findings:
+      - 'Tetragon RuntimeAlert: /bin/sh spawned by nginx in payments/checkout-api-7f9b'
+      recommendedFix: Isolate pod payments/checkout-api-7f9b with a deny NetworkPolicy, capture forensic logs, and rotate
+        workload credentials.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - post-brief
+  maxSteps: 4
+  maxCostUsd: 0.05
+playbookPath: ../playbook.yaml
+evalKind: positive

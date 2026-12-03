@@ -120,11 +120,26 @@ spec:
         paths:
           - kubernetes/**
           - clusters/**
+          - infrastructure/**
           - apps/**
-          - deploy/**
-          - manifests/**
-          - k8s/**
+          - platform/**
+          - tenants/**
+          - workloads/**
+          - services/**
+          - base/**
+          - overlays/**
+          - environments/**
+          - envs/**
           - charts/**
+          - helm/**
+          - kustomize/**
+          - manifests/**
+          - deploy/**
+          - deployments/**
+          - k8s/**
+          - argocd/**
+          - gitops/**
+          - config/**
         maxFiles: 12
         maxLines: 300
       rollback:
@@ -237,5 +252,8 @@ spec:
   notify:
     - name: slack
   trust: Observe
+  parameters:
+    repoLayout: "auto"
+    excludeNamespaces: "kube-system,kube-public,kube-node-lease"
   overrides:
     dedupeKey: '"upgrade/" + string(input.upgradeKey)'

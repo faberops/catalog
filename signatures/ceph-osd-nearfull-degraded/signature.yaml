@@ -1,0 +1,31 @@
+apiVersion: catalog.faberops.dev/v2
+kind: FailureSignature
+metadata:
+  name: ceph-osd-nearfull-degraded
+spec:
+  description: Matches Rook-Ceph HEALTH_WARN and HEALTH_ERR conditions for OSD_NEARFULL, OSD_FULL, PG_DEGRADED, and mon quorum
+    loss.
+  sources:
+  - kubernetes
+  - prometheus
+  - loki
+  logPatterns:
+  - HEALTH_(WARN|ERR).*(OSD_NEARFULL|OSD_FULL|PG_DEGRADED)
+  - osd\.\d+ is near full|mon quorum lost
+  - Degraded data redundancy:.*pgs degraded
+  samples:
+    match:
+    - 'cluster health: HEALTH_WARN 1 nearfull osd(s) OSD_NEARFULL'
+    - 'ceph-mon: osd.4 is near full at 87% capacity'
+    - 'Degraded data redundancy: 12/384 pgs degraded'
+    noMatch:
+    - CephCluster rook-ceph/rook-ceph health HEALTH_OK
+    - All 6 OSDs up and in with 42% cluster utilization
+  kubernetes:
+  - apiVersion: ceph.rook.io/v1
+    kind: CephCluster
+    match: has(object.status) && has(object.status.ceph) && has(object.status.ceph.health) && object.status.ceph.health !=
+      "HEALTH_OK"
+  queries:
+    loki: '{namespace="rook-ceph"} |= "OSD_NEARFULL" or |= "PG_DEGRADED"'
+    promql: ceph_health_status > 0

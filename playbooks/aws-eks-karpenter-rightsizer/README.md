@@ -25,6 +25,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `consolidateAfter` | `5m` | Cooldown duration before Karpenter consolidates underutilized nodes |
 | `maxDisruptionBudgetNodes` | `10%` | Default Karpenter disruption budget cap for safe voluntary evictions |
 | `cpuLimit` | `200` | Default cluster-safe NodePool CPU limit ceiling when unset |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

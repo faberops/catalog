@@ -23,6 +23,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | --- | --- | --- |
 | `targetNamespaces` | `capi-clusters,default` | Comma-separated namespaces containing Cluster API HetznerCluster resources |
 | `placementGroupName` | `workers-spread` | Hetzner spread placement group preventing single-host failure domains |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

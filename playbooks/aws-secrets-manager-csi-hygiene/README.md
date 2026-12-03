@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `apps,payments` | Comma-separated namespaces scanned for AWS SecretProviderClass manifests |
 | `awsRegion` | `eu-west-1` | Default AWS region configured in SecretProviderClass spec.parameters |
 | `enforceReadOnlyMount` | `true` | Require readOnly true on CSI volumeMounts consuming AWS Secrets Manager |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

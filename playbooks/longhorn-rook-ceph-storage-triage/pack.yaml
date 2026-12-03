@@ -1,0 +1,75 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: longhorn-rook-ceph-storage-triage
+  category: playbooks
+  version: 2.0.0
+  title: Longhorn and Rook-Ceph Distributed Storage Health Triage
+  description: Read-only storage reliability triage that inspects Rook-Ceph CephCluster health, Longhorn volume robustness,
+    and stuck PersistentVolumeClaims, posting an actionable storage brief.
+  tags:
+  - storage
+  - rook-ceph
+  - longhorn
+  - csi
+  - stateful
+  - read-only
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - slack
+  safety:
+    ceiling: Auto
+    defaultTrust: Observe
+    rollback:
+      strategy: read-only
+      description: Read-only Tier 0 Observe storage triage. Never deletes volumes, never alters Ceph CRs, and never writes
+        files.
+    actions:
+    - name: post-brief
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      k8sReadScopes:
+      - apiGroups:
+        - ceph.rook.io
+        resources:
+        - cephclusters
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - longhorn.io
+        resources:
+        - volumes
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - ''
+        resources:
+        - persistentvolumeclaims
+        - events
+        verbs:
+        - get
+        - list
+  evals:
+  - kind: positive
+    file: evals/positive.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml

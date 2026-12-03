@@ -1,0 +1,50 @@
+name: alertmanager-noisy-alert-tuner-negative-noop
+description: PrometheusRule alerts already specify for durations and annotations, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: monitoring.coreos.com/v1
+    kind: PrometheusRule
+    metadata:
+      name: checkout-alerts
+      namespace: monitoring
+    spec:
+      groups:
+      - name: checkout
+        rules:
+        - alert: CheckoutHighLatency
+          expr: http_request_duration_seconds > 1
+          for: 5m
+          annotations:
+            summary: High latency
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: monitoring.coreos.com
+      version: v1
+      resource: prometheusrules
+      namespace: monitoring
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All inspected PrometheusRule alerts already define soak windows and summary annotations.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

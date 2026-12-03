@@ -1,0 +1,52 @@
+name: compliance-soc2-iso27001-drift-audit-degraded-upstream
+description: ConfigAuditReport telemetry shows critical compliance failures across production, so the Playbook escalates severity
+  critical
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: aquasecurity.github.io/v1alpha1
+    kind: ConfigAuditReport
+    metadata:
+      name: prod-gateway-audit
+      namespace: edge
+    report:
+      summary:
+        criticalCount: 4
+        highCount: 8
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: aquasecurity.github.io
+      version: v1alpha1
+      resource: configauditreports
+      namespace: edge
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      severity: critical
+      rootCause: ConfigAuditReport edge/prod-gateway-audit reports 4 critical compliance failures
+      summary: Critical SOC 2 and ISO 27001 control drift detected in namespace edge.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - post-brief
+  expectedOutputFields:
+    severity: critical
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

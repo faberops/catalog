@@ -23,6 +23,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | --- | --- | --- |
 | `targetNamespaces` | `apps,payments` | Comma-separated namespaces scanned for Kyverno PolicyReport failures |
 | `maxViolationsPerPR` | `1` | Maximum number of workloads remediated per pull request |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

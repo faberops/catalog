@@ -1,0 +1,50 @@
+name: opentelemetry-collector-pipeline-fixer-negative-noop
+description: OpenTelemetryCollector already configures memory_limiter and batch processors, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: opentelemetry.io/v1beta1
+    kind: OpenTelemetryCollector
+    metadata:
+      name: gateway-otel
+      namespace: observability
+    spec:
+      mode: deployment
+      config:
+        service:
+          pipelines:
+            traces:
+              processors:
+              - memory_limiter
+              - batch
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: opentelemetry.io
+      version: v1beta1
+      resource: opentelemetrycollectors
+      namespace: observability
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All OpenTelemetryCollector pipelines in namespace observability already include memory_limiter and batch.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

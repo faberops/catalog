@@ -1,12 +1,12 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-03T21:32:57Z",
+  "generatedAt": "2026-12-03T22:17:18Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
-    "connectors": 18,
-    "playbooks": 72,
-    "signatures": 21,
+    "connectors": 22,
+    "playbooks": 114,
+    "signatures": 35,
     "validators": 5
   },
   "packs": [
@@ -39,6 +39,38 @@
       "capabilities": [
         "read",
         "trigger"
+      ]
+    },
+    {
+      "id": "connectors/datasource-dockerhub-tags",
+      "name": "datasource-dockerhub-tags",
+      "category": "connectors",
+      "version": "2.0.0",
+      "title": "Docker Hub Container Tags Datasource",
+      "description": "Read-only Docker Hub image tag and digest discovery datasource with conditional caching for zero-cost container update tracking.",
+      "tags": [
+        "datasource",
+        "dockerhub",
+        "containers",
+        "dependencies",
+        "zero-cost"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "connectors/datasource-dockerhub-tags",
+      "digest": "sha256:beb7248ab35b6e05df38c23338fcecb16c428fc386ee3d0dfa0253e561f2cad1",
+      "files": [
+        "README.md",
+        "connector.yaml",
+        "pack.yaml"
+      ],
+      "connectorType": "datasource",
+      "priority": "P1",
+      "capabilities": [
+        "read"
       ]
     },
     {
@@ -138,6 +170,70 @@
       ]
     },
     {
+      "id": "connectors/datasource-npm-registry",
+      "name": "datasource-npm-registry",
+      "category": "connectors",
+      "version": "2.0.0",
+      "title": "npm Registry Package Metadata Datasource",
+      "description": "Read-only npm registry package version and dist-tag datasource with conditional caching for zero-cost JavaScript and TypeScript dependency tracking.",
+      "tags": [
+        "datasource",
+        "npm",
+        "nodejs",
+        "dependencies",
+        "zero-cost"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "connectors/datasource-npm-registry",
+      "digest": "sha256:8058a4f4fd5823628dabcafd90a71e167ee341d363eccadcea510ac6a5fec035",
+      "files": [
+        "README.md",
+        "connector.yaml",
+        "pack.yaml"
+      ],
+      "connectorType": "datasource",
+      "priority": "P1",
+      "capabilities": [
+        "read"
+      ]
+    },
+    {
+      "id": "connectors/datasource-pypi-releases",
+      "name": "datasource-pypi-releases",
+      "category": "connectors",
+      "version": "2.0.0",
+      "title": "PyPI Python Package Releases Datasource",
+      "description": "Read-only Python Package Index (PyPI) JSON release metadata datasource with conditional caching for zero-cost Python dependency tracking.",
+      "tags": [
+        "datasource",
+        "pypi",
+        "python",
+        "dependencies",
+        "zero-cost"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "connectors/datasource-pypi-releases",
+      "digest": "sha256:77af2bf7bdf18ed9f876c882068e0663631bf312000c709f3ef39c91e7b46a59",
+      "files": [
+        "README.md",
+        "connector.yaml",
+        "pack.yaml"
+      ],
+      "connectorType": "datasource",
+      "priority": "P1",
+      "capabilities": [
+        "read"
+      ]
+    },
+    {
       "id": "connectors/datasource-talos-factory",
       "name": "datasource-talos-factory",
       "category": "connectors",
@@ -158,6 +254,38 @@
       "tier": "verified",
       "path": "connectors/datasource-talos-factory",
       "digest": "sha256:456492d458d0629c0ca7cfb192003376f92a41a810a690aadc1b2bc87db5d3ae",
+      "files": [
+        "README.md",
+        "connector.yaml",
+        "pack.yaml"
+      ],
+      "connectorType": "datasource",
+      "priority": "P1",
+      "capabilities": [
+        "read"
+      ]
+    },
+    {
+      "id": "connectors/datasource-terraform-registry",
+      "name": "datasource-terraform-registry",
+      "category": "connectors",
+      "version": "2.0.0",
+      "title": "Terraform and OpenTofu Registry Datasource",
+      "description": "Read-only Terraform and OpenTofu provider and module registry datasource with conditional caching for zero-cost IaC version tracking.",
+      "tags": [
+        "datasource",
+        "terraform",
+        "opentofu",
+        "iac",
+        "dependencies"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "connectors/datasource-terraform-registry",
+      "digest": "sha256:63b485c5a1f2607e04141c0691dfc6363e9231c45bee47e4931f27afb175842b",
       "files": [
         "README.md",
         "connector.yaml",
@@ -597,7 +725,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/alert-triage",
-      "digest": "sha256:d57a12554e5e027d769f017c8e7d3cc00f26a5112f1cc39e7fc03bfef169e903",
+      "digest": "sha256:d23b3c39bc844614fc242bd486057a20498fd7789e5e350c6430ebdef5422331",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -649,6 +777,77 @@
       "fixturesDigest": "sha256:809e09d894dc274a98493823683d9e4c8404d1773b58eeebbe9a2989479fe284"
     },
     {
+      "id": "playbooks/alertmanager-noisy-alert-tuner",
+      "name": "alertmanager-noisy-alert-tuner",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Alertmanager and PrometheusRule Flapping Alert Tuner",
+      "description": "Audits PrometheusRule and AlertmanagerConfig manifests for zero-for flapping alert rules, missing runbook_url annotations, and aggressive repeat intervals, opening validated HITL pull requests.",
+      "tags": [
+        "observability",
+        "alertmanager",
+        "prometheusrule",
+        "sre",
+        "oncall"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/alertmanager-noisy-alert-tuner",
+      "digest": "sha256:1c4525957525d3d846ee065185319ac7ec396a3246d4c9e46768f3a7487372e3",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/alertmanager-noisy-alert-tuner:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-alertmanager-noisy-alert-tuner-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:0c6018f18caba37b42bd6a88fc60805a051c437937eb12d692a6e8ece86e87f6"
+    },
+    {
       "id": "playbooks/alibaba-ack-acr-image-security",
       "name": "alibaba-ack-acr-image-security",
       "category": "playbooks",
@@ -669,7 +868,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/alibaba-ack-acr-image-security",
-      "digest": "sha256:a5aaf8007e2c9dd15d6f860a73234b9bab247396418afe64229732912e7a7021",
+      "digest": "sha256:2b92d986b4a77adc5fdb5c95de04098f9eb5f19d2cd1debd5488f787fcf8fe3a",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -742,7 +941,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/alibaba-ack-alb-ingress-hardening",
-      "digest": "sha256:d36b247dfbd19a63763d55c9844437cbe97a8f418b5924610f488ccc56fd0af8",
+      "digest": "sha256:f21daf822b2e4849a1614127b872f98b3d1af1135873fbad7aa061a914e3c714",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -814,7 +1013,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/alibaba-ack-eci-virtual-node-rightsizer",
-      "digest": "sha256:e444649f2c79b5871276fb9918227a35b799da4daf18215c9bd705dbf1bbea3b",
+      "digest": "sha256:301b926ce3b76b943df2234bc633ec29f30c0674d728ad4ad6017d3ebbd3bbf7",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -887,7 +1086,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/alibaba-ack-rrsa-oidc-audit",
-      "digest": "sha256:2b4cb5db9dedd7c0bcb9030e0a1cd53ccdbd20a80f221757c15995af1fca13dc",
+      "digest": "sha256:1e21fed0e2e1b8c68dd38a67bee9b398549b09503307babba7ccedf2e48e8dc0",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -959,7 +1158,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/alibaba-ack-terway-eni-triage",
-      "digest": "sha256:862fa3c9bbed39cb4f426f2af026ee9d72b50dff9adcc8b6c03f0c6a54e45839",
+      "digest": "sha256:e6268d19d4ebffcba2607ddc85da181427ee27835e3a52c1264acf10f06a010f",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -1074,6 +1273,79 @@
       "fixturesDigest": "sha256:3e26281c2d66288b6dbf2e326fbfc3620967d13fe24540704582f9d4b7f37095"
     },
     {
+      "id": "playbooks/app-dependency-lockfile-upgrader",
+      "name": "app-dependency-lockfile-upgrader",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Application Dependency Manifest and Lockfile Upgrader",
+      "description": "Upgrades stale minor and patch dependencies across package.json, go.mod, pyproject.toml, and Cargo.toml in small, test-validated HITL pull requests respecting soak windows.",
+      "tags": [
+        "dependencies",
+        "lockfile",
+        "npm",
+        "go",
+        "python",
+        "rust",
+        "app"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/app-dependency-lockfile-upgrader",
+      "digest": "sha256:1e07f0fc8b6608d1d7b3387767b24218e569fee35a03d63e2e9573771f0442e2",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/app-dependency-lockfile-upgrader:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-app-dependency-lockfile-upgrader-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:79c91a0854388e3e0692690f29866e6fe6b46ee673360824481e309252d6c6f6"
+    },
+    {
       "id": "playbooks/argocd-sync-fixer",
       "name": "argocd-sync-fixer",
       "category": "playbooks",
@@ -1093,7 +1365,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/argocd-sync-fixer",
-      "digest": "sha256:b74b36f3aaad085545ee64a69627cf48f39b81f5f1df57807c11f045940a7b6b",
+      "digest": "sha256:81da7048c1a31a43d83e8ffbe2f26140ac342c29ccb24b3d5bcbbc33507ef175",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -1166,7 +1438,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/aws-ack-resource-drift-fixer",
-      "digest": "sha256:57f2dadab42817f3a076ef2f1d5140915dbea70c1657e7a19e3c3e5820a34dfe",
+      "digest": "sha256:cf5b0f89ba0b975ed81af8c5903081bf9d4c46e1c6357c0d2d92e4dd8da0946a",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -1305,7 +1577,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/aws-eks-alb-gateway-hardening",
-      "digest": "sha256:49f1cdb722a9a5d72c8d3c3c1e4cc462cd6bf664faae16ce027b320ed9e9c279",
+      "digest": "sha256:2bf0be7182712f7178e85cc59a8724dc0aeb32dd0f1b58fc2824ffb50c56553a",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -1377,7 +1649,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/aws-eks-cost-idle-reaper",
-      "digest": "sha256:eddad0890c92dc382f75579abd60ba06ba308bb6faec9efe70b5749c78672bfe",
+      "digest": "sha256:080035df0ee0ac7bf51d986c5d193bf35de655040b56364351215f71b262e7b2",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -1450,7 +1722,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/aws-eks-ebs-gp3-migrator",
-      "digest": "sha256:2834eedb94f705d144e209b66a35763e2f99c04de6be38bdcaa4df8661f7591d",
+      "digest": "sha256:09b1a7e991f1d3dbbec71921db3e6b70eaeb2ce9e963ab67a6b2e23a73dbb868",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -1523,7 +1795,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/aws-eks-irsa-pod-identity-audit",
-      "digest": "sha256:98af6b69dd11a03f3639fe8483161df488dde6dbdfaef1753eddb5ba5f0a604b",
+      "digest": "sha256:fca503e8f8a1831253a40845ccc2b22d3f66a320f47e7696cd25bb73c10905a5",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -1596,7 +1868,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/aws-eks-karpenter-rightsizer",
-      "digest": "sha256:8c7d3495f5857900886917a6dab96524245332b698ee14292e348e425b73b694",
+      "digest": "sha256:1f7c7ea93eb56cd8401ae3c7bcca8b1789bd0deb9cb074b466e4dbe85b4847d6",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -1668,7 +1940,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/aws-eks-vpc-cni-ip-exhaustion",
-      "digest": "sha256:bbb691ddd984933628282d80cca97f45b8158b3989ae12912b03a7eba51288a0",
+      "digest": "sha256:7c856126198ff8a30a93a0e0275cc588b964e4fa7c2efc3fcf574522dbe5858c",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -1740,7 +2012,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/aws-secrets-manager-csi-hygiene",
-      "digest": "sha256:0c70ff1588f4b104e58134bf219e2c73fcdd9b99d31db336edaedaba36f29ae7",
+      "digest": "sha256:676db7dff8276f0dba88483a763c4dd7bcb94d55cbe5013cb040aae68b8784ae",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -1814,7 +2086,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/aws-terraform-iam-s3-hardening",
-      "digest": "sha256:16544641dec0067dd3aa6aec027dc86f078d0be36659016ed1d0b64d33cdbeb2",
+      "digest": "sha256:d292d13e23c0076c4326cf70e8831c3d7b6f373ab24ae32dafbc7d65501c18ea",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -1887,7 +2159,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/azure-aks-agfc-gateway-hardening",
-      "digest": "sha256:545d1a61c934ecb896e9ec4a21e9069f7f3675760fb0ba472cb043dd04bdd820",
+      "digest": "sha256:91856ee87fb8bf452114d4b132ffaf3a07c058f0b0566b393f06c642ce362df4",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -1959,7 +2231,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/azure-aks-cilium-netpol-hardening",
-      "digest": "sha256:f649745c88bcee4a1464b74a190d2523e9ea40349ec14a0815eff568679cb47f",
+      "digest": "sha256:579fca6ee930d1b102fd235d0bb52210e151cef0135e27d31c8d41c98866def6",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -2031,7 +2303,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/azure-aks-cost-disk-reaper",
-      "digest": "sha256:ee4a4e9acfa2e1d3b3df13813b09ecb1a9cdc7ea242c8c7fb308f7400f93db62",
+      "digest": "sha256:3be539a3868a17a6571f37ca845dced32c624b916090746a13419c665df04661",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -2103,7 +2375,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/azure-aks-keda-autoscale-hygiene",
-      "digest": "sha256:e6db863e20f2c1cf426edb05f872850f1e5d8245474a11dadf936fc352016881",
+      "digest": "sha256:1f91453b16157646d30c49c416438c41ef86a194d3b2f170d38ec2178b7906db",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -2176,7 +2448,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/azure-aks-keyvault-csi-hygiene",
-      "digest": "sha256:71ce7228e7bded230ff81022c20c8a0274191b30ef93c43ed71b5b1a6fdd1176",
+      "digest": "sha256:a9a0099d4803e551504c7b402bdb46b00588ecd8dde226584942fb5da58dedc9",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -2248,7 +2520,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/azure-aks-spot-nodepool-resilience",
-      "digest": "sha256:2c0a68c5cb7638519ebe9bb213b8000f5acbec5423b26b18ba992f18d5c71aa2",
+      "digest": "sha256:b6acada67b19d14a37afe7d7c5e64da9b6ac4c2ae2e234d9851a7b47e686270c",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -2383,7 +2655,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/azure-aks-workload-identity-audit",
-      "digest": "sha256:91d1f2b67adb2506922f79db549e46b93d76e43530c367815ef33f9cc20b3d0e",
+      "digest": "sha256:b63f3bbd188922977e57e14097f81d830995e80e81ca436f4ab753baa26c28c3",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -2456,7 +2728,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/azure-aso-operator-drift-fixer",
-      "digest": "sha256:bea212a91f5ef96edfc43398718b43d33e2c13f412156af99eb5a68a3fdc7d9a",
+      "digest": "sha256:381832e7362e5b3a7c86bfb80d1d88fa1453bbe2e60d49db454964d0a090fae5",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -2508,6 +2780,76 @@
       "fixturesDigest": "sha256:f0b3d2431792a330bee39ea6171750a7de1b701c1e1383a167d66f2d5c87a78c"
     },
     {
+      "id": "playbooks/canary-argo-rollouts-triage",
+      "name": "canary-argo-rollouts-triage",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Argo Rollouts Canary Analysis and Abort Hygiene",
+      "description": "Audits Argo Rollouts Rollout and AnalysisTemplate manifests for missing canary analysis gates, zero pause windows, and missing abortScaleDownDelaySeconds, opening validated HITL pull requests.",
+      "tags": [
+        "argo-rollouts",
+        "canary",
+        "progressive-delivery",
+        "gitops"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/canary-argo-rollouts-triage",
+      "digest": "sha256:29052da077262fc924931e8f708b18b27a7a439edbb4e0675ba7b547d88939b2",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/canary-argo-rollouts-triage:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-canary-argo-rollouts-triage-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:cff4bb0d6920108c47b511635238d94cf3746e80dac9b8a813fb0f357a2fad68"
+    },
+    {
       "id": "playbooks/cert-secret-expiry",
       "name": "cert-secret-expiry",
       "category": "playbooks",
@@ -2527,7 +2869,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/cert-secret-expiry",
-      "digest": "sha256:0e8fefe61e304900fb0733285f07999645f39fe97155ae860831e5211d036106",
+      "digest": "sha256:33deb1efcdc2e1cae98bdca154b264df2ad59f34c7a96ddaa7be0d99279abf4c",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -2575,6 +2917,77 @@
       "fixturesDigest": "sha256:ffdf1bd1f20a91873bfdba8d19d59d77043eeb40dc89e91c86d495e40a27a939"
     },
     {
+      "id": "playbooks/cis-kubernetes-benchmark-fixer",
+      "name": "cis-kubernetes-benchmark-fixer",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "CIS Kubernetes Benchmark Workload Hygiene Fixer",
+      "description": "Remediates CIS Kubernetes Benchmark workload findings including automountServiceAccountToken enabled on default ServiceAccounts, missing resource limits, and privilege escalation flags through validated HITL pull requests.",
+      "tags": [
+        "security",
+        "cis-benchmark",
+        "compliance",
+        "serviceaccount",
+        "kubernetes"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/cis-kubernetes-benchmark-fixer",
+      "digest": "sha256:29e9d98891b6c44f9af9a185253a26c90216ca1f90e53a69710b51045a32e584",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/cis-kubernetes-benchmark-fixer:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-cis-kubernetes-benchmark-fixer-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:7a243d1f1ad5d74646514659d932491e681eea1eccc24431d55a3dd02f38aa4c"
+    },
+    {
       "id": "playbooks/civo-k3s-edge-hygiene",
       "name": "civo-k3s-edge-hygiene",
       "category": "playbooks",
@@ -2596,7 +3009,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/civo-k3s-edge-hygiene",
-      "digest": "sha256:67d459de80793a7015512a47d72dba049616442f5799444440b6c303b1f34235",
+      "digest": "sha256:0c60c4d72daf0ec6b4926888bf970348eeffe66c602747825d1c38629ab7976a",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -2648,6 +3061,77 @@
       "fixturesDigest": "sha256:eee87eb98c2425da791ba902aaee3813557fd861d6fb397b68371339c5a26f8c"
     },
     {
+      "id": "playbooks/clickhouse-operator-hygiene",
+      "name": "clickhouse-operator-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "ClickHouse Altinity Operator Memory and Shard Hygiene",
+      "description": "Audits ClickHouseInstallation manifests for unbounded query max_memory_usage, missing PodDisruptionBudgets, and unpinned image tags, opening small HITL GitOps pull requests.",
+      "tags": [
+        "database",
+        "clickhouse",
+        "analytics",
+        "olap",
+        "stateful"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/clickhouse-operator-hygiene",
+      "digest": "sha256:b193cab0a606f4a0dd807b2a41bee5999338191d85447c2cf9a288d18c0f86e5",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/clickhouse-operator-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-clickhouse-operator-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:54c337b9fabbd736a4869ce318338151d356f06489641782b445d73e36025fa1"
+    },
+    {
       "id": "playbooks/cloudflare-tunnel-dns-gitops-hygiene",
       "name": "cloudflare-tunnel-dns-gitops-hygiene",
       "category": "playbooks",
@@ -2668,7 +3152,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/cloudflare-tunnel-dns-gitops-hygiene",
-      "digest": "sha256:fccc026fca2afe8826d88b79bb30f53999eab99418c3111a78e873d779dcada2",
+      "digest": "sha256:536c6b4d9c650ee4ea3dbad48d6e73a5fb4e85c2c62851559128a892ad358300",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -2740,7 +3224,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/cnpg-postgres-hygiene",
-      "digest": "sha256:fa3035859099096c1e3e02d68f7eb05a43562c100a7e40dece8d59db506fdf42",
+      "digest": "sha256:26bebaf1f7c5aaa6827df8c87cac1bc2be448d254f36950688847a2b9d11245b",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -2792,6 +3276,211 @@
       "fixturesDigest": "sha256:43b3557add0cf0e20c7001cf5b8b0e3b98df534404faf2ccd5171d8dff914e6a"
     },
     {
+      "id": "playbooks/compliance-soc2-iso27001-drift-audit",
+      "name": "compliance-soc2-iso27001-drift-audit",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "SOC 2 and ISO 27001 Kubernetes Control Drift Audit",
+      "description": "Read-only continuous compliance audit checking Kubernetes namespaces, RBAC cluster-admin bindings, NetworkPolicy coverage, and ConfigAuditReports against SOC 2 CC6 and ISO 27001 A.8 controls.",
+      "tags": [
+        "security",
+        "compliance",
+        "soc2",
+        "iso27001",
+        "audit",
+        "read-only"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/compliance-soc2-iso27001-drift-audit",
+      "digest": "sha256:6baf7131ae33983b3a1d8d854e5e8647e3ed862a97006dd4946af2b144f859bd",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/compliance-soc2-iso27001-drift-audit:2",
+      "safety": {
+        "ceiling": "Auto",
+        "defaultTrust": "Observe",
+        "rollbackStrategy": "read-only",
+        "actions": [
+          {
+            "name": "post-brief",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ]
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:fabc1a2cce2661d79839c42c7e25349f4eb1351b7b4fece0b540a0910d53bc29"
+    },
+    {
+      "id": "playbooks/container-image-hardening-audit",
+      "name": "container-image-hardening-audit",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Container Image Hardening and Non-Root Audit",
+      "description": "Audits Kubernetes Deployment and StatefulSet workloads for mutable latest tags, root UID execution, writable root filesystems, and broad Linux capabilities, opening validated HITL hardening pull requests.",
+      "tags": [
+        "security",
+        "containers",
+        "hardening",
+        "non-root",
+        "distroless"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/container-image-hardening-audit",
+      "digest": "sha256:d21960410fe154f09459597fe3b01041bebe5b906da35309d0cc5936f787b5de",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/container-image-hardening-audit:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-container-image-hardening-audit-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:42a4f52ed0b242af6df6553fe04699abaa2a9abe4d82a7e53393ade4ca5992d4"
+    },
+    {
+      "id": "playbooks/coredns-dns-latency-fixer",
+      "name": "coredns-dns-latency-fixer",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "CoreDNS Cache, Loop Guard and Autoscaling Latency Fixer",
+      "description": "Audits CoreDNS Corefile ConfigMaps and HPA manifests for missing negative caching, missing max_concurrent caps, and single-replica DNS bottlenecks, opening small HITL pull requests.",
+      "tags": [
+        "dns",
+        "coredns",
+        "networking",
+        "latency",
+        "reliability"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/coredns-dns-latency-fixer",
+      "digest": "sha256:4d6cb11dacdb33ca5b3a4d2f22969cb42af2502f5ff782fe64a4ce1ad8b3e77d",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/coredns-dns-latency-fixer:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-coredns-dns-latency-fixer-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:129f635b27106acfb87874e3868c21d99d3611fcfcdcc49f9390f3ed718b0bb1"
+    },
+    {
       "id": "playbooks/crossplane-composition-drift-fixer",
       "name": "crossplane-composition-drift-fixer",
       "category": "playbooks",
@@ -2812,7 +3501,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/crossplane-composition-drift-fixer",
-      "digest": "sha256:1f7b8b1d2ff772213f1330f59e1b92ddaaea8ba3b205914884303086a4f29e8d",
+      "digest": "sha256:d18f9cc6cb57e91c63f826db28d9e6eea576b86e040f19855ff016ae8819ec96",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -2884,7 +3573,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/digitalocean-doks-lb-volume-hygiene",
-      "digest": "sha256:fc2a047a79cdc3c0257a9748f451706d6c8cbf90071cb831df111cb4bf5f7818",
+      "digest": "sha256:eea644e687d9cd51c30f05c2ba51fa9304c314e6e36ce706b078e0617bf72157",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -2936,6 +3625,221 @@
       "fixturesDigest": "sha256:6266cf75a2cd8ad1d8eec6d6ac810fc27f734177c3028a1beacd86494ac0a16d"
     },
     {
+      "id": "playbooks/dockerfile-multistage-hardening",
+      "name": "dockerfile-multistage-hardening",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Dockerfile Multi-Stage and Non-Root Hardener",
+      "description": "Audits application Dockerfiles for root runtime users, mutable latest base images, and missing multi-stage runtime separation, opening small HITL pull requests.",
+      "tags": [
+        "docker",
+        "dockerfile",
+        "containers",
+        "security",
+        "distroless",
+        "app"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/dockerfile-multistage-hardening",
+      "digest": "sha256:6be5482775a5c9ff3a24159a5591e676e223478807378b93aa43d14ba92d18f0",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/dockerfile-multistage-hardening:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-dockerfile-multistage-hardening-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:fdbb76c24f360f9881ef96c35cca30a39bf3110f30350ce6e114bbb97645d7a9"
+    },
+    {
+      "id": "playbooks/elasticsearch-opensearch-cluster-hygiene",
+      "name": "elasticsearch-opensearch-cluster-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Elasticsearch and OpenSearch Cluster JVM and Shard Hygiene",
+      "description": "Audits ECK Elasticsearch manifests for missing JVM heap bounds, single-node production nodeSets, and disabled HTTP TLS, opening small HITL GitOps pull requests.",
+      "tags": [
+        "search",
+        "elasticsearch",
+        "opensearch",
+        "jvm",
+        "stateful"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/elasticsearch-opensearch-cluster-hygiene",
+      "digest": "sha256:28d750ae0b4ce78318f987ac0467ca19437e6fc5e7a7f112138c6fa1c9aacaad",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/elasticsearch-opensearch-cluster-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-elasticsearch-opensearch-cluster-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:4f7383162fa02a08cf08de23cb20fb2421be9d77cff97d698e3c993e678c8464"
+    },
+    {
+      "id": "playbooks/exoscale-sks-sovereign-hygiene",
+      "name": "exoscale-sks-sovereign-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Exoscale SKS Sovereign Cloud NLB and Resilience Hygiene",
+      "description": "Hardens Swiss and European sovereign Exoscale SKS Network Load Balancer Services with explicit NLB health check mode, externalTrafficPolicy Local, and service naming hygiene.",
+      "tags": [
+        "exoscale",
+        "sks",
+        "sovereign",
+        "europe",
+        "switzerland",
+        "nlb"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/exoscale-sks-sovereign-hygiene",
+      "digest": "sha256:c120e193c595fb8287bde320d62c5b15eb77f96dde3eb2a083008edb22a68309",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/exoscale-sks-sovereign-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-exoscale-sks-sovereign-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:8fe7b8881af80ebf12b26541794bd815c01ebbafc4851c0a505879c16770339d"
+    },
+    {
       "id": "playbooks/external-secrets-fixer",
       "name": "external-secrets-fixer",
       "category": "playbooks",
@@ -2955,7 +3859,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/external-secrets-fixer",
-      "digest": "sha256:b7d0754d3b1740575d8aa7c894c1be7d57e29fb5c8ff09b289942f4060ed65f6",
+      "digest": "sha256:6ea09f0c14cbbc9c06286c3cc54b6eb8ce4d80aebcbcf0a8faed2a63473a76e8",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -3025,7 +3929,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/failed-rollout-revert",
-      "digest": "sha256:e6251985c88c308f1625652ede2ac11d70fc10ed8298a47503dc99185fe6d260",
+      "digest": "sha256:afbfc1075223ff7540881bd7cc07b705bfeb56567521227960f88ef763af022a",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -3081,6 +3985,71 @@
       "fixturesDigest": "sha256:85457d6061e7be24cc460a4409713b11b742f1f36a83e539d1e65cfdbb5d23cb"
     },
     {
+      "id": "playbooks/falco-tetragon-runtime-triage",
+      "name": "falco-tetragon-runtime-triage",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Falco and Tetragon eBPF Runtime Security Triage",
+      "description": "Read-only eBPF runtime security triage that correlates Falco and Tetragon unexpected shell spawns, sensitive file reads, and privilege escalations with pod metadata and recent deployments.",
+      "tags": [
+        "security",
+        "runtime",
+        "falco",
+        "tetragon",
+        "ebpf",
+        "read-only"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/falco-tetragon-runtime-triage",
+      "digest": "sha256:302e443237342102f3dc8a55aca5341562fc16e5437ce4388e25b74d8e46c1de",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "tetragon",
+          "slack"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/falco-tetragon-runtime-triage:2",
+      "safety": {
+        "ceiling": "Auto",
+        "defaultTrust": "Observe",
+        "rollbackStrategy": "read-only",
+        "actions": [
+          {
+            "name": "post-brief",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm",
+          "tetragon"
+        ]
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:a7c036a32a407c7b9356df7adebf8f4c5da0359a8d4bc989963e331987ac7fcd"
+    },
+    {
       "id": "playbooks/flux-failure-fixer",
       "name": "flux-failure-fixer",
       "category": "playbooks",
@@ -3099,7 +4068,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/flux-failure-fixer",
-      "digest": "sha256:ca488e6363dac7b75af67421eeb1d3590f8d7d8f85eab2d330b2b5e09f50907c",
+      "digest": "sha256:aac5a9d29a28b7b11550fdd02673d86cc1596771fbc0a42a6080bc612c1343fc",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -3155,6 +4124,131 @@
       "fixturesDigest": "sha256:0f91c53aee3fbe52ce6b6ab3b3cf3a920c7109b8b57c1d5851535e0814f2659a"
     },
     {
+      "id": "playbooks/github-actions-ci-pinning-audit",
+      "name": "github-actions-ci-pinning-audit",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "GitHub Actions SHA Pinning and Permissions Audit",
+      "description": "Read-only CI supply-chain audit inspecting workflow metadata for unpinned mutable action tags, overly broad write-all GITHUB_TOKEN permissions, and unsafe pull_request_target triggers.",
+      "tags": [
+        "ci-cd",
+        "github-actions",
+        "supply-chain",
+        "security",
+        "read-only"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/github-actions-ci-pinning-audit",
+      "digest": "sha256:02a3ad2eec5ce1d2707e315b266f6ba82cb4d6d9d7b6946d5e803de72025774a",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/github-actions-ci-pinning-audit:2",
+      "safety": {
+        "ceiling": "Auto",
+        "defaultTrust": "Observe",
+        "rollbackStrategy": "read-only",
+        "actions": [
+          {
+            "name": "post-brief",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ]
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:013441fc23016b7fffde1f9ad03a74a84e35e3c36536a10b8d181b8013984a44"
+    },
+    {
+      "id": "playbooks/github-gitlab-stale-pr-hygiene",
+      "name": "github-gitlab-stale-pr-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "GitHub and GitLab Stale GitOps PR Hygiene Digest",
+      "description": "Read-only governance digest summarizing stale GitOps pull requests, unmerged dependency upgrades, and blocked merge checks without auto-closing or merging PRs.",
+      "tags": [
+        "gitops",
+        "github",
+        "gitlab",
+        "pr-hygiene",
+        "governance",
+        "read-only"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/github-gitlab-stale-pr-hygiene",
+      "digest": "sha256:f85fc0f6dad4b303e7f5d18bb9f5ecd8f44e80ac923a3e0002aceb9b3436942e",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/github-gitlab-stale-pr-hygiene:2",
+      "safety": {
+        "ceiling": "Auto",
+        "defaultTrust": "Observe",
+        "rollbackStrategy": "read-only",
+        "actions": [
+          {
+            "name": "post-brief",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ]
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:ffb87b6831e651cc9892c897fd79b80d06d15adfcbeb45981c7cd41dd7e97c15"
+    },
+    {
       "id": "playbooks/gitops-dependency-upgrader",
       "name": "gitops-dependency-upgrader",
       "category": "playbooks",
@@ -3176,7 +4270,7 @@
       "minFaberVersion": "v2.2.0",
       "tier": "verified",
       "path": "playbooks/gitops-dependency-upgrader",
-      "digest": "sha256:dfce2fc6f59459d891a6bbbbd50dc058e0c4eac747d284f7b9fe7f74bc2b887a",
+      "digest": "sha256:e6290b6f6e0ee625d62d768dd9262a7d8d910b8e0c96e65562756532144f16bc",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -3255,7 +4349,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/gke-arm64-tau-t2a-migrator",
-      "digest": "sha256:24db5c25d8d62020faab09b387d9bdc7eb6a0c3fa4bc5b4867d3f804db7e247e",
+      "digest": "sha256:95db8eeb06d16db850764212a16d8caebd67dcdf22c86b7689a499be433a1ed5",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -3327,7 +4421,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/gke-autopilot-rightsizer",
-      "digest": "sha256:e7d2b5e67c9089424cfc86fd6355af3ec0c7dbbbb06b41c43e365d83c2bec729",
+      "digest": "sha256:45971760dc831d3c0b5724972fca583a027b5d632568e2268ee76d0a6678b6ae",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -3463,7 +4557,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/gke-cloudsql-secret-hygiene",
-      "digest": "sha256:96d670ca45c0a367fbe116cc613dd82aa043dc6f81c1bb275bc13e58af6496cd",
+      "digest": "sha256:fcc6b2a43e1cbed42e68125037e5cb38ec8654911f4001995cee256f2602c581",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -3535,7 +4629,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/gke-config-connector-fixer",
-      "digest": "sha256:591d581b17df6ec1d805f0490df606a591f6b3eb84d95c02112e1da6011e1754",
+      "digest": "sha256:71b62c4fc67ce672ec124c640b79c1594b1a40ca811c02e4b84879e6bbc88d85",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -3607,7 +4701,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/gke-cost-idle-reaper",
-      "digest": "sha256:b9378e2cc231e01296ae7590b1700fb5e5390f3ea00ab68418d3d49c331d3ad8",
+      "digest": "sha256:4d31aed12621bc9615f549024860478e5e931b8db26a54e35da984efb12d3816",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -3679,7 +4773,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/gke-dataplane-v2-netpol",
-      "digest": "sha256:341546466ebba38500c053582215c19edd6078283a7054324fd131cfd3f7c1f8",
+      "digest": "sha256:a0c35eb20ce2bf4bdfc749ceb7e9ad6f5070d8c2f360e831ff6cacc001405f70",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -3751,7 +4845,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/gke-fleet-config-sync-fixer",
-      "digest": "sha256:855b11702f1dac15bbb3e8e72338993316727ab4dc8cda4e462cc225199ea982",
+      "digest": "sha256:67280668735d3d8539f328979fdd1da8b54c3ffa998155da0bc5599d6c4db5cc",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -3824,7 +4918,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/gke-gateway-hardening",
-      "digest": "sha256:4ad60c350f14208e0ea42025059fa9d5ffefaa4baece9f00cd20b73a0934ad19",
+      "digest": "sha256:fe383854cb4f02b1aad6080f2866e9fa4d7deaf68453313fca2f2112cc997dac",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -3897,7 +4991,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/gke-gmp-telemetry-hygiene",
-      "digest": "sha256:06215ecb118e1e0f09932005de8a3ec035700373936c745a86e2611b9ecb8cea",
+      "digest": "sha256:755766d47733924d33a06a3290fa0cff9ad924d7fee1f1e156d614373734d494",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -4033,7 +5127,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/gke-sandbox-binauth-audit",
-      "digest": "sha256:93f1152c2c357412db421873c009bc9dfbd22bb62b47a0a9cb79e2b2894d7836",
+      "digest": "sha256:86083138dcbee36b6632ca0e3c9d6b11abee4dfc22e9d68f55fc62ded099ee25",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -4105,7 +5199,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/gke-spot-resilience",
-      "digest": "sha256:d58bfe9548475ff46256ffe26be1c06ab645fee63193777296e9ed4cbbf7ac98",
+      "digest": "sha256:ed45fb9d9c70e018fcb028a32cf6f23119bf48fae848a371387e5a02c81fabe5",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -4241,7 +5335,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/gke-workload-identity-audit",
-      "digest": "sha256:3c4779d7a787ad31669aae90e47cef6f3ea50be887dde6e8dedb167eb3427c4d",
+      "digest": "sha256:57f7f15dd4cd0f124f0b1418a3eb896119bb09aeee51db8300f4ee65666efd3a",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -4293,6 +5387,77 @@
       "fixturesDigest": "sha256:17b271f0e03e8d9666cc58c5de6da0e61b8b20b3fb87e4b1a011ae8496d053cb"
     },
     {
+      "id": "playbooks/grafana-dashboard-drift-syncer",
+      "name": "grafana-dashboard-drift-syncer",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Grafana Dashboard GitOps Drift Syncer",
+      "description": "Audits Grafana provisioned dashboard ConfigMaps for missing sidecar discovery labels, folder annotations, and immutable revision metadata, opening small HITL GitOps pull requests.",
+      "tags": [
+        "observability",
+        "grafana",
+        "dashboards",
+        "gitops",
+        "drift"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/grafana-dashboard-drift-syncer",
+      "digest": "sha256:dc0d43d4bccb136dc5dcc0a61189bc88fc2ba494183b41533a587e8cb4f5d57e",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/grafana-dashboard-drift-syncer:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-grafana-dashboard-drift-syncer-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:23550e8997ffbaa11dedfaa3d5abb471d6736fea8fe87423cb13569743a602df"
+    },
+    {
       "id": "playbooks/hetzner-csi-volume-hygiene",
       "name": "hetzner-csi-volume-hygiene",
       "category": "playbooks",
@@ -4313,7 +5478,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/hetzner-csi-volume-hygiene",
-      "digest": "sha256:121aeb55787ff1058bf18f62939544a5f565a44cdb9f46893bbf55417ea3a31e",
+      "digest": "sha256:cf7bed9d012faecc3d82d5f00d5f1a46c84adb4f38aafe804b454cbcf5f88e36",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -4386,7 +5551,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/hetzner-hccm-lb-firewall-hardening",
-      "digest": "sha256:bb6bf944887d1005297186437e5b75b487f4d835f61d97195fdf09c2a14970e7",
+      "digest": "sha256:aa6920bea2cb7b200f7d029edb246f31732d043fd434b1cb6882bbdc505de347",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -4459,7 +5624,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/hetzner-talos-cluster-api-hygiene",
-      "digest": "sha256:670bcc628f076fe7d092590489a79f8f57c82c22581d9e622ddbac6dbae0c415",
+      "digest": "sha256:4bcec18a0df19d5b838b8e01b05bbc3f4ac4159ab6c5a228b95cc05df650243a",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -4530,7 +5695,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/hubble-drop-triage",
-      "digest": "sha256:2306ae81b008c4d3dfc365b8887f68966318d6e80e4c7f62213973cd0f625cf3",
+      "digest": "sha256:257e835ea0a3b3ce3a0d3460044c6d80c0194d2937c9491b9bb178949d2e77a1",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -4599,7 +5764,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/image-cve-patch",
-      "digest": "sha256:bbe39a3a13660fb29deb2a68bb32fba923066a354d4c57ca7abc890f7729a5e3",
+      "digest": "sha256:e29bf5b9805c3cb107f95f37ca9f28d5efbb876a3a044777c95ff4950b243fd5",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -4655,6 +5820,142 @@
       "fixturesDigest": "sha256:589537acf90059cfbd19fa0a204241aea8c8abb8056fd9ce526c2794ee88a417"
     },
     {
+      "id": "playbooks/incident-postmortem-timeline-drafter",
+      "name": "incident-postmortem-timeline-drafter",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Incident Postmortem Timeline and Root-Cause Drafter",
+      "description": "Read-only SRE assistant that assembles a chronological blameless incident timeline from Kubernetes events, rollout revisions, pod restarts, and Loki logs after an outage.",
+      "tags": [
+        "sre",
+        "incident",
+        "postmortem",
+        "timeline",
+        "loki",
+        "read-only"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/incident-postmortem-timeline-drafter",
+      "digest": "sha256:a2bb809bbf892d12c9f7e66e436938dc6c44d81e2fc514ab207b85a1f414f105",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "loki",
+          "slack"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/incident-postmortem-timeline-drafter:2",
+      "safety": {
+        "ceiling": "Auto",
+        "defaultTrust": "Observe",
+        "rollbackStrategy": "read-only",
+        "actions": [
+          {
+            "name": "post-brief",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm",
+          "loki"
+        ]
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:c057fddb49dd12a523f15ffd22b1bbd43320364f32a35c02203167bdba4d5641"
+    },
+    {
+      "id": "playbooks/ingress-nginx-to-envoy-gateway-migrator",
+      "name": "ingress-nginx-to-envoy-gateway-migrator",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Ingress-NGINX to Envoy Gateway API Migrator",
+      "description": "Migrates legacy ingress-nginx networking.k8s.io/v1 Ingress manifests and nginx annotations into Gateway API HTTPRoute manifests targeting Envoy Gateway one service per HITL pull request.",
+      "tags": [
+        "envoy-gateway",
+        "ingress-nginx",
+        "gateway-api",
+        "httproute",
+        "migration"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/ingress-nginx-to-envoy-gateway-migrator",
+      "digest": "sha256:dcd61d5f9e0332cc7fa3850731b230a83c87ac96894a740f298a6dfd21f1a1d3",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/ingress-nginx-to-envoy-gateway-migrator:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-ingress-nginx-to-envoy-gateway-migrator-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:3c8555917f8b763132f0a6bb819ef76e419de2a7d4417450def544fa5720df80"
+    },
+    {
       "id": "playbooks/ingress-to-gateway-migrator",
       "name": "ingress-to-gateway-migrator",
       "category": "playbooks",
@@ -4675,7 +5976,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/ingress-to-gateway-migrator",
-      "digest": "sha256:391cf54b1a2cdc61b88345fd8d793030d6c8e4462756a9aa1aacde751fbc7b3e",
+      "digest": "sha256:a3634c8f081e6cee1c65afbeb054c0b156f590297ea8a62968cd67da1f29df65",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -4727,6 +6028,78 @@
       "fixturesDigest": "sha256:839cb99057eb0de348cdf51db51804d83456ab46464d299510f984d2a718994a"
     },
     {
+      "id": "playbooks/ionos-managed-k8s-hygiene",
+      "name": "ionos-managed-k8s-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "IONOS Cloud Managed Kubernetes Storage and LB Hygiene",
+      "description": "Hardens German and European sovereign IONOS Cloud Managed Kubernetes StorageClasses for WaitForFirstConsumer and expansion, and LoadBalancer Services for Local traffic policy and explicit health probes.",
+      "tags": [
+        "ionos",
+        "sovereign",
+        "europe",
+        "germany",
+        "csi",
+        "kubernetes"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/ionos-managed-k8s-hygiene",
+      "digest": "sha256:19c8753650ac9dd92a082b43fc17196fb7c6cc1511d1d6c1b366bf3be2a0acb3",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/ionos-managed-k8s-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-ionos-managed-k8s-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:117d8ffb098c744495bd2f3f483a8063d365da9f588cd2fe761482f8840738f1"
+    },
+    {
       "id": "playbooks/istio-ambient-mesh-hygiene",
       "name": "istio-ambient-mesh-hygiene",
       "category": "playbooks",
@@ -4747,7 +6120,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/istio-ambient-mesh-hygiene",
-      "digest": "sha256:da146dc987ea4cf51a74d24738e35eebf70400c9ceeca5a53184a711cfea3860",
+      "digest": "sha256:62e7e5d1e5223070f81ba85f991a543bb305a67eddbe7f0c86364a678c1092ef",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -4799,6 +6172,220 @@
       "fixturesDigest": "sha256:59eb35a69dfff9c09bf4f61da8026cf618ebe83d36af7c7c1e03f21ffacbd2da"
     },
     {
+      "id": "playbooks/k3s-talos-edge-fleet-hygiene",
+      "name": "k3s-talos-edge-fleet-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "k3s and Talos Edge Fleet Workload Hygiene",
+      "description": "Audits edge Kubernetes workloads on k3s and Talos Linux nodes for missing memory limits, missing topology spread across edge sites, and missing priorityClassName protection, opening small HITL pull requests.",
+      "tags": [
+        "edge",
+        "k3s",
+        "talos",
+        "fleet",
+        "resources"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/k3s-talos-edge-fleet-hygiene",
+      "digest": "sha256:36756c328ff93770f4ed6b913297838ec8892393435475c73e5c78eb034d52e8",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/k3s-talos-edge-fleet-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-k3s-talos-edge-fleet-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:f4b963cfdd9ff9a294aa1201e9bf22c754bf7d49e9cefeb8293c620e40163558"
+    },
+    {
+      "id": "playbooks/k8s-rbac-least-privilege-audit",
+      "name": "k8s-rbac-least-privilege-audit",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Kubernetes RBAC Least-Privilege Audit and Hardener",
+      "description": "Audits Kubernetes Roles, ClusterRoles, and bindings for wildcard verbs, broad secret read grants, and unnecessary cluster-admin bindings, opening small HITL GitOps pull requests to scope down RBAC manifests.",
+      "tags": [
+        "security",
+        "rbac",
+        "least-privilege",
+        "iam",
+        "compliance"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/k8s-rbac-least-privilege-audit",
+      "digest": "sha256:dae1897e7fdafc7a54c55f313ac42b90f436a9529d6a0c7f1317d395283d94e8",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/k8s-rbac-least-privilege-audit:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-k8s-rbac-least-privilege-audit-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:f35670cc568351205a1a755eb00b8d6c1c99ef61b79ebce0beba670506a4a1e5"
+    },
+    {
+      "id": "playbooks/k8s-zombie-resource-reaper",
+      "name": "k8s-zombie-resource-reaper",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Kubernetes Zombie Job and CronJob History Reaper",
+      "description": "Audits batch/v1 CronJobs and Jobs for missing ttlSecondsAfterFinished, unbounded job history limits, and missing activeDeadlineSeconds, opening small HITL pull requests to eliminate etcd and pod clutter.",
+      "tags": [
+        "finops",
+        "hygiene",
+        "cronjob",
+        "jobs",
+        "etcd",
+        "kubernetes"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/k8s-zombie-resource-reaper",
+      "digest": "sha256:59b4f31ddf0130f784154ba9a90ad9d4c1446972dd69d0ee0543cc9755617b51",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/k8s-zombie-resource-reaper:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-k8s-zombie-resource-reaper-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:03378a6c73bc3b7f472e6b046b6658aa99eab68bd7553da1b7fa75c5d94ff526"
+    },
+    {
       "id": "playbooks/kafka-strimzi-cluster-hygiene",
       "name": "kafka-strimzi-cluster-hygiene",
       "category": "playbooks",
@@ -4819,7 +6406,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/kafka-strimzi-cluster-hygiene",
-      "digest": "sha256:68db646267f09857d493bf8d8b8cf08784eaa01ed335e1f4cbf241ef2c1244de",
+      "digest": "sha256:5627132ac4b50e0a155d9edecb2b47407212a1555e4f3f1fbba6d66bb0cafc84",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -4871,6 +6458,77 @@
       "fixturesDigest": "sha256:682f41c27501ae5e3fdcfd5e32426836903f8961fa123cb92ca453cd35002bf3"
     },
     {
+      "id": "playbooks/kubecost-opencost-waste-rightsizer",
+      "name": "kubecost-opencost-waste-rightsizer",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Kubecost and OpenCost Idle Spend Rightsizer",
+      "description": "Identifies over-provisioned non-production Kubernetes Deployments with excessive CPU and memory requests relative to observed utilization and opens small, headroom-safe HITL FinOps pull requests.",
+      "tags": [
+        "finops",
+        "kubecost",
+        "opencost",
+        "cost",
+        "rightsizing"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/kubecost-opencost-waste-rightsizer",
+      "digest": "sha256:a7dae17cb5caa5dcd74dc6a93abd061a782191596d93758c6185cf9582594906",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/kubecost-opencost-waste-rightsizer:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-kubecost-opencost-waste-rightsizer-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:099482ed88c23011595d91334a99bf5f6031ea5c26c8e61698c4acc34ec30836"
+    },
+    {
       "id": "playbooks/kyverno-policy-violation-fixer",
       "name": "kyverno-policy-violation-fixer",
       "category": "playbooks",
@@ -4891,7 +6549,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/kyverno-policy-violation-fixer",
-      "digest": "sha256:eae299670e5d9f8ba1d76a1dd847746e53b5f1e419b0fb3597989fe6c710f194",
+      "digest": "sha256:5cff3f9ac374e1e811ba20cf8dac9a322add689a43cb000fe0f02bf0dc2af40a",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -4943,6 +6601,283 @@
       "fixturesDigest": "sha256:9dc9868c1c5a9c09021286f08127748cd69ba83e0581d0160f048b43afe29898"
     },
     {
+      "id": "playbooks/linode-akamai-lke-hygiene",
+      "name": "linode-akamai-lke-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Akamai Linode LKE NodeBalancer and CSI Storage Hygiene",
+      "description": "Hardens Akamai Linode LKE LoadBalancer Services with NodeBalancer Proxy Protocol v2 and health checks, and enforces WaitForFirstConsumer and expansion on Linode Block Storage CSI StorageClasses.",
+      "tags": [
+        "linode",
+        "akamai",
+        "lke",
+        "nodebalancer",
+        "csi",
+        "cloud"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/linode-akamai-lke-hygiene",
+      "digest": "sha256:8cf4d526954a8c9a61b1762ae067d3a00f0fd16d07b3ea63abb0678437b7cc4e",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/linode-akamai-lke-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-linode-akamai-lke-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:28381cfbdd81dbe2cdf5e0b8b60a86b1a63a53eaa4bd0cf344320d3d72f4d4df"
+    },
+    {
+      "id": "playbooks/loki-victorialogs-ingestion-fixer",
+      "name": "loki-victorialogs-ingestion-fixer",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Loki and VictoriaLogs Ingestion and Retention Fixer",
+      "description": "Audits Grafana Loki and VictoriaLogs configuration manifests for unbounded log retention, missing per-stream ingestion rate caps, and reject_old_samples misconfigurations, opening small HITL pull requests.",
+      "tags": [
+        "observability",
+        "loki",
+        "victorialogs",
+        "logging",
+        "retention"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/loki-victorialogs-ingestion-fixer",
+      "digest": "sha256:880e1adadab827c840c27f6c0e57a59f365b7a2c1464c47df17eb0d664607464",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/loki-victorialogs-ingestion-fixer:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-loki-victorialogs-ingestion-fixer-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:cd2a22555e19e624e5140e2eb8527b77598ab2b8ee294c69c90809d0a610fa97"
+    },
+    {
+      "id": "playbooks/longhorn-rook-ceph-storage-triage",
+      "name": "longhorn-rook-ceph-storage-triage",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Longhorn and Rook-Ceph Distributed Storage Health Triage",
+      "description": "Read-only storage reliability triage that inspects Rook-Ceph CephCluster health, Longhorn volume robustness, and stuck PersistentVolumeClaims, posting an actionable storage brief.",
+      "tags": [
+        "storage",
+        "rook-ceph",
+        "longhorn",
+        "csi",
+        "stateful",
+        "read-only"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/longhorn-rook-ceph-storage-triage",
+      "digest": "sha256:14b0aa845bda49e4b7f00453ffb2838932beb1731ae010a9bda33be6f828ea57",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/longhorn-rook-ceph-storage-triage:2",
+      "safety": {
+        "ceiling": "Auto",
+        "defaultTrust": "Observe",
+        "rollbackStrategy": "read-only",
+        "actions": [
+          {
+            "name": "post-brief",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ]
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:387f15676bafaeae11d6cf8626953528053fe7b455eaf854854291404b355011"
+    },
+    {
+      "id": "playbooks/mongodb-replica-set-hygiene",
+      "name": "mongodb-replica-set-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Percona MongoDB Replica Set Hygiene",
+      "description": "Audits PerconaServerMongoDB manifests for unsafeConfigurations, missing PITR oplog backup tasks, and even replica set counts, opening small HITL GitOps pull requests.",
+      "tags": [
+        "database",
+        "mongodb",
+        "percona",
+        "pitr",
+        "stateful"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/mongodb-replica-set-hygiene",
+      "digest": "sha256:6571f8144507853444472660cc8cffeafb9a0e3869a524a5ee84bd22f8355032",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/mongodb-replica-set-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-mongodb-replica-set-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:cbfc3e8063be7f22d667e326c508e6303318f4e43d3262876a1c3dce8dcaee1e"
+    },
+    {
       "id": "playbooks/multicloud-iac-drift-and-cost-audit",
       "name": "multicloud-iac-drift-and-cost-audit",
       "category": "playbooks",
@@ -4963,7 +6898,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/multicloud-iac-drift-and-cost-audit",
-      "digest": "sha256:c7ece0756210af953cd44fdb6c34fc49f7c5b03d1e1392f149507209b51234fb",
+      "digest": "sha256:db838d91cf4a82a411af3aaeee64685fec80d71bdd45b83ff150c5920db589c0",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -5015,6 +6950,219 @@
       "fixturesDigest": "sha256:b3a67d7611796e8fd29c93b1072b61d49ed8c04120cb949858662395db9e3b46"
     },
     {
+      "id": "playbooks/mysql-innodb-operator-hygiene",
+      "name": "mysql-innodb-operator-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Percona MySQL InnoDB Operator Cluster Hygiene",
+      "description": "Audits PerconaXtraDBCluster manifests for allowUnsafeConfigurations enabled, missing scheduled backups, and missing InnoDB buffer pool memory bounds, opening small HITL pull requests.",
+      "tags": [
+        "database",
+        "mysql",
+        "innodb",
+        "percona",
+        "stateful"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/mysql-innodb-operator-hygiene",
+      "digest": "sha256:b0633c887322aaa1f9dce7dcd05d8a1bd38869d945b7baa81178c9eb6a728adc",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/mysql-innodb-operator-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-mysql-innodb-operator-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:060d5fcb085b543a48a8022df680691a90c80ebb421d1155ae3aaf0ba85b2f85"
+    },
+    {
+      "id": "playbooks/nats-jetstream-cluster-hygiene",
+      "name": "nats-jetstream-cluster-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "NATS JetStream Cluster RAFT and Memory Hygiene",
+      "description": "Audits NATS JetStream StatefulSet and ConfigMap manifests for missing max_mem/max_file JetStream limits and missing PodDisruptionBudgets, opening small HITL GitOps pull requests.",
+      "tags": [
+        "messaging",
+        "nats",
+        "jetstream",
+        "raft",
+        "stateful"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/nats-jetstream-cluster-hygiene",
+      "digest": "sha256:6bd5d43fa308940644ab37aa47ccf8821aeb917bc9ca90e3b8a6fdadafe7d765",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/nats-jetstream-cluster-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-nats-jetstream-cluster-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:17fa038d8cb351740cf5c4464cbef7a430aa691b9c06207535c5912d5cf3305c"
+    },
+    {
+      "id": "playbooks/networkpolicy-zero-trust-builder",
+      "name": "networkpolicy-zero-trust-builder",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Zero-Trust NetworkPolicy Default-Deny Builder",
+      "description": "Identifies Kubernetes application namespaces lacking default-deny ingress and egress NetworkPolicies and opens validated HITL pull requests adding zero-trust policies with explicit kube-dns egress.",
+      "tags": [
+        "security",
+        "networkpolicy",
+        "zero-trust",
+        "networking",
+        "kubernetes"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/networkpolicy-zero-trust-builder",
+      "digest": "sha256:e20d05b0e8f52675a94dac66a5f60c0ef9f842ea79d822260545f9fa65e720f5",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/networkpolicy-zero-trust-builder:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-networkpolicy-zero-trust-builder-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:25a4f2a09b71e03f0909a72e61ac1134918cb1d19fe729d8b7c8d010a5d7790d"
+    },
+    {
       "id": "playbooks/oomkill-rightsizer",
       "name": "oomkill-rightsizer",
       "category": "playbooks",
@@ -5033,7 +7181,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/oomkill-rightsizer",
-      "digest": "sha256:42a7aa088db66e98ae64bab3bf56d50e2b27298de420d75b8f89e7ab83df9fde",
+      "digest": "sha256:783e6d573f4792b45733ab6b252c70db0b3bf5cf8ba88c9aae5195a913c1de88",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -5089,6 +7237,149 @@
       "fixturesDigest": "sha256:6eab2bf21fa865f5b28c5ddb77bd22a06be0123b80ca7a25efe3d0303706e67e"
     },
     {
+      "id": "playbooks/openshift-ocp-route-scc-hygiene",
+      "name": "openshift-ocp-route-scc-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "OpenShift Route TLS and restricted-v2 SCC Hygiene",
+      "description": "Audits OpenShift route.openshift.io/v1 Routes for plaintext HTTP exposure without TLS Redirect and Deployments incompatible with restricted-v2 SCC, opening small HITL pull requests.",
+      "tags": [
+        "openshift",
+        "ocp",
+        "route",
+        "scc",
+        "tls",
+        "redhat"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/openshift-ocp-route-scc-hygiene",
+      "digest": "sha256:c241ac120bd3c9fe5634b66aafbda20229df2c91ce1c9559cf799e5b4cad2ad0",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/openshift-ocp-route-scc-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-openshift-ocp-route-scc-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:334c58194b50f1aad5c5d845e7c3b25525f9183549e641200523364ddda875b2"
+    },
+    {
+      "id": "playbooks/opentelemetry-collector-pipeline-fixer",
+      "name": "opentelemetry-collector-pipeline-fixer",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "OpenTelemetry Collector Pipeline Resilience Fixer",
+      "description": "Audits OpenTelemetryCollector manifests for missing memory_limiter and batch processors, unbounded exporter queues, and missing resource limits, opening small HITL GitOps pull requests.",
+      "tags": [
+        "observability",
+        "opentelemetry",
+        "otel",
+        "traces",
+        "metrics"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/opentelemetry-collector-pipeline-fixer",
+      "digest": "sha256:6766136fecafdd08d34b774458fc30c8316a8ed790119f15e4242881f02cd125",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/opentelemetry-collector-pipeline-fixer:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-opentelemetry-collector-pipeline-fixer-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:745138a935491358b4409228573392a2df7cb2e6081b3e211007ffb29fba11f7"
+    },
+    {
       "id": "playbooks/ops-hygiene",
       "name": "ops-hygiene",
       "category": "playbooks",
@@ -5107,7 +7398,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/ops-hygiene",
-      "digest": "sha256:4a414b078c0f1b64ec4376679c97943bc9f97587c48a16a2300fa89f7db4656a",
+      "digest": "sha256:3d01cd436ab9d413dac259b6aa8f56a2a5e576c9a6728bd6c3328e9241d24dbe",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -5180,7 +7471,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/oracle-oke-oci-workload-identity-audit",
-      "digest": "sha256:f95b759f24c42cc1009f45e45cd62859bd7238afcfcef9ce482ee966672c2505",
+      "digest": "sha256:5c26554c606548ce5d3ab4268eeb31b57a7c03200e88259c0720e008242889d4",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -5253,7 +7544,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/ovhcloud-mks-gateway-storage-hygiene",
-      "digest": "sha256:9b36ea0d83880674173dc8f104dfb77b164300480bce38bba611ce9c519bf1bc",
+      "digest": "sha256:9b35d4e53e71e93718ac845d24a24601a4c3167a0bd3ee7b644f0b6a2d9d1650",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -5305,6 +7596,77 @@
       "fixturesDigest": "sha256:032aaf26c47708d34e36bd3fd07ba129657b0c28515fa55012e4afb0a962236c"
     },
     {
+      "id": "playbooks/pod-security-standards-enforcer",
+      "name": "pod-security-standards-enforcer",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Pod Security Standards Restricted Profile Enforcer",
+      "description": "Audits Kubernetes Namespace labels for missing Pod Security Admission enforce, audit, and warn levels and opens validated HITL pull requests to enforce the restricted profile.",
+      "tags": [
+        "security",
+        "pod-security",
+        "pss",
+        "psa",
+        "kubernetes"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/pod-security-standards-enforcer",
+      "digest": "sha256:932b1c6683a0a47febf33b9454f2a77496a3b28beb3925ff0b3a4ad96732759c",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/pod-security-standards-enforcer:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-pod-security-standards-enforcer-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:e4486a52b591beb2839ab46f2ceb69072152ffb44103a995f8b40130fbe29f31"
+    },
+    {
       "id": "playbooks/pqc-readiness-audit",
       "name": "pqc-readiness-audit",
       "category": "playbooks",
@@ -5325,7 +7687,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/pqc-readiness-audit",
-      "digest": "sha256:a39e61d02277f4c7c1cbe6ff583b1aab2861007dc037f7740da4f93df7250ab5",
+      "digest": "sha256:531092080cd24f9d2c07969eff58724f13aa341e8269fa5d10d25f70b175d955",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -5389,7 +7751,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/pqc-tls-migrator",
-      "digest": "sha256:82912bc7b46da1ac900f648aa1aff6f3354e6663326ae6d8080365c38c88d70c",
+      "digest": "sha256:723116f5b758ca818f2bf121ea10bc8d99a60632ba3d8a078b6e41c223465d75",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -5462,7 +7824,7 @@
       "minFaberVersion": "v2.1.0",
       "tier": "verified",
       "path": "playbooks/pr-change-reviewer",
-      "digest": "sha256:ae3b4e9cd2fa9956ae8a267c363bd84938ba9fe607937bb37d98122779e679bb",
+      "digest": "sha256:649911daaaff6fb86dce9a5653cad42e1bfda354b6b93e0c6ada7ace8af54b97",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -5518,6 +7880,219 @@
       "fixturesDigest": "sha256:7f817916928c360c14e9a8d6465e7f929c6926655d5457cab3b011f7b0a4e186"
     },
     {
+      "id": "playbooks/prometheus-cardinality-bomb-fixer",
+      "name": "prometheus-cardinality-bomb-fixer",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Prometheus ServiceMonitor and PodMonitor Cardinality Fixer",
+      "description": "Audits Prometheus Operator ServiceMonitor and PodMonitor manifests for missing sampleLimit caps, overly aggressive scrape intervals, and unbounded high-cardinality labels, opening small HITL pull requests.",
+      "tags": [
+        "observability",
+        "prometheus",
+        "cardinality",
+        "servicemonitor",
+        "finops"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/prometheus-cardinality-bomb-fixer",
+      "digest": "sha256:6860d67b18d02fa1940734814ba9751ec99143400fb7c655e443e4e62d1ba348",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/prometheus-cardinality-bomb-fixer:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-prometheus-cardinality-bomb-fixer-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:d0bac7bd81e6379a71493449ff96a2e730be48e8a0155283f5e21ec4b1a62a84"
+    },
+    {
+      "id": "playbooks/rabbitmq-cluster-operator-hygiene",
+      "name": "rabbitmq-cluster-operator-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "RabbitMQ Cluster Operator Quorum and Watermark Hygiene",
+      "description": "Audits RabbitmqCluster manifests for missing vm_memory_high_watermark, disk_free_limit floors, and cluster_partition_handling settings, opening small HITL GitOps pull requests.",
+      "tags": [
+        "messaging",
+        "rabbitmq",
+        "amqp",
+        "quorum",
+        "stateful"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/rabbitmq-cluster-operator-hygiene",
+      "digest": "sha256:a44c2f4f46211aaea4a81c683b84b61fccf46e89946282e6ce88605f2e5bd657",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/rabbitmq-cluster-operator-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-rabbitmq-cluster-operator-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:7ea6d9fdca85963fb55a31c180495741bc4b00237da297e710495a50ef39b137"
+    },
+    {
+      "id": "playbooks/rancher-rke2-fleet-hygiene",
+      "name": "rancher-rke2-fleet-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Rancher RKE2 and Fleet GitRepo Drift Hygiene",
+      "description": "Audits Rancher Fleet fleet.cattle.io/v1alpha1 GitRepo manifests for missing drift correction, unbounded pollingInterval, and unpinned branch targeting, opening small HITL GitOps pull requests.",
+      "tags": [
+        "rancher",
+        "rke2",
+        "fleet",
+        "gitops",
+        "multi-cluster"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/rancher-rke2-fleet-hygiene",
+      "digest": "sha256:22fbe090c0ca85b35b4b582b8ccc84ef38b381d55891709f8061c8a4763ae310",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/rancher-rke2-fleet-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-rancher-rke2-fleet-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:ae439581a058d63b5da6bad5de1d256901d0b9b7486ea9fb8fa0b06f52053ca8"
+    },
+    {
       "id": "playbooks/redis-valkey-memory-eviction-triage",
       "name": "redis-valkey-memory-eviction-triage",
       "category": "playbooks",
@@ -5538,7 +8113,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/redis-valkey-memory-eviction-triage",
-      "digest": "sha256:1e0bf91117c63261b095991dbcbf5841752bba130988e81718964cb020aaf79c",
+      "digest": "sha256:d9580bd1ff1745402e24a373ca37fac1954c9ba88bc45512b155cd99871be5a4",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -5590,6 +8165,78 @@
       "fixturesDigest": "sha256:24f26fee0ea1b43ef2933c5a04bb59fd525c79d169e32d36b2e3282d115ac450"
     },
     {
+      "id": "playbooks/sbom-cve-dependency-patcher",
+      "name": "sbom-cve-dependency-patcher",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "SBOM and Application Dependency CVE Patcher",
+      "description": "Turns Critical and High Trivy VulnerabilityReport findings with available upstream fixes into minimal dependency manifest bump pull requests across Go, Node, Python, Rust, and Java application repositories.",
+      "tags": [
+        "security",
+        "sbom",
+        "cve",
+        "trivy",
+        "dependencies",
+        "app"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/sbom-cve-dependency-patcher",
+      "digest": "sha256:849a7da0331469b6d338e537779d3a22d00dc24cc29321a03fdef903ce37987e",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/sbom-cve-dependency-patcher:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-sbom-cve-dependency-patcher-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:79b41863457e9dd9668e13d2a2840d5bf6fd7938d878434d1bdd41626ed97bb9"
+    },
+    {
       "id": "playbooks/scaleway-kapsule-kosmos-hardening",
       "name": "scaleway-kapsule-kosmos-hardening",
       "category": "playbooks",
@@ -5611,7 +8258,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/scaleway-kapsule-kosmos-hardening",
-      "digest": "sha256:8b331046d87656ff6ad171669eba3b46fc4a710547f11db23f8b5271f3189872",
+      "digest": "sha256:2279d278b8e05fef0b1650f38c1fa8a69d089c7b92d5adbf6ad1c09d5de2d048",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -5661,6 +8308,274 @@
         "regression_bad_diff"
       ],
       "fixturesDigest": "sha256:da9842301b353978a8479dfa7b08450ebfc4c8249b04774c90f8979396934cd6"
+    },
+    {
+      "id": "playbooks/secret-leak-git-history-triage",
+      "name": "secret-leak-git-history-triage",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Secret Leak and Credential Exposure Triage",
+      "description": "Read-only security audit that correlates credential scanner alerts, ConfigMap plaintext credential smells, and deployment env vars without ever reading Kubernetes Secrets, posting an actionable rotation brief.",
+      "tags": [
+        "security",
+        "secrets",
+        "leak-triage",
+        "git",
+        "read-only"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/secret-leak-git-history-triage",
+      "digest": "sha256:f6aceb5f13aa67ed2774792202fd4bbfb0fb25f12aadb1a39dbea3dfa4e87edf",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/secret-leak-git-history-triage:2",
+      "safety": {
+        "ceiling": "Auto",
+        "defaultTrust": "Observe",
+        "rollbackStrategy": "read-only",
+        "actions": [
+          {
+            "name": "post-brief",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ]
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:ab3b5089ba1e0d0b6afe928596db358411911218ccc105c5ce13e6b96c0db54a"
+    },
+    {
+      "id": "playbooks/slo-error-budget-burn-triage",
+      "name": "slo-error-budget-burn-triage",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "SLO Multi-Window Error Budget Burn Triage",
+      "description": "Read-only SRE triage that correlates fast and slow SLO error-budget burn alerts with recent Deployment rollouts, pod restarts, and Prometheus latency or 5xx metrics.",
+      "tags": [
+        "sre",
+        "slo",
+        "error-budget",
+        "prometheus",
+        "read-only"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/slo-error-budget-burn-triage",
+      "digest": "sha256:e7ff2be8b326bc00d0f7c237884717d7e860b183eaa5af8f7138077870f7b3e1",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "prometheus",
+          "slack"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/slo-error-budget-burn-triage:2",
+      "safety": {
+        "ceiling": "Auto",
+        "defaultTrust": "Observe",
+        "rollbackStrategy": "read-only",
+        "actions": [
+          {
+            "name": "post-brief",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm",
+          "prometheus"
+        ]
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:62486b23bee627ae8c2f04a98cc1cb4504b9df6e6008d2d6d7c9bedebdd91052"
+    },
+    {
+      "id": "playbooks/supply-chain-cosign-admission-audit",
+      "name": "supply-chain-cosign-admission-audit",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Supply Chain Cosign Image Signature Admission Audit",
+      "description": "Audits Kubernetes deployments and Kyverno verifyImages policies for unpinned mutable tags and missing keyless Cosign OIDC verification rules, opening validated HITL pull requests.",
+      "tags": [
+        "security",
+        "supply-chain",
+        "cosign",
+        "sigstore",
+        "kyverno"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/supply-chain-cosign-admission-audit",
+      "digest": "sha256:8af17d10bf9661137c5d462c1405286eca68ce8b5a58dc3b4789aa88b6f9254c",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/supply-chain-cosign-admission-audit:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-supply-chain-cosign-admission-audit-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:a65e502a2c83335d34aa79fa060171c59f469ef3e9780128f465bc480058eee8"
+    },
+    {
+      "id": "playbooks/velero-backup-restore-hygiene",
+      "name": "velero-backup-restore-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Velero Backup Schedule and Storage Location Hygiene",
+      "description": "Audits Velero Schedule, Backup, and BackupStorageLocation manifests for paused schedules, missing TTL retention windows, and disabled CSI snapshot flags, opening small HITL pull requests.",
+      "tags": [
+        "backup",
+        "velero",
+        "dr",
+        "disaster-recovery",
+        "storage"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/velero-backup-restore-hygiene",
+      "digest": "sha256:509424795129509fdc280ad709aa9291be5fb04a95e756b03188123f1cd15877",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/velero-backup-restore-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-velero-backup-restore-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:80a156a8c46dd9104fc6a7c645fb6bd99a3792dfbb883c93112e3345ec6067f1"
     },
     {
       "id": "playbooks/vllm-gpu-inference-rightsizer",
@@ -5727,6 +8642,148 @@
       "fixturesDigest": "sha256:a71dadfac52a17e7459252e8869d300254de41f3c2b53bb96a1927615c069580"
     },
     {
+      "id": "playbooks/vpa-hpa-conflict-rightsizer",
+      "name": "vpa-hpa-conflict-rightsizer",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "VPA and HPA Autoscaling Conflict Resolver",
+      "description": "Detects workloads targeted simultaneously by HorizontalPodAutoscaler and mutating VerticalPodAutoscaler on CPU or memory metrics, opening small HITL pull requests to eliminate autoscaling thrash.",
+      "tags": [
+        "autoscaling",
+        "vpa",
+        "hpa",
+        "finops",
+        "reliability"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/vpa-hpa-conflict-rightsizer",
+      "digest": "sha256:2905f749bfa1c98c3db747e82dd601e80a7557a695fdc3e7195e71e323d9f53a",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/vpa-hpa-conflict-rightsizer:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-vpa-hpa-conflict-rightsizer-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:9b75b4f2cc6321ddcc77e4759b31088022b6993b1837c006aecc20ac784bd337"
+    },
+    {
+      "id": "playbooks/vultr-vke-loadbalancer-storage-hygiene",
+      "name": "vultr-vke-loadbalancer-storage-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Vultr VKE LoadBalancer and Block Storage CSI Hygiene",
+      "description": "Hardens Vultr Kubernetes Engine LoadBalancer Services with Proxy Protocol and explicit health checks, and enforces volume expansion on Vultr Block Storage CSI StorageClasses.",
+      "tags": [
+        "vultr",
+        "vke",
+        "loadbalancer",
+        "csi",
+        "cloud"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/vultr-vke-loadbalancer-storage-hygiene",
+      "digest": "sha256:105e43a81b7768505d9bca1f89b8cd8dd119820450123891d08681bd310951e1",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/vultr-vke-loadbalancer-storage-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-vultr-vke-loadbalancer-storage-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:f1fd4d0b0fc01ad4389435e6b26aff096c643beed523efd0f4b33a841b3a773e"
+    },
+    {
       "id": "signatures/alibaba-ack-rrsa-sts-denied",
       "name": "alibaba-ack-rrsa-sts-denied",
       "category": "signatures",
@@ -5780,6 +8837,37 @@
       "tier": "verified",
       "path": "signatures/alibaba-ack-terway-eni-exhausted",
       "digest": "sha256:dc50a4bdacfcdda1e22e6913fe8f5011ecf901e4ba892a294a1c7fecca4efc36",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "loki",
+        "prometheus"
+      ]
+    },
+    {
+      "id": "signatures/argo-rollouts-canary-aborted",
+      "name": "argo-rollouts-canary-aborted",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "Argo Rollouts Canary Analysis Failed and Aborted",
+      "description": "Matches Argo Rollouts AnalysisRun metric failures, RolloutDegraded status conditions, and automated canary abort events.",
+      "tags": [
+        "argo-rollouts",
+        "canary",
+        "progressive-delivery",
+        "cd"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/argo-rollouts-canary-aborted",
+      "digest": "sha256:1136fef3ca8bfe7c041faacd9a60a517a80c4a16e39143b661c0687061336bc4",
       "files": [
         "README.md",
         "pack.yaml",
@@ -5983,6 +9071,38 @@
       ]
     },
     {
+      "id": "signatures/ceph-osd-nearfull-degraded",
+      "name": "ceph-osd-nearfull-degraded",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "Rook-Ceph OSD Nearfull and Degraded Placement Groups",
+      "description": "Matches Rook-Ceph HEALTH_WARN and HEALTH_ERR conditions for OSD_NEARFULL, OSD_FULL, PG_DEGRADED, and mon quorum loss.",
+      "tags": [
+        "storage",
+        "ceph",
+        "rook",
+        "osd",
+        "stateful"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/ceph-osd-nearfull-degraded",
+      "digest": "sha256:eb3cad49223c3e8889cf2f32f764d10280be83a23f2745ff70420959f70303e9",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "prometheus",
+        "loki"
+      ]
+    },
+    {
       "id": "signatures/cilium-hubble-drops",
       "name": "cilium-hubble-drops",
       "category": "signatures",
@@ -6014,6 +9134,38 @@
       ]
     },
     {
+      "id": "signatures/coredns-servfail-conntrack-full",
+      "name": "coredns-servfail-conntrack-full",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "CoreDNS SERVFAIL and Node Conntrack Table Exhaustion",
+      "description": "Matches CoreDNS upstream SERVFAIL and i/o timeout bursts alongside kernel nf_conntrack table full packet drops on Kubernetes nodes.",
+      "tags": [
+        "dns",
+        "coredns",
+        "conntrack",
+        "networking",
+        "latency"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/coredns-servfail-conntrack-full",
+      "digest": "sha256:a67cb372175970899db4b483b1a2e00d79d3185824f4452820c032cd2ab2698c",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "loki",
+        "prometheus"
+      ]
+    },
+    {
       "id": "signatures/crossplane-managed-resource-sync-fail",
       "name": "crossplane-managed-resource-sync-fail",
       "category": "signatures",
@@ -6041,6 +9193,70 @@
       "signatureSources": [
         "kubernetes",
         "loki"
+      ]
+    },
+    {
+      "id": "signatures/envoy-gateway-upstream-reset",
+      "name": "envoy-gateway-upstream-reset",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "Envoy Gateway Upstream Reset and 503 Overflow",
+      "description": "Matches Envoy Gateway proxy access log response flags URX, UF, UO, and UH indicating upstream connection resets, circuit breaker overflows, or missing healthy endpoints.",
+      "tags": [
+        "envoy-gateway",
+        "gateway-api",
+        "networking",
+        "503",
+        "edge"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/envoy-gateway-upstream-reset",
+      "digest": "sha256:d2257707c81c02807096ec37ad0e74fd7252908618d3a0f68d717415fb97e2e6",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "loki",
+        "prometheus"
+      ]
+    },
+    {
+      "id": "signatures/falco-container-escape-syscall",
+      "name": "falco-container-escape-syscall",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "Falco and Tetragon Container Escape Syscall Alert",
+      "description": "Matches Falco and Tetragon kernel runtime alerts for container namespace escapes, privileged mount attempts, and unexpected host binary execution.",
+      "tags": [
+        "security",
+        "runtime",
+        "falco",
+        "tetragon",
+        "ebpf"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/falco-container-escape-syscall",
+      "digest": "sha256:6738bf5a782bbdc1624129589925bddfd97ed60541f8c4952af6ae9c9a0ec007",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "tetragon",
+        "loki",
+        "kubernetes"
       ]
     },
     {
@@ -6230,6 +9446,69 @@
       ]
     },
     {
+      "id": "signatures/hpa-unable-to-compute-metrics",
+      "name": "hpa-unable-to-compute-metrics",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "HorizontalPodAutoscaler Unable to Compute Metrics",
+      "description": "Matches Kubernetes HorizontalPodAutoscaler FailedGetResourceMetric, FailedGetExternalMetric, and missing container resource request conditions.",
+      "tags": [
+        "autoscaling",
+        "hpa",
+        "metrics",
+        "sre",
+        "kubernetes"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/hpa-unable-to-compute-metrics",
+      "digest": "sha256:84c8e6ffffddcb1c7f9ce371a64b5c1d2dd240e32fb08861756d99c2ddbf4e1a",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "prometheus"
+      ]
+    },
+    {
+      "id": "signatures/image-pull-signature-rejected",
+      "name": "image-pull-signature-rejected",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "Container Image Cosign Signature Verification Rejected",
+      "description": "Matches admission controller and registry verification errors where an unsigned or untrusted container image fails Cosign, Sigstore, or Binary Authorization checks.",
+      "tags": [
+        "security",
+        "supply-chain",
+        "cosign",
+        "sigstore",
+        "admission"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/image-pull-signature-rejected",
+      "digest": "sha256:34cad64920b7949e6b046976876f793f164efd35c775e3e3a3c96443f7b073f3",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "loki",
+        "victorialogs"
+      ]
+    },
+    {
       "id": "signatures/k8s-oom-crashloop",
       "name": "k8s-oom-crashloop",
       "category": "signatures",
@@ -6262,6 +9541,37 @@
       ]
     },
     {
+      "id": "signatures/kyverno-admission-blocked",
+      "name": "kyverno-admission-blocked",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "Kyverno Admission Policy Blocked Workload",
+      "description": "Matches Kyverno validating webhook denials blocking pods or deployments that violate Pod Security Standards, image verification, or disallow-privileged policies.",
+      "tags": [
+        "security",
+        "kyverno",
+        "admission",
+        "policy",
+        "compliance"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/kyverno-admission-blocked",
+      "digest": "sha256:44e3316352f289a2e4ee79b024b7ad2e364a7e30a37c147b410c87beb0d412a3",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "loki"
+      ]
+    },
+    {
       "id": "signatures/multicloud-csi-volume-attach-stuck",
       "name": "multicloud-csi-volume-attach-stuck",
       "category": "signatures",
@@ -6291,6 +9601,196 @@
         "kubernetes",
         "loki",
         "prometheus"
+      ]
+    },
+    {
+      "id": "signatures/openshift-scc-admission-denied",
+      "name": "openshift-scc-admission-denied",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "OpenShift SecurityContextConstraints Admission Denied",
+      "description": "Matches OpenShift SCC admission denials where pods specify hardcoded root UIDs, disallowed capabilities, or hostPath mounts rejected by restricted-v2.",
+      "tags": [
+        "openshift",
+        "ocp",
+        "scc",
+        "security",
+        "admission"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/openshift-scc-admission-denied",
+      "digest": "sha256:3912c293de18f3b716fda005c86611b19e4de65c643b69f76694287d5b5c6c59",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "loki"
+      ]
+    },
+    {
+      "id": "signatures/otel-collector-queue-dropped",
+      "name": "otel-collector-queue-dropped",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "OpenTelemetry Collector Queue Full and Dropped Telemetry",
+      "description": "Matches OpenTelemetry Collector sending_queue full rejections, memory_limiter refused data points, and exporter timeout drops.",
+      "tags": [
+        "observability",
+        "opentelemetry",
+        "otel",
+        "telemetry",
+        "backpressure"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/otel-collector-queue-dropped",
+      "digest": "sha256:2bfdef182c06d30cb0f90297a2e17a09ec791f3542c29c3ccda2150085c1185d",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "prometheus",
+        "loki"
+      ]
+    },
+    {
+      "id": "signatures/postgres-cnpg-wal-disk-full",
+      "name": "postgres-cnpg-wal-disk-full",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "CloudNativePG PostgreSQL WAL Disk Exhaustion",
+      "description": "Matches PostgreSQL and CloudNativePG WAL archive failures, pg_wal disk full panics, and barman-cloud backup backlog alerts.",
+      "tags": [
+        "postgres",
+        "cnpg",
+        "wal",
+        "database",
+        "storage"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/postgres-cnpg-wal-disk-full",
+      "digest": "sha256:4edfdf9576ce2e3384e3d1eebed2572f3f72bdbdcf3a03841b420980e8c563a0",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "loki",
+        "prometheus"
+      ]
+    },
+    {
+      "id": "signatures/prometheus-tsdb-oom-cardinality",
+      "name": "prometheus-tsdb-oom-cardinality",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "Prometheus TSDB OOM and High-Cardinality Sample Limit Failure",
+      "description": "Matches Prometheus scrape sample_limit rejections, head series explosion warnings, and TSDB WAL compaction OOMKill failures.",
+      "tags": [
+        "observability",
+        "prometheus",
+        "cardinality",
+        "tsdb",
+        "oom"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/prometheus-tsdb-oom-cardinality",
+      "digest": "sha256:81f15587c56ca359e90d7ba70290d9adc423901563a24c381527523454d383fc",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "prometheus",
+        "loki"
+      ]
+    },
+    {
+      "id": "signatures/rabbitmq-memory-alarm-blocked",
+      "name": "rabbitmq-memory-alarm-blocked",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "RabbitMQ Memory and Disk Resource Alarm Blocking Publishers",
+      "description": "Matches RabbitMQ vm_memory_high_watermark and disk_free_limit alarms that throttle or block AMQP message publishers.",
+      "tags": [
+        "rabbitmq",
+        "messaging",
+        "memory",
+        "alarm",
+        "amqp"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/rabbitmq-memory-alarm-blocked",
+      "digest": "sha256:2fd902aa63976c707e22dacd42544d3c19db9690ab4e45f77039458ba8ba7a13",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "loki",
+        "prometheus"
+      ]
+    },
+    {
+      "id": "signatures/rancher-fleet-bundle-err",
+      "name": "rancher-fleet-bundle-err",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "Rancher Fleet GitRepo and Bundle Sync Error",
+      "description": "Matches Rancher Fleet GitRepo Ready=False conditions, BundleDeployment Modified or ErrApplied errors, and Helm template failures across downstream RKE2 clusters.",
+      "tags": [
+        "rancher",
+        "rke2",
+        "fleet",
+        "gitops",
+        "multi-cluster"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/rancher-fleet-bundle-err",
+      "digest": "sha256:8692a8b0df005ba6d3068448f718db7bf5c73df0394cc71ac064e17daf01a4ae",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "loki"
       ]
     },
     {

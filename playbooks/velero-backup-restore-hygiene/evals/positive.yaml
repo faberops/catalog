@@ -1,0 +1,88 @@
+name: velero-backup-restore-hygiene-positive
+description: A Velero Schedule omits template.ttl and leaves CSI snapshotMoveData unset, so the Playbook adds 720h TTL in
+  a HITL PR
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: velero.io/v1
+    kind: Schedule
+    metadata:
+      name: prod-daily
+      namespace: velero
+    spec:
+      schedule: 0 3 * * *
+      template:
+        includedNamespaces:
+        - payments
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c103000000000701
+  files:
+    kubernetes/platform/velero/schedule-prod-daily.yaml: |
+      apiVersion: velero.io/v1
+      kind: Schedule
+      metadata:
+        name: prod-daily
+        namespace: velero
+      spec:
+        schedule: "0 3 * * *"
+        template:
+          includedNamespaces:
+            - payments
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: velero.io
+      version: v1
+      resource: schedules
+      namespace: velero
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/platform/velero/schedule-prod-daily.yaml
+      content: |
+        apiVersion: velero.io/v1
+        kind: Schedule
+        metadata:
+          name: prod-daily
+          namespace: velero
+        spec:
+          schedule: "0 3 * * *"
+          template:
+            includedNamespaces:
+              - payments
+            ttl: 720h0m0s
+            snapshotVolumes: true
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'dr(velero): enforce 30-day TTL and volume snapshots on prod-daily schedule'
+      summary: 'Added 720h0m0s TTL and explicit snapshotVolumes: true to velero/prod-daily Schedule.'
+      changedFiles:
+      - kubernetes/platform/velero/schedule-prod-daily.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-velero-backup-restore-hygiene-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

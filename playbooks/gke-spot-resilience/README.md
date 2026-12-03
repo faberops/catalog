@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `apps,workers` | Comma-separated namespaces containing GKE Spot workloads |
 | `terminationGracePeriodSeconds` | `25` | Graceful termination window aligned with GKE Spot 30-second preemption notice |
 | `minAvailablePercent` | `50%` | Default PodDisruptionBudget minAvailable for replicated Spot Deployments |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

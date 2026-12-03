@@ -1,0 +1,26 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: coredns-servfail-conntrack-full
+  category: signatures
+  version: 2.0.0
+  title: CoreDNS SERVFAIL and Node Conntrack Table Exhaustion
+  description: Matches CoreDNS upstream SERVFAIL and i/o timeout bursts alongside kernel nf_conntrack table full packet drops
+    on Kubernetes nodes.
+  tags:
+  - dns
+  - coredns
+  - conntrack
+  - networking
+  - latency
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  signature:
+    file: signature.yaml
+    sources:
+    - kubernetes
+    - loki
+    - prometheus

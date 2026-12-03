@@ -1,0 +1,86 @@
+name: grafana-dashboard-drift-syncer-positive
+description: A Grafana dashboard ConfigMap is missing grafana_dashboard label and grafana_folder annotation, so the Playbook
+  fixes it in a HITL PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: dashboard-checkout-slo
+      namespace: monitoring
+      labels:
+        app: checkout
+    data:
+      checkout-slo.json: '{"title":"Checkout SLO"}'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c102000000000601
+  files:
+    kubernetes/apps/monitoring/dashboards/checkout-slo.yaml: |
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: dashboard-checkout-slo
+        namespace: monitoring
+        labels:
+          app: checkout
+      data:
+        checkout-slo.json: '{"title":"Checkout SLO"}'
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: configmaps
+      namespace: monitoring
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/monitoring/dashboards/checkout-slo.yaml
+      content: |
+        apiVersion: v1
+        kind: ConfigMap
+        metadata:
+          name: dashboard-checkout-slo
+          namespace: monitoring
+          labels:
+            app: checkout
+            grafana_dashboard: "1"
+          annotations:
+            grafana_folder: Payments
+        data:
+          checkout-slo.json: '{"title":"Checkout SLO"}'
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'observability(grafana): add sidecar label and folder annotation to checkout-slo dashboard'
+      summary: Added grafana_dashboard discovery label and Payments folder annotation to monitoring/dashboard-checkout-slo.
+      changedFiles:
+      - kubernetes/apps/monitoring/dashboards/checkout-slo.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-grafana-dashboard-drift-syncer-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

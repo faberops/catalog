@@ -1,0 +1,46 @@
+name: linode-akamai-lke-hygiene-negative-noop
+description: LKE LoadBalancer Service already sets Proxy Protocol v2 and throttle annotations, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: envoy-lke
+      namespace: ingress
+      annotations:
+        service.beta.kubernetes.io/linode-loadbalancer-proxy-protocol: v2
+        service.beta.kubernetes.io/linode-loadbalancer-throttle: '20'
+    spec:
+      type: LoadBalancer
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: services
+      namespace: ingress
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All Akamai LKE LoadBalancer Services and CSI StorageClasses satisfy hygiene baselines.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

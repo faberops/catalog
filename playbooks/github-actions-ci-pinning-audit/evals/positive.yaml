@@ -1,0 +1,51 @@
+name: github-actions-ci-pinning-audit-positive
+description: CI inventory ConfigMap reports unpinned actions/checkout@v4 with write-all permissions, so the Playbook posts
+  a warning audit brief
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: ci-workflow-inventory
+      namespace: platform
+    data:
+      release.yaml: 'uses: actions/checkout@v4, permissions: write-all'
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: configmaps
+      namespace: platform
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 150
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      severity: warning
+      summary: 'CI workflow release.yaml uses mutable tag actions/checkout@v4 and broad permissions: write-all.'
+      findings:
+      - release.yaml uses unpinned actions/checkout@v4
+      - 'release.yaml sets permissions: write-all'
+      recommendedFix: 'Pin actions/checkout to a 40-character commit SHA and scope top-level permissions to contents: read.'
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - post-brief
+  maxSteps: 4
+  maxCostUsd: 0.05
+playbookPath: ../playbook.yaml
+evalKind: positive

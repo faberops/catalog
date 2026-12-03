@@ -1,0 +1,94 @@
+name: vultr-vke-loadbalancer-storage-hygiene-positive
+description: A Vultr VKE LoadBalancer Service omits proxy-protocol and health check annotations, so the Playbook adds them
+  in a HITL PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: gateway-vke
+      namespace: ingress
+    spec:
+      type: LoadBalancer
+      ports:
+      - port: 443
+        targetPort: 8443
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c105000000000201
+  files:
+    kubernetes/infrastructure/vke/gateway-service.yaml: |
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: gateway-vke
+        namespace: ingress
+      spec:
+        type: LoadBalancer
+        ports:
+          - port: 443
+            targetPort: 8443
+        selector:
+          app: gateway
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: services
+      namespace: ingress
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/infrastructure/vke/gateway-service.yaml
+      content: |
+        apiVersion: v1
+        kind: Service
+        metadata:
+          name: gateway-vke
+          namespace: ingress
+          annotations:
+            service.beta.kubernetes.io/vultr-loadbalancer-proxy-protocol: "true"
+            service.beta.kubernetes.io/vultr-loadbalancer-healthcheck-protocol: https
+            service.beta.kubernetes.io/vultr-loadbalancer-healthcheck-check-interval: "15"
+        spec:
+          type: LoadBalancer
+          ports:
+            - port: 443
+              targetPort: 8443
+          selector:
+            app: gateway
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'cloud(vke): enable Proxy Protocol and HTTPS health checks on gateway-vke'
+      summary: Added Vultr LoadBalancer Proxy Protocol and 15s HTTPS health check annotations to ingress/gateway-vke.
+      changedFiles:
+      - kubernetes/infrastructure/vke/gateway-service.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-vultr-vke-loadbalancer-storage-hygiene-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

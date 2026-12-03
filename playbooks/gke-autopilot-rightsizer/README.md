@@ -25,6 +25,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `defaultComputeClass` | `Balanced` | Default GKE Autopilot compute class (Balanced, Scale-Out, Performance, or Autopilot-Spot) |
 | `memoryHeadroomPercent` | `25` | Minimum headroom added above peak observed container working-set memory |
 | `minCpuMillicores` | `250` | Floor CPU request aligned with GKE Autopilot billing minimums |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

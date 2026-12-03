@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `databases,platform` | Comma-separated namespaces running CloudNativePG Clusters |
 | `backupSchedule` | `0 0 2 * * *` | Default 6-field cron schedule for CloudNativePG ScheduledBackup |
 | `retentionPolicy` | `14d` | Minimum WAL and base-backup retention window |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

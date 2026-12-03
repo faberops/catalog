@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `apps,batch` | Comma-separated namespaces running ECI virtual-kubelet burst workloads |
 | `defaultEciSpec` | `ecs.c7.large,ecs.g7.large` | Comma-separated ECI instance families for k8s.aliyun.com/eci-use-specs fallback |
 | `enableImageCache` | `true` | Enable k8s.aliyun.com/eci-image-cache auto annotation for faster ECI cold starts |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

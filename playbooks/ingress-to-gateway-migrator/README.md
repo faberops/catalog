@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetGatewayName` | `external-https` | Gateway metadata.name referenced in HTTPRoute spec.parentRefs |
 | `targetGatewayNamespace` | `edge` | Namespace of the target Gateway resource |
 | `targetNamespaces` | `apps,default` | Comma-separated namespaces to scan for legacy Ingress manifests |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 

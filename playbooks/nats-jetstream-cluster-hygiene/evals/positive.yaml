@@ -1,0 +1,85 @@
+name: nats-jetstream-cluster-hygiene-positive
+description: NATS JetStream ConfigMap enables jetstream without max_mem or max_file bounds, so the Playbook adds explicit
+  limits in a HITL PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: nats-config
+      namespace: messaging
+    data:
+      nats.conf: "jetstream {\n  store_dir: /data/jetstream\n}\n"
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c103000000000601
+  files:
+    kubernetes/apps/messaging/nats/configmap.yaml: |
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: nats-config
+        namespace: messaging
+      data:
+        nats.conf: |
+          jetstream {
+            store_dir: /data/jetstream
+          }
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: configmaps
+      namespace: messaging
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/messaging/nats/configmap.yaml
+      content: |
+        apiVersion: v1
+        kind: ConfigMap
+        metadata:
+          name: nats-config
+          namespace: messaging
+        data:
+          nats.conf: |
+            jetstream {
+              store_dir: /data/jetstream
+              max_mem: 1Gi
+              max_file: 20Gi
+            }
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'messaging(nats): bound JetStream max_mem and max_file limits'
+      summary: Added explicit JetStream max_mem 1Gi and max_file 20Gi bounds to messaging/nats-config.
+      changedFiles:
+      - kubernetes/apps/messaging/nats/configmap.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-nats-jetstream-cluster-hygiene-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

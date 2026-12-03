@@ -24,6 +24,7 @@ Configure these optional values under `spec.parameters` on the `Automation` reso
 | `targetNamespaces` | `staging,dev` | Comma-separated non-production namespaces eligible for Azure disk and LoadBalancer rightsizing |
 | `nonProdStorageSku` | `StandardSSD_LRS` | Cost-effective Azure Disk CSI skuName recommended for non-production StorageClasses |
 | `optOutAnnotation` | `faberops.dev/skip-cost-reap` | Annotation opting any StorageClass, PVC, or Service out of automated cost optimization |
+| `repoLayout` | `auto` | Repository layout detection mode (auto, flux, argocd, kustomize, helm, or home-ops) |
 
 ## Install
 
