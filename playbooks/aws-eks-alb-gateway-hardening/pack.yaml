@@ -1,0 +1,112 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: aws-eks-alb-gateway-hardening
+  category: playbooks
+  version: 2.0.0
+  title: AWS Load Balancer Controller ALB Hardener
+  description: Audits AWS Load Balancer Controller Ingress and TargetGroupBinding resources for weak TLS policies, missing
+    WAFv2 ACL attachment, insecure HTTP listeners without SSL redirect, and missing deregistration delay tuning, opening small
+    HITL GitOps pull requests.
+  tags:
+  - aws
+  - eks
+  - alb
+  - ingress
+  - waf
+  - tls
+  - security
+  - networking
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - slack
+    validators:
+    - security
+  safety:
+    ceiling: HITL
+    defaultTrust: HITL
+    rollback:
+      strategy: revert-pr
+      verificationWindow: 30m
+      description: Every ALB Ingress hardening change lands as a small pull request gated by human approval in Proba. If Ingress
+        addresses disappear or backend Deployments fail readiness within 30 minutes of merge, Faber opens a revert PR and
+        demotes trust.
+    actions:
+    - name: open-aws-eks-alb-gateway-hardening-pr
+      kind: open_pr
+      ceiling: HITL
+      blastRadius:
+        paths:
+        - kubernetes/**
+        - clusters/**
+        - apps/**
+        - deploy/**
+        - manifests/**
+        - k8s/**
+        - charts/**
+        maxFiles: 3
+        maxLines: 60
+      rollback:
+        verificationWindow: 30m
+        onFailure: rollback_and_demote
+        postCheck:
+          name: alb-ingresses-provisioned
+          kubernetes:
+            apiVersion: networking.k8s.io/v1
+            kind: Ingress
+            passWhen: items.all(i, !has(i.status) || !has(i.status.loadBalancer) || (has(i.status.loadBalancer.ingress) &&
+              size(i.status.loadBalancer.ingress) > 0))
+    - name: notify-owners
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      k8sReadScopes:
+      - apiGroups:
+        - ''
+        resources:
+        - services
+        - events
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - networking.k8s.io
+        resources:
+        - ingresses
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - elbv2.k8s.aws
+        resources:
+        - targetgroupbindings
+        - ingressclassparams
+        verbs:
+        - get
+        - list
+      validator:
+        required: true
+        variant: security
+        profiles:
+        - kubeconform
+  evals:
+  - kind: positive
+    file: evals/positive.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml

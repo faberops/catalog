@@ -1,0 +1,27 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: alibaba-ack-rrsa-sts-denied
+  category: signatures
+  version: 2.0.0
+  title: Alibaba Cloud ACK RRSA OIDC STS Token Denials
+  description: Matches Alibaba Cloud RAM Roles for Service Accounts (RRSA) AssumeRoleWithOIDC 403 denials, OIDC issuer mismatch
+    errors, and missing projected service account token mounts.
+  tags:
+  - alibaba
+  - ack
+  - rrsa
+  - ram
+  - oidc
+  - iam
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  signature:
+    file: signature.yaml
+    sources:
+    - kubernetes
+    - loki
+    - victorialogs

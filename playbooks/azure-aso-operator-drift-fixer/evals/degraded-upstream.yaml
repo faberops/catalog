@@ -1,0 +1,49 @@
+name: azure-aso-operator-drift-fixer-degraded-upstream
+description: An ASO FlexibleServer fails reconciliation with AuthorizationFailed RBAC denial, so the Playbook notifies operators
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: dbforpostgresql.azure.com/v1api20221201
+    kind: FlexibleServer
+    metadata:
+      name: billing-pg
+      namespace: platform
+    status:
+      conditions:
+      - type: Ready
+        status: 'False'
+        message: AuthorizationFailed on Microsoft.DBforPostgreSQL
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: dbforpostgresql.azure.com
+      version: v1api20221201
+      resource: flexibleservers
+      namespace: platform
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: ASO managed identity lacks AuthorizationFailed permission for Microsoft.DBforPostgreSQL
+      summary: Escalated ASO RBAC AuthorizationFailed error on platform/billing-pg to platform owners.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

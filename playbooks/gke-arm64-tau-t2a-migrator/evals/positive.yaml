@@ -1,0 +1,120 @@
+name: gke-arm64-tau-t2a-migrator-positive
+description: A multi-arch verified stateless Deployment still runs on x86_64 while Arm64 nodes are Ready, so the Playbook
+  opens a validated HITL PR targeting arm64
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: Node
+    metadata:
+      name: gke-c4a-pool-1
+      labels:
+        kubernetes.io/arch: arm64
+    status:
+      conditions:
+      - type: Ready
+        status: 'True'
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: search-api
+      namespace: apps
+      annotations:
+        faberops.dev/multiarch-verified: 'true'
+    spec:
+      replicas: 2
+    status:
+      readyReplicas: 2
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: f5a2b3c400000301
+  files:
+    kubernetes/apps/search/deployment.yaml: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: search-api
+        namespace: apps
+        annotations:
+          faberops.dev/multiarch-verified: "true"
+      spec:
+        replicas: 2
+        selector:
+          matchLabels: {app: search-api}
+        template:
+          metadata:
+            labels: {app: search-api}
+          spec:
+            containers:
+              - name: api
+                image: europe-docker.pkg.dev/demo/apps/search-api:3.1.0
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: deployments
+      namespace: apps
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/search/deployment.yaml
+      content: |
+        apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: search-api
+          namespace: apps
+          annotations:
+            faberops.dev/multiarch-verified: "true"
+        spec:
+          replicas: 2
+          selector:
+            matchLabels: {app: search-api}
+          template:
+            metadata:
+              labels: {app: search-api}
+            spec:
+              nodeSelector:
+                kubernetes.io/arch: arm64
+              tolerations:
+                - key: kubernetes.io/arch
+                  operator: Equal
+                  value: arm64
+                  effect: NoSchedule
+              containers:
+                - name: api
+                  image: europe-docker.pkg.dev/demo/apps/search-api:3.1.0
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'finops(gke): migrate multi-arch apps/search-api to GKE Arm64 pool'
+      summary: Added kubernetes.io/arch arm64 nodeSelector and toleration to multi-arch verified Deployment apps/search-api.
+      changedFiles:
+      - kubernetes/apps/search/deployment.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-gke-arm64-tau-t2a-migrator-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

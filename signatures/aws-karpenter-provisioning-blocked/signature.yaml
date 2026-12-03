@@ -1,0 +1,33 @@
+apiVersion: catalog.faberops.dev/v2
+kind: FailureSignature
+metadata:
+  name: aws-karpenter-provisioning-blocked
+spec:
+  description: Matches Karpenter NodePool limit exhaustion, EC2NodeClass subnet or security group discovery errors, and EC2
+    InsufficientInstanceCapacity launch failures on Amazon EKS.
+  sources:
+  - kubernetes
+  - loki
+  - prometheus
+  logPatterns:
+  - creating fleet.*InsufficientInstanceCapacity
+  - NodePool.*resource limit .* exceeded
+  - EC2NodeClass.*no subnets matched selector
+  - FailedScheduling.*no NodePool matched pod requirements
+  samples:
+    match:
+    - 'karpenter controller: creating fleet failed with InsufficientInstanceCapacity for m7g.xlarge'
+    - 'Warning Unschedulable: NodePool general resource limit cpu=100 exceeded'
+    - 'EC2NodeClass default not ready: no subnets matched selector karpenter.sh/discovery'
+    - 'FailedScheduling: no NodePool matched pod requirements for apps/worker-0'
+    noMatch:
+    - karpenter launched NodeClaim general-9k2a1 using instance type m7g.large
+    - NodePool general consolidated 1 underutilized node cleanly
+  kubernetes:
+  - apiVersion: karpenter.sh/v1
+    kind: NodeClaim
+    match: has(object.status) && has(object.status.conditions) && object.status.conditions.exists(c, c.type == "Ready" &&
+      c.status == "False")
+  queries:
+    loki: '{namespace="kube-system", app="karpenter"} |= "InsufficientInstanceCapacity" or |= "no subnets matched"'
+    promql: sum by (nodepool) (increase(karpenter_nodeclaims_disrupted_total[15m])) > 5

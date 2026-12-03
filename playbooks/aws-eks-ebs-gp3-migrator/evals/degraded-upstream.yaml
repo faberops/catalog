@@ -1,0 +1,47 @@
+name: aws-eks-ebs-gp3-migrator-degraded-upstream
+description: A PersistentVolumeClaim is stuck Pending due to CSI attachment issues, so the Playbook notifies operators instead
+  of opening a PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      name: data-db-0
+      namespace: apps
+    status:
+      phase: Pending
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: persistentvolumeclaims
+      namespace: apps
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: PersistentVolumeClaim apps/data-db-0 is stuck Pending
+      summary: Deferred EBS gp3 StorageClass migration until apps/data-db-0 binds cleanly.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

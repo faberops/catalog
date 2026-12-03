@@ -1,0 +1,98 @@
+name: alibaba-ack-acr-image-security-positive
+description: An ACK Deployment pulls a mutable tag over the public ACR endpoint, so the Playbook opens a validated HITL PR
+  pinning the VPC endpoint and immutable digest
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: checkout-api
+      namespace: apps
+    spec:
+      replicas: 2
+    status:
+      readyReplicas: 2
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c3a2b3c400000501
+  files:
+    kubernetes/apps/checkout/deployment.yaml: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: checkout-api
+        namespace: apps
+      spec:
+        replicas: 2
+        selector:
+          matchLabels: {app: checkout-api}
+        template:
+          metadata:
+            labels: {app: checkout-api}
+          spec:
+            containers:
+              - name: api
+                image: registry.eu-central-1.aliyuncs.com/example-org/checkout-api:2.3.0
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: deployments
+      namespace: apps
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 200
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/checkout/deployment.yaml
+      content: |
+        apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: checkout-api
+          namespace: apps
+        spec:
+          replicas: 2
+          selector:
+            matchLabels: {app: checkout-api}
+          template:
+            metadata:
+              labels: {app: checkout-api}
+            spec:
+              containers:
+                - name: api
+                  image: registry-vpc.eu-central-1.aliyuncs.com/example-org/checkout-api:2.3.0@sha256:1111111111111111111111111111111111111111111111111111111111111111
+                  imagePullPolicy: IfNotPresent
+- usage:
+    inputTokens: 2200
+    cachedTokens: 1100
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'security(ack): switch apps/checkout-api to private ACR VPC host and sha256 digest'
+      summary: Switched apps/checkout-api to private registry-vpc endpoint and pinned immutable sha256 digest.
+      changedFiles:
+      - kubernetes/apps/checkout/deployment.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-alibaba-ack-acr-image-security-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

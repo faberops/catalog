@@ -1,0 +1,85 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: alibaba-ack-upgrade-readiness
+  category: playbooks
+  version: 2.0.0
+  title: Alibaba Cloud ACK Pro Cluster Upgrade Readiness Auditor
+  description: Read-only audit ahead of Alibaba Cloud ACK Pro minor upgrades inspecting terway-eniip, csi-plugin, CoreDNS,
+    zero-disruption PodDisruptionBudgets, and blocking admission webhooks.
+  tags:
+  - alibaba
+  - ack
+  - upgrades
+  - terway
+  - readiness
+  - observe
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - slack
+  safety:
+    ceiling: Auto
+    defaultTrust: Observe
+    rollback:
+      strategy: read-only
+      description: Read-only Observe Playbook. Posts an ACK Pro upgrade readiness report to Slack and never opens pull requests
+        or mutates cluster state.
+    actions:
+    - name: post-brief
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      k8sReadScopes:
+      - apiGroups:
+        - ''
+        resources:
+        - nodes
+        - pods
+        - events
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - apps
+        resources:
+        - daemonsets
+        - deployments
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - policy
+        resources:
+        - poddisruptionbudgets
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - admissionregistration.k8s.io
+        resources:
+        - validatingwebhookconfigurations
+        - mutatingwebhookconfigurations
+        verbs:
+        - get
+        - list
+  evals:
+  - kind: positive
+    file: evals/positive.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml

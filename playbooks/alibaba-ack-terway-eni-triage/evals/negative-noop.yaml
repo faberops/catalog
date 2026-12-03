@@ -1,0 +1,41 @@
+name: alibaba-ack-terway-eni-triage-negative-noop
+description: All Terway PodNetworking manifests already span multiple zone vSwitches cleanly, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: network.alibabacloud.com/v1beta1
+    kind: PodNetworking
+    metadata:
+      name: apps-trunk
+    status:
+      status: Ready
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: network.alibabacloud.com
+      version: v1beta1
+      resource: podnetworkings
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All scanned ACK Terway PodNetworking resources already configure redundant multi-zone vSwitches.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

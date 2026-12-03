@@ -1,0 +1,101 @@
+name: aws-eks-karpenter-rightsizer-positive
+description: A Karpenter NodePool lacks consolidation budgets and CPU limits, so the Playbook opens a validated HITL PR adding
+  bounded disruption and limits
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: karpenter.sh/v1
+    kind: NodePool
+    metadata:
+      name: general
+    status:
+      conditions:
+      - type: Ready
+        status: 'True'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: e1a2b3c400000201
+  files:
+    kubernetes/clusters/eks-prod/karpenter/nodepool-general.yaml: |
+      apiVersion: karpenter.sh/v1
+      kind: NodePool
+      metadata:
+        name: general
+      spec:
+        template:
+          spec:
+            nodeClassRef:
+              group: karpenter.k8s.aws
+              kind: EC2NodeClass
+              name: default
+            requirements:
+              - key: karpenter.sh/capacity-type
+                operator: In
+                values: [on-demand]
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: karpenter.sh
+      version: v1
+      resource: nodepools
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/clusters/eks-prod/karpenter/nodepool-general.yaml
+      content: |
+        apiVersion: karpenter.sh/v1
+        kind: NodePool
+        metadata:
+          name: general
+        spec:
+          limits:
+            cpu: "200"
+          disruption:
+            consolidationPolicy: WhenEmptyOrUnderutilized
+            consolidateAfter: 5m
+            budgets:
+              - nodes: "10%"
+          template:
+            spec:
+              nodeClassRef:
+                group: karpenter.k8s.aws
+                kind: EC2NodeClass
+                name: default
+              requirements:
+                - key: karpenter.sh/capacity-type
+                  operator: In
+                  values: [spot, on-demand]
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'finops(eks): add Karpenter consolidation budget and CPU cap to general NodePool'
+      summary: Enabled WhenEmptyOrUnderutilized consolidation with 10% disruption cap, Spot fallback, and 200 CPU limit on
+        NodePool general.
+      changedFiles:
+      - kubernetes/clusters/eks-prod/karpenter/nodepool-general.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-aws-eks-karpenter-rightsizer-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

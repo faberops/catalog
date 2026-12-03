@@ -1,0 +1,47 @@
+name: aws-eks-vpc-cni-ip-exhaustion-degraded-upstream
+description: The aws-node DaemonSet has only 3 of 6 ready pods, so the Playbook notifies operators without opening a PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: DaemonSet
+    metadata:
+      name: aws-node
+      namespace: kube-system
+    status:
+      desiredNumberScheduled: 6
+      numberReady: 3
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: daemonsets
+      namespace: kube-system
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: DaemonSet kube-system/aws-node has 3/6 ready pods
+      summary: Deferred VPC CNI tuning until aws-node DaemonSet recovers across all nodes.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

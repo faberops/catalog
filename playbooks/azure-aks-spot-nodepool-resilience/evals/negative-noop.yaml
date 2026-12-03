@@ -1,0 +1,45 @@
+name: azure-aks-spot-nodepool-resilience-negative-noop
+description: All AKS Spot Deployments already configure 30s grace and zone topology spread, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: media-encoder
+      namespace: workers
+    spec:
+      replicas: 3
+    status:
+      readyReplicas: 3
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: deployments
+      namespace: workers
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All scanned AKS Spot workloads already enforce 30-second eviction grace and zone spread.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

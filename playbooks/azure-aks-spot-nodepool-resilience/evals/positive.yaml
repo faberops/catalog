@@ -1,0 +1,114 @@
+name: azure-aks-spot-nodepool-resilience-positive
+description: An AKS Spot Deployment hard-pins Spot with no terminationGracePeriodSeconds or zone spread, so the Playbook opens
+  a validated HITL PR hardening eviction resilience
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: media-encoder
+      namespace: workers
+    spec:
+      replicas: 3
+    status:
+      readyReplicas: 3
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a2b2c3d400000801
+  files:
+    kubernetes/apps/workers/media-encoder/deployment.yaml: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: media-encoder
+        namespace: workers
+      spec:
+        replicas: 3
+        selector:
+          matchLabels: {app: media-encoder}
+        template:
+          metadata:
+            labels: {app: media-encoder}
+          spec:
+            tolerations:
+              - key: kubernetes.azure.com/scalesetpriority
+                operator: Equal
+                value: spot
+                effect: NoSchedule
+            containers:
+              - name: encoder
+                image: mcr.microsoft.com/oss/example/encoder:1.4.0
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: deployments
+      namespace: workers
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/workers/media-encoder/deployment.yaml
+      content: |
+        apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: media-encoder
+          namespace: workers
+        spec:
+          replicas: 3
+          selector:
+            matchLabels: {app: media-encoder}
+          template:
+            metadata:
+              labels: {app: media-encoder}
+            spec:
+              terminationGracePeriodSeconds: 30
+              topologySpreadConstraints:
+                - maxSkew: 1
+                  topologyKey: topology.kubernetes.io/zone
+                  whenUnsatisfiable: ScheduleAnyway
+                  labelSelector:
+                    matchLabels: {app: media-encoder}
+              tolerations:
+                - key: kubernetes.azure.com/scalesetpriority
+                  operator: Equal
+                  value: spot
+                  effect: NoSchedule
+              containers:
+                - name: encoder
+                  image: mcr.microsoft.com/oss/example/encoder:1.4.0
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'reliability(aks): add 30s Spot eviction grace and zone spread to media-encoder'
+      summary: Added 30-second terminationGracePeriodSeconds and zone topologySpreadConstraints to AKS Spot Deployment workers/media-encoder.
+      changedFiles:
+      - kubernetes/apps/workers/media-encoder/deployment.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-azure-aks-spot-nodepool-resilience-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

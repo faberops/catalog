@@ -1,0 +1,46 @@
+name: hetzner-csi-volume-hygiene-degraded-upstream
+description: A Hetzner PVC is stuck Pending due to attach error, so the Playbook notifies operators
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      name: pg-data-0
+      namespace: apps
+    status:
+      phase: Pending
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: persistentvolumeclaims
+      namespace: apps
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: PersistentVolumeClaim apps/pg-data-0 is stuck Pending
+      summary: Deferred Hetzner CSI StorageClass update until apps/pg-data-0 binds cleanly.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

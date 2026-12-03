@@ -1,0 +1,48 @@
+name: multicloud-iac-drift-and-cost-audit-degraded-upstream
+description: The tofu-controller Deployment has 0 ready replicas, so the Playbook notifies operators
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: tofu-controller
+      namespace: flux-system
+    spec:
+      replicas: 1
+    status:
+      readyReplicas: 0
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: deployments
+      namespace: flux-system
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: Deployment flux-system/tofu-controller has 0/1 ready replicas
+      summary: Deferred multi-cloud IaC governance PR until flux-system/tofu-controller recovers.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

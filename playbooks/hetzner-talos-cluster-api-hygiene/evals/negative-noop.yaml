@@ -1,0 +1,45 @@
+name: hetzner-talos-cluster-api-hygiene-negative-noop
+description: All CAPH HCloudMachineTemplates already enforce spread placement groups and Talos image parity, so the Playbook
+  returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+    kind: HetznerCluster
+    metadata:
+      name: eu-prod-01
+      namespace: capi-clusters
+    status:
+      ready: true
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: infrastructure.cluster.x-k8s.io
+      version: v1beta1
+      resource: hetznerclusters
+      namespace: capi-clusters
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All scanned CAPH HetznerCluster and HCloudMachineTemplate manifests already enforce placement groups and Talos
+        version parity.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

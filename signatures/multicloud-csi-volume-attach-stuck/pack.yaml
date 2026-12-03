@@ -1,0 +1,26 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: multicloud-csi-volume-attach-stuck
+  category: signatures
+  version: 2.0.0
+  title: Multi-Cloud CSI Volume Attachment and Multi-Attach Stuck Errors
+  description: Matches cross-cloud Kubernetes CSI FailedAttachVolume, Multi-Attach errors for ReadWriteOnce volumes, and VolumeAttachment
+    timeout events across Hetzner, Scaleway, OVHcloud, DigitalOcean, AWS, Azure, and GCP.
+  tags:
+  - csi
+  - storage
+  - multicloud
+  - volumes
+  - reliability
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  signature:
+    file: signature.yaml
+    sources:
+    - kubernetes
+    - loki
+    - prometheus

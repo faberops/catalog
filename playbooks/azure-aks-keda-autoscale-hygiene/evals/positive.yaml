@@ -1,0 +1,92 @@
+name: azure-aks-keda-autoscale-hygiene-positive
+description: A KEDA ScaledObject lacks fallback guardrails and sets cooldownPeriod to 15s, so the Playbook opens a validated
+  HITL PR hardening cooldown and fallback
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: keda.sh/v1alpha1
+    kind: ScaledObject
+    metadata:
+      name: queue-worker
+      namespace: workers
+    status:
+      conditions:
+      - type: Ready
+        status: 'True'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a2b2c3d400000701
+  files:
+    kubernetes/apps/workers/queue-worker/scaledobject.yaml: |
+      apiVersion: keda.sh/v1alpha1
+      kind: ScaledObject
+      metadata:
+        name: queue-worker
+        namespace: workers
+      spec:
+        scaleTargetRef:
+          name: queue-worker
+        pollingInterval: 30
+        cooldownPeriod: 15
+        minReplicaCount: 1
+        maxReplicaCount: 20
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: keda.sh
+      version: v1alpha1
+      resource: scaledobjects
+      namespace: workers
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 200
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/workers/queue-worker/scaledobject.yaml
+      content: |
+        apiVersion: keda.sh/v1alpha1
+        kind: ScaledObject
+        metadata:
+          name: queue-worker
+          namespace: workers
+        spec:
+          scaleTargetRef:
+            name: queue-worker
+          pollingInterval: 30
+          cooldownPeriod: 300
+          minReplicaCount: 1
+          maxReplicaCount: 20
+          fallback:
+            failureThreshold: 3
+            replicas: 2
+- usage:
+    inputTokens: 2200
+    cachedTokens: 1100
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'reliability(aks): add KEDA fallback and 300s cooldown to workers/queue-worker'
+      summary: Raised cooldownPeriod from 15s to 300s and added fallback 2 replicas on failureThreshold 3 for workers/queue-worker.
+      changedFiles:
+      - kubernetes/apps/workers/queue-worker/scaledobject.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-azure-aks-keda-autoscale-hygiene-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

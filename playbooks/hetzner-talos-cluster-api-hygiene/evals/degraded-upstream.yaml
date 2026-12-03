@@ -1,0 +1,46 @@
+name: hetzner-talos-cluster-api-hygiene-degraded-upstream
+description: HetznerCluster eu-prod-01 reports status.ready false, so the Playbook notifies operators without opening a PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+    kind: HetznerCluster
+    metadata:
+      name: eu-prod-01
+      namespace: capi-clusters
+    status:
+      ready: false
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: infrastructure.cluster.x-k8s.io
+      version: v1beta1
+      resource: hetznerclusters
+      namespace: capi-clusters
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: HetznerCluster capi-clusters/eu-prod-01 has ready=false
+      summary: Deferred CAPH template hygiene PR until capi-clusters/eu-prod-01 reaches Ready state.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

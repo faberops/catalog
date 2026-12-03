@@ -1,0 +1,26 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: azure-aks-workload-identity-token-fail
+  category: signatures
+  version: 2.0.0
+  title: Azure AKS Workload Identity Federation Token Failures
+  description: Matches Microsoft Entra ID federated identity credential mismatch errors, AADSTS70021 token exchange rejections,
+    and missing azure.workload.identity/client-id annotations on Azure Kubernetes Service.
+  tags:
+  - azure
+  - aks
+  - workload-identity
+  - entra-id
+  - iam
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  signature:
+    file: signature.yaml
+    sources:
+    - kubernetes
+    - loki
+    - victorialogs

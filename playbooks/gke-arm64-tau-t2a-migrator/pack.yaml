@@ -1,0 +1,103 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: gke-arm64-tau-t2a-migrator
+  category: playbooks
+  version: 2.0.0
+  title: GKE Arm64 Tau T2A and C4A Multi-Arch Migrator
+  description: Audits stateless GKE Deployments running multi-arch container images on x86_64 pools and opens small HITL GitOps
+    pull requests adding kubernetes.io/arch arm64 nodeSelector and C4A/T2A tolerations for price-performance savings.
+  tags:
+  - gke
+  - gcp
+  - arm64
+  - c4a
+  - tau-t2a
+  - finops
+  - migration
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - slack
+    validators:
+    - gitops-flate
+  safety:
+    ceiling: HITL
+    defaultTrust: HITL
+    rollback:
+      strategy: revert-pr
+      verificationWindow: 30m
+      description: Every GKE Arm64 Tau T2A or C4A migration lands as a small pull request gated by human approval in Proba.
+        If target Deployments fail readiness or hit exec format errors within 30 minutes of merge, Faber opens a revert PR
+        and demotes trust.
+    actions:
+    - name: open-gke-arm64-tau-t2a-migrator-pr
+      kind: open_pr
+      ceiling: HITL
+      blastRadius:
+        paths:
+        - kubernetes/**
+        - clusters/**
+        - apps/**
+        - deploy/**
+        - manifests/**
+        - k8s/**
+        - charts/**
+        maxFiles: 3
+        maxLines: 65
+      rollback:
+        verificationWindow: 30m
+        onFailure: rollback_and_demote
+        postCheck:
+          name: gke-arm64-deployments-ready
+          kubernetes:
+            apiVersion: apps/v1
+            kind: Deployment
+            passWhen: items.all(d, !has(d.status) || !has(d.spec.replicas) || d.spec.replicas == 0 || (has(d.status.readyReplicas)
+              && d.status.readyReplicas >= d.spec.replicas))
+    - name: notify-owners
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      k8sReadScopes:
+      - apiGroups:
+        - ''
+        resources:
+        - nodes
+        - pods
+        - events
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - apps
+        resources:
+        - deployments
+        verbs:
+        - get
+        - list
+      validator:
+        required: true
+        variant: gitops
+        profiles:
+        - kubeconform
+  evals:
+  - kind: positive
+    file: evals/positive.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml

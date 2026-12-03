@@ -1,0 +1,26 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: alibaba-ack-terway-eni-exhausted
+  category: signatures
+  version: 2.0.0
+  title: Alibaba Cloud ACK Terway ENI and vSwitch IP Exhaustion
+  description: Matches Alibaba Cloud ACK Terway ENI IP allocation failures, vSwitch InsufficientIPCount errors, and trunk
+    ENI attachment quota errors.
+  tags:
+  - alibaba
+  - ack
+  - terway
+  - eni
+  - networking
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  signature:
+    file: signature.yaml
+    sources:
+    - kubernetes
+    - loki
+    - prometheus

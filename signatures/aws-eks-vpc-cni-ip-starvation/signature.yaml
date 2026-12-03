@@ -1,0 +1,34 @@
+apiVersion: catalog.faberops.dev/v2
+kind: FailureSignature
+metadata:
+  name: aws-eks-vpc-cni-ip-starvation
+spec:
+  description: Matches AWS VPC CNI aws-node ipamd ENI attachment failures, subnet InsufficientFreeAddressesInSubnet errors,
+    and pod sandbox IP assignment timeouts on Amazon EKS.
+  sources:
+  - kubernetes
+  - loki
+  - prometheus
+  logPatterns:
+  - InsufficientFreeAddressesInSubnet
+  - failed to assign an IP address to container
+  - aws-node.*unable to allocate IPv4 address from warm pool
+  - AttachmentLimitExceeded.*network interface
+  samples:
+    match:
+    - 'FailedCreatePodSandBox: failed to assign an IP address to container via aws-cni'
+    - 'aws-node ipamd error: InsufficientFreeAddressesInSubnet in subnet-0123456789abcdef0'
+    - 'aws-node ipamd: unable to allocate IPv4 address from warm pool on node ip-10-0-12-44'
+    - 'EC2 AttachNetworkInterface failed: AttachmentLimitExceeded for network interface'
+    noMatch:
+    - aws-node ipamd initialized prefix delegation with 32 warm IPv4 addresses
+    - Successfully assigned apps/checkout-7f8b to node ip-10-0-12-44
+  kubernetes:
+  - apiVersion: v1
+    kind: Pod
+    match: has(object.status) && object.status.phase == "Pending" && has(object.status.conditions) && object.status.conditions.exists(c,
+      c.type == "PodScheduled" && c.status == "True")
+  queries:
+    loki: '{namespace="kube-system", app="aws-node"} |= "InsufficientFreeAddressesInSubnet" or |= "failed to assign an IP
+      address"'
+    promql: sum by (instance) (awscni_total_ip_addresses - awscni_assigned_ip_addresses) < 2

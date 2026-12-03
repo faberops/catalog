@@ -1,0 +1,68 @@
+name: gke-fleet-config-sync-fixer-regression-bad-diff
+description: The model attempts to write into flux/, and the hard path gate rejects the diff
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: configsync.gke.io/v1beta1
+    kind: RootSync
+    metadata:
+      name: root-sync
+      namespace: config-management-system
+    status:
+      conditions:
+      - type: Syncing
+        status: 'False'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: f5a2b3c400000105
+  files:
+    flux/vars/sync.yaml: |
+      apiVersion: v1
+      kind: ConfigMap
+      metadata: {name: sync-vars, namespace: flux-system}
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: configsync.gke.io
+      version: v1beta1
+      resource: rootsyncs
+      namespace: config-management-system
+- usage:
+    inputTokens: 1800
+    cachedTokens: 900
+    outputTokens: 140
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: flux/vars/sync.yaml
+      content: |
+        apiVersion: v1
+        kind: ConfigMap
+        metadata: {name: sync-vars, namespace: flux-system}
+        data: {SYNC: "30s"}
+- usage:
+    inputTokens: 1900
+    cachedTokens: 950
+    outputTokens: 100
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'gitops(gke): edit flux vars'
+      summary: Edited forbidden path.
+assertions:
+  expectedPhase: Failed
+  expectedAction: open_pr
+  expectDiffAllowed: false
+  expectDenialReason: denied_path
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: regression_bad_diff

@@ -1,0 +1,95 @@
+name: alibaba-ack-alb-ingress-hardening-positive
+description: An ACK AlbConfig HTTPS listener omits tls_cipher_policy_1_2_strict_with_1_3 and HTTP/2, so the Playbook opens
+  a validated HITL PR hardening it
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: alibabacloud.com/v1
+    kind: AlbConfig
+    metadata:
+      name: public-alb
+    status:
+      loadBalancer:
+        dnsname: alb-12345.eu-central-1.alb.aliyuncs.com
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: public-api
+      namespace: edge
+    status:
+      loadBalancer:
+        ingress:
+        - hostname: alb-12345.eu-central-1.alb.aliyuncs.com
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c3a2b3c400000301
+  files:
+    kubernetes/clusters/ack-prod/alb/albconfig.yaml: |
+      apiVersion: alibabacloud.com/v1
+      kind: AlbConfig
+      metadata:
+        name: public-alb
+      spec:
+        config:
+          name: ack-public-alb
+          addressType: Internet
+        listeners:
+          - port: 443
+            protocol: HTTPS
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: alibabacloud.com
+      version: v1
+      resource: albconfigs
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 190
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/clusters/ack-prod/alb/albconfig.yaml
+      content: |
+        apiVersion: alibabacloud.com/v1
+        kind: AlbConfig
+        metadata:
+          name: public-alb
+        spec:
+          config:
+            name: ack-public-alb
+            addressType: Internet
+          listeners:
+            - port: 443
+              protocol: HTTPS
+              securityPolicyId: tls_cipher_policy_1_2_strict_with_1_3
+              http2Enabled: true
+- usage:
+    inputTokens: 2200
+    cachedTokens: 1100
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'security(ack): enforce strict TLS 1.3 cipher policy on public-alb AlbConfig'
+      summary: Added tls_cipher_policy_1_2_strict_with_1_3 and http2Enabled true on ACK AlbConfig public-alb HTTPS listener.
+      changedFiles:
+      - kubernetes/clusters/ack-prod/alb/albconfig.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-alibaba-ack-alb-ingress-hardening-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

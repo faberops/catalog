@@ -1,0 +1,103 @@
+name: cloudflare-tunnel-dns-gitops-hygiene-positive
+description: A cloudflared Tunnel Deployment runs with only 1 replica and no topology spread, so the Playbook opens a validated
+  HITL PR raising it to 2 HA replicas
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: cloudflared
+      namespace: network
+    spec:
+      replicas: 1
+    status:
+      readyReplicas: 1
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: d4a2b3c400000901
+  files:
+    kubernetes/apps/network/cloudflared/deployment.yaml: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: cloudflared
+        namespace: network
+      spec:
+        replicas: 1
+        selector:
+          matchLabels: {app: cloudflared}
+        template:
+          metadata:
+            labels: {app: cloudflared}
+          spec:
+            containers:
+              - name: cloudflared
+                image: cloudflare/cloudflared:2025.2.0
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: deployments
+      namespace: network
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 200
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/network/cloudflared/deployment.yaml
+      content: |
+        apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: cloudflared
+          namespace: network
+        spec:
+          replicas: 2
+          selector:
+            matchLabels: {app: cloudflared}
+          template:
+            metadata:
+              labels: {app: cloudflared}
+            spec:
+              topologySpreadConstraints:
+                - maxSkew: 1
+                  topologyKey: kubernetes.io/hostname
+                  whenUnsatisfiable: ScheduleAnyway
+                  labelSelector:
+                    matchLabels: {app: cloudflared}
+              containers:
+                - name: cloudflared
+                  image: cloudflare/cloudflared:2025.2.0
+- usage:
+    inputTokens: 2200
+    cachedTokens: 1100
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'reliability(cloudflare): scale cloudflared Zero Trust Tunnel to 2 HA replicas'
+      summary: Raised network/cloudflared from 1 to 2 replicas with hostname topology spread for Zero Trust Tunnel HA.
+      changedFiles:
+      - kubernetes/apps/network/cloudflared/deployment.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-cloudflare-tunnel-dns-gitops-hygiene-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

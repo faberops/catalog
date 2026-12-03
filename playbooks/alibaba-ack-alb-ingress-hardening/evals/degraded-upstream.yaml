@@ -1,0 +1,46 @@
+name: alibaba-ack-alb-ingress-hardening-degraded-upstream
+description: The ACK ALB Ingress has no provisioned loadBalancer address, so the Playbook notifies operators
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: public-api
+      namespace: edge
+    status:
+      loadBalancer: {}
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: networking.k8s.io
+      version: v1
+      resource: ingresses
+      namespace: edge
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: Ingress edge/public-api has no provisioned ACK ALB address
+      summary: Deferred ACK AlbConfig hardening until edge/public-api receives a healthy ALB endpoint.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

@@ -1,0 +1,49 @@
+name: gke-fleet-config-sync-fixer-degraded-upstream
+description: RootSync reports Stalled True due to upstream Git authentication failure, so the Playbook notifies operators
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: configsync.gke.io/v1beta1
+    kind: RootSync
+    metadata:
+      name: root-sync
+      namespace: config-management-system
+    status:
+      conditions:
+      - type: Stalled
+        status: 'True'
+        message: 'KNV2004: git authentication failed'
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: configsync.gke.io
+      version: v1beta1
+      resource: rootsyncs
+      namespace: config-management-system
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: RootSync config-management-system/root-sync is Stalled with KNV2004 git authentication error
+      summary: Escalated GKE Fleet Config Sync Git authentication outage to platform owners.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

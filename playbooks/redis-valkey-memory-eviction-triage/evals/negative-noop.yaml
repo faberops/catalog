@@ -1,0 +1,46 @@
+name: redis-valkey-memory-eviction-triage-negative-noop
+description: All Redis and Valkey ConfigMaps already enforce bounded maxmemory and explicit eviction policy, so the Playbook
+  returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: StatefulSet
+    metadata:
+      name: session-valkey
+      namespace: cache
+    spec:
+      replicas: 3
+    status:
+      readyReplicas: 3
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: statefulsets
+      namespace: cache
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All scanned Redis and Valkey caches already configure bounded maxmemory and eviction policies.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

@@ -1,0 +1,44 @@
+name: aws-eks-karpenter-rightsizer-negative-noop
+description: All Karpenter NodePools already configure consolidationPolicy, bounded disruption budgets, and CPU limits, so
+  the Playbook returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: karpenter.sh/v1
+    kind: NodePool
+    metadata:
+      name: general
+    status:
+      conditions:
+      - type: Ready
+        status: 'True'
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: karpenter.sh
+      version: v1
+      resource: nodepools
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All Karpenter NodePools already enforce bounded disruption budgets, consolidation policies, and CPU caps.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

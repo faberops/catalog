@@ -1,0 +1,94 @@
+name: scaleway-kapsule-kosmos-hardening-positive
+description: A Scaleway Kapsule LoadBalancer Service lacks Proxy Protocol v2 and leastconn balancing annotations, so the Playbook
+  opens a validated HITL PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: public-gateway
+      namespace: edge
+    spec:
+      type: LoadBalancer
+    status:
+      loadBalancer:
+        ingress:
+        - ip: 198.51.100.20
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: d4a2b3c400000401
+  files:
+    kubernetes/apps/edge/scaleway/service.yaml: |
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: public-gateway
+        namespace: edge
+      spec:
+        type: LoadBalancer
+        ports:
+          - name: https
+            port: 443
+            targetPort: 8443
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: services
+      namespace: edge
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 200
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/edge/scaleway/service.yaml
+      content: |
+        apiVersion: v1
+        kind: Service
+        metadata:
+          name: public-gateway
+          namespace: edge
+          annotations:
+            service.beta.kubernetes.io/scw-loadbalancer-type: LB-S
+            service.beta.kubernetes.io/scw-loadbalancer-proxy-protocol-v2: "true"
+            service.beta.kubernetes.io/scw-loadbalancer-forward-port-algorithm: leastconn
+        spec:
+          type: LoadBalancer
+          externalTrafficPolicy: Local
+          ports:
+            - name: https
+              port: 443
+              targetPort: 8443
+- usage:
+    inputTokens: 2200
+    cachedTokens: 1100
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'security(scaleway): enforce Proxy Protocol v2 and leastconn on edge/public-gateway'
+      summary: Added Scaleway LB-S, Proxy Protocol v2, leastconn algorithm, and externalTrafficPolicy Local to edge/public-gateway.
+      changedFiles:
+      - kubernetes/apps/edge/scaleway/service.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-scaleway-kapsule-kosmos-hardening-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

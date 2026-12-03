@@ -1,0 +1,107 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: multicloud-iac-drift-and-cost-audit
+  category: playbooks
+  version: 2.0.0
+  title: Multi-Cloud Terraform and OpenTofu Pinning and Cost Tag Auditor
+  description: Audits cross-cloud OpenTofu and Terraform modules across AWS, GCP, Azure, Hetzner, Scaleway, and Cloudflare
+    for unpinned provider version constraints and missing FinOps cost-center tags, opening small HITL pull requests validated
+    in the zero-egress IaC sandbox.
+  tags:
+  - multicloud
+  - terraform
+  - opentofu
+  - iac
+  - finops
+  - governance
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - slack
+    validators:
+    - iac-opentofu-terraform
+  safety:
+    ceiling: HITL
+    defaultTrust: HITL
+    rollback:
+      strategy: revert-pr
+      verificationWindow: 30m
+      description: Every cross-cloud OpenTofu provider pinning or cost-tag change lands as a small pull request gated by human
+        approval in Proba and validated offline with tofu validate and tflint. If post-merge controller checks regress within
+        30 minutes, Faber opens a revert PR and demotes trust.
+    actions:
+    - name: open-multicloud-iac-drift-and-cost-audit-pr
+      kind: open_pr
+      ceiling: HITL
+      blastRadius:
+        paths:
+        - terraform/**
+        - tofu/**
+        - infra/**
+        - iac/**
+        - modules/**
+        - kubernetes/**
+        - clusters/**
+        - apps/**
+        - deploy/**
+        - manifests/**
+        - k8s/**
+        - charts/**
+        maxFiles: 3
+        maxLines: 70
+      rollback:
+        verificationWindow: 30m
+        onFailure: rollback_and_demote
+        postCheck:
+          name: multicloud-iac-controllers-ready
+          kubernetes:
+            apiVersion: apps/v1
+            kind: Deployment
+            passWhen: items.all(d, !has(d.status) || !has(d.spec.replicas) || d.spec.replicas == 0 || (has(d.status.readyReplicas)
+              && d.status.readyReplicas >= d.spec.replicas))
+    - name: notify-owners
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      k8sReadScopes:
+      - apiGroups:
+        - ''
+        resources:
+        - configmaps
+        - events
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - apps
+        resources:
+        - deployments
+        verbs:
+        - get
+        - list
+      validator:
+        required: true
+        variant: iac
+        profiles:
+        - opentofu
+  evals:
+  - kind: positive
+    file: evals/positive.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml

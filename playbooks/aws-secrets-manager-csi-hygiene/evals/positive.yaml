@@ -1,0 +1,97 @@
+name: aws-secrets-manager-csi-hygiene-positive
+description: An AWS SecretProviderClass lacks explicit region and AWSCURRENT version pinning, so the Playbook opens a validated
+  HITL PR without reading Secrets
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: billing-worker
+      namespace: apps
+    spec:
+      replicas: 2
+    status:
+      readyReplicas: 2
+  - apiVersion: secrets-store.csi.x-k8s.io/v1
+    kind: SecretProviderClass
+    metadata:
+      name: billing-aws-secrets
+      namespace: apps
+    spec:
+      provider: aws
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: e1a2b3c400000801
+  files:
+    kubernetes/apps/billing/secretproviderclass.yaml: |
+      apiVersion: secrets-store.csi.x-k8s.io/v1
+      kind: SecretProviderClass
+      metadata:
+        name: billing-aws-secrets
+        namespace: apps
+      spec:
+        provider: aws
+        parameters:
+          objects: |
+            - objectName: "prod/billing/db"
+              objectType: "secretsmanager"
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: secrets-store.csi.x-k8s.io
+      version: v1
+      resource: secretproviderclasses
+      namespace: apps
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 200
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/billing/secretproviderclass.yaml
+      content: |
+        apiVersion: secrets-store.csi.x-k8s.io/v1
+        kind: SecretProviderClass
+        metadata:
+          name: billing-aws-secrets
+          namespace: apps
+        spec:
+          provider: aws
+          parameters:
+            region: eu-west-1
+            objects: |
+              - objectName: "prod/billing/db"
+                objectType: "secretsmanager"
+                objectVersionLabel: "AWSCURRENT"
+- usage:
+    inputTokens: 2200
+    cachedTokens: 1100
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'security(eks): pin region and AWSCURRENT on billing-aws-secrets CSI class'
+      summary: Added explicit region eu-west-1 and AWSCURRENT version label to SecretProviderClass apps/billing-aws-secrets
+        without inspecting Secret data.
+      changedFiles:
+      - kubernetes/apps/billing/secretproviderclass.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-aws-secrets-manager-csi-hygiene-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

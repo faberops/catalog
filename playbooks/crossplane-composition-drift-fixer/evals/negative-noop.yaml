@@ -1,0 +1,43 @@
+name: crossplane-composition-drift-fixer-negative-noop
+description: All Crossplane Providers and Compositions are Healthy and pinned cleanly, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: pkg.crossplane.io/v1
+    kind: Provider
+    metadata:
+      name: provider-aws-s3
+    status:
+      conditions:
+      - type: Healthy
+        status: 'True'
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: pkg.crossplane.io
+      version: v1
+      resource: providers
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All scanned Crossplane Providers and Compositions are Healthy with pinned versions and safe deletion policies.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

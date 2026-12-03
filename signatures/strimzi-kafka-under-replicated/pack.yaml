@@ -1,0 +1,25 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: strimzi-kafka-under-replicated
+  category: signatures
+  version: 2.0.0
+  title: Strimzi Kafka Under-Replicated Partitions and ISR Shrink
+  description: Matches Strimzi Kafka broker UnderReplicatedPartitions spikes, NotEnoughReplicasException producer failures,
+    and KafkaTopic reconciliation errors.
+  tags:
+  - kafka
+  - strimzi
+  - streaming
+  - reliability
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  signature:
+    file: signature.yaml
+    sources:
+    - kubernetes
+    - loki
+    - prometheus

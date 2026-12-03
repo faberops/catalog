@@ -1,0 +1,54 @@
+name: alibaba-ack-upgrade-readiness-positive
+description: A PodDisruptionBudget has zero disruptions allowed ahead of an ACK Pro upgrade, so the Playbook posts a warning
+  brief
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: policy/v1
+    kind: PodDisruptionBudget
+    metadata:
+      name: orders-pdb
+      namespace: apps
+    spec:
+      minAvailable: 2
+    status:
+      currentHealthy: 2
+      desiredHealthy: 2
+      disruptionsAllowed: 0
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: policy
+      version: v1
+      resource: poddisruptionbudgets
+      namespace: apps
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      severity: warning
+      summary: ACK Pro upgrade readiness audit found 1 drain blocker in apps/orders-pdb (disruptionsAllowed=0).
+      findings:
+      - PodDisruptionBudget apps/orders-pdb has disruptionsAllowed=0 and will block ACK node pool drains
+      recommendedFix: Scale apps/orders to 3 replicas or use maxUnavailable 1 before upgrading ACK Pro.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - post-brief
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: positive

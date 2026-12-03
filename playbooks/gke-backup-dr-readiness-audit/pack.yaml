@@ -1,0 +1,77 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: gke-backup-dr-readiness-audit
+  category: playbooks
+  version: 2.0.0
+  title: Backup for GKE Disaster Recovery Readiness Auditor
+  description: Read-only audit verifying Backup for GKE BackupPlan coverage across stateful namespaces, VolumeSnapshot freshness,
+    backup retention locks, and restore readiness ahead of DR drills.
+  tags:
+  - gke
+  - gcp
+  - backup
+  - dr
+  - disaster-recovery
+  - snapshots
+  - observe
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - slack
+  safety:
+    ceiling: Auto
+    defaultTrust: Observe
+    rollback:
+      strategy: read-only
+      description: Read-only Observe Playbook. Posts a Backup for GKE DR readiness brief to Slack and never mutates BackupPlans,
+        volumes, or repository manifests.
+    actions:
+    - name: post-brief
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      k8sReadScopes:
+      - apiGroups:
+        - ''
+        resources:
+        - namespaces
+        - persistentvolumeclaims
+        - events
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - gkebackup.gke.io
+        resources:
+        - backupplans
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - snapshot.storage.k8s.io
+        resources:
+        - volumesnapshots
+        verbs:
+        - get
+        - list
+  evals:
+  - kind: positive
+    file: evals/positive.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml

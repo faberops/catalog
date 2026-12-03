@@ -1,0 +1,54 @@
+name: azure-aks-upgrade-readiness-positive
+description: A PodDisruptionBudget has zero allowed disruptions that would stall AKS node pool drains, so the Playbook posts
+  a warning brief
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: policy/v1
+    kind: PodDisruptionBudget
+    metadata:
+      name: ledger-pdb
+      namespace: apps
+    spec:
+      minAvailable: 2
+    status:
+      currentHealthy: 2
+      desiredHealthy: 2
+      disruptionsAllowed: 0
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: policy
+      version: v1
+      resource: poddisruptionbudgets
+      namespace: apps
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      severity: warning
+      summary: AKS upgrade readiness audit detected 1 drain blocker in apps/ledger-pdb (disruptionsAllowed=0).
+      findings:
+      - PodDisruptionBudget apps/ledger-pdb has disruptionsAllowed=0 and will block AKS node pool drains
+      recommendedFix: Scale apps/ledger to 3 replicas or switch to maxUnavailable 1 before upgrading AKS.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - post-brief
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: positive

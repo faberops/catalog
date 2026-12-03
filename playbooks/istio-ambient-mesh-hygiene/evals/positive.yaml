@@ -1,0 +1,88 @@
+name: istio-ambient-mesh-hygiene-positive
+description: An ambient-enrolled namespace uses PERMISSIVE PeerAuthentication while ztunnel is healthy, so the Playbook opens
+  a validated HITL PR upgrading mTLS to STRICT
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: DaemonSet
+    metadata:
+      name: ztunnel
+      namespace: istio-system
+    status:
+      desiredNumberScheduled: 4
+      numberReady: 4
+  - apiVersion: security.istio.io/v1
+    kind: PeerAuthentication
+    metadata:
+      name: default
+      namespace: payments
+    spec:
+      mtls:
+        mode: PERMISSIVE
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: f5a2b3c400000601
+  files:
+    kubernetes/apps/payments/peerauthentication.yaml: |
+      apiVersion: security.istio.io/v1
+      kind: PeerAuthentication
+      metadata:
+        name: default
+        namespace: payments
+      spec:
+        mtls:
+          mode: PERMISSIVE
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: security.istio.io
+      version: v1
+      resource: peerauthentications
+      namespace: payments
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 190
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/payments/peerauthentication.yaml
+      content: |
+        apiVersion: security.istio.io/v1
+        kind: PeerAuthentication
+        metadata:
+          name: default
+          namespace: payments
+        spec:
+          mtls:
+            mode: STRICT
+- usage:
+    inputTokens: 2200
+    cachedTokens: 1100
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'security(istio): enforce STRICT mTLS PeerAuthentication in ambient namespace payments'
+      summary: Upgraded PeerAuthentication payments/default from PERMISSIVE to STRICT for Istio Ambient Mesh.
+      changedFiles:
+      - kubernetes/apps/payments/peerauthentication.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-istio-ambient-mesh-hygiene-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

@@ -1,0 +1,43 @@
+name: aws-secrets-manager-csi-hygiene-negative-noop
+description: All AWS SecretProviderClass manifests already pin region and AWSCURRENT cleanly, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: secrets-store.csi.x-k8s.io/v1
+    kind: SecretProviderClass
+    metadata:
+      name: billing-aws-secrets
+      namespace: apps
+    spec:
+      provider: aws
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: secrets-store.csi.x-k8s.io
+      version: v1
+      resource: secretproviderclasses
+      namespace: apps
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All scanned AWS Secrets Manager SecretProviderClass resources already pin region and AWSCURRENT rotation labels.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

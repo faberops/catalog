@@ -1,0 +1,51 @@
+name: gke-backup-dr-readiness-audit-degraded-upstream
+description: Latest VolumeSnapshot reports readyToUse false with CSI snapshot error, so the Playbook escalates severity critical
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: snapshot.storage.k8s.io/v1
+    kind: VolumeSnapshot
+    metadata:
+      name: ledger-snap-01
+      namespace: payments
+    status:
+      readyToUse: false
+      error:
+        message: PD snapshot quota exceeded
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: snapshot.storage.k8s.io
+      version: v1
+      resource: volumesnapshots
+      namespace: payments
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      severity: critical
+      rootCause: VolumeSnapshot payments/ledger-snap-01 failed with PD snapshot quota exceeded
+      summary: GKE DR backup failed because Persistent Disk snapshot quota is exhausted in namespace payments.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - post-brief
+  expectedOutputFields:
+    severity: critical
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

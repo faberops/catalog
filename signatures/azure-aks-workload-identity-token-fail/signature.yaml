@@ -1,0 +1,26 @@
+apiVersion: catalog.faberops.dev/v2
+kind: FailureSignature
+metadata:
+  name: azure-aks-workload-identity-token-fail
+spec:
+  description: Matches Microsoft Entra ID federated identity credential mismatch errors, AADSTS70021 token exchange rejections,
+    and missing azure.workload.identity/client-id annotations on Azure Kubernetes Service.
+  sources:
+  - kubernetes
+  - loki
+  - victorialogs
+  logPatterns:
+  - AADSTS70021.*No matching federated identity record found
+  - WorkloadIdentityCredential authentication failed
+  - azure-wi-webhook.*missing azure\.workload\.identity/client-id
+  samples:
+    match:
+    - 'AADSTS70021: No matching federated identity record found for presented assertion subject system:serviceaccount:apps:orders'
+    - 'WorkloadIdentityCredential authentication failed: failed to read federated token file'
+    - 'azure-wi-webhook rejected pod apps/orders-0: missing azure.workload.identity/client-id annotation'
+    noMatch:
+    - Successfully acquired Microsoft Entra ID access token via Workload Identity
+    - Pod apps/orders-0 mounted azure-identity-token projected volume cleanly
+  queries:
+    loki: '{namespace!=""} |= "AADSTS70021" or |= "WorkloadIdentityCredential authentication failed"'
+    victorialogs: ("AADSTS70021" OR "WorkloadIdentityCredential authentication failed")

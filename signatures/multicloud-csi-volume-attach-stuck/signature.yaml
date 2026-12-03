@@ -1,0 +1,30 @@
+apiVersion: catalog.faberops.dev/v2
+kind: FailureSignature
+metadata:
+  name: multicloud-csi-volume-attach-stuck
+spec:
+  description: Matches cross-cloud Kubernetes CSI FailedAttachVolume, Multi-Attach errors for ReadWriteOnce volumes, and VolumeAttachment
+    timeout events across Hetzner, Scaleway, OVHcloud, DigitalOcean, AWS, Azure, and GCP.
+  sources:
+  - kubernetes
+  - loki
+  - prometheus
+  logPatterns:
+  - Multi-Attach error for volume
+  - FailedAttachVolume.*AttachVolume\.Attach failed
+  - VolumeAttachment.*timed out waiting for external-attacher
+  samples:
+    match:
+    - 'Warning FailedAttachVolume: Multi-Attach error for volume pvc-98765432 already exclusively attached to one node'
+    - 'FailedAttachVolume: AttachVolume.Attach failed for volume hcloud-vol-42 via csi.hetzner.cloud'
+    - VolumeAttachment csi-12345 timed out waiting for external-attacher to mark attached
+    noMatch:
+    - Successfully attached volume pvc-98765432 to node worker-02
+    - PersistentVolumeClaim apps/data-0 is Bound
+  kubernetes:
+  - apiVersion: storage.k8s.io/v1
+    kind: VolumeAttachment
+    match: has(object.status) && has(object.status.attached) && object.status.attached == false && has(object.status.attachError)
+  queries:
+    loki: '{namespace!=""} |= "Multi-Attach error" or |= "FailedAttachVolume"'
+    promql: sum by (namespace, persistentvolumeclaim) (kube_persistentvolumeclaim_status_phase{phase="Pending"}) > 0

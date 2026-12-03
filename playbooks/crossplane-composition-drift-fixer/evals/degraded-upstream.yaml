@@ -1,0 +1,47 @@
+name: crossplane-composition-drift-fixer-degraded-upstream
+description: Provider provider-aws-s3 has Healthy False due to package registry outage, so the Playbook notifies operators
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: pkg.crossplane.io/v1
+    kind: Provider
+    metadata:
+      name: provider-aws-s3
+    status:
+      conditions:
+      - type: Healthy
+        status: 'False'
+        message: cannot pull provider package
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: pkg.crossplane.io
+      version: v1
+      resource: providers
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: Crossplane Provider provider-aws-s3 reports Healthy=False due to package pull failure
+      summary: Deferred Crossplane Composition PR until provider-aws-s3 recovers Healthy status.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

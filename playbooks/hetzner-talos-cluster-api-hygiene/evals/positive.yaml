@@ -1,0 +1,87 @@
+name: hetzner-talos-cluster-api-hygiene-positive
+description: An HCloudMachineTemplate for Talos workers omits placementGroupName spread protection, so the Playbook opens
+  a validated HITL PR adding it
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+    kind: HetznerCluster
+    metadata:
+      name: eu-prod-01
+      namespace: capi-clusters
+    status:
+      ready: true
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: d4a2b3c400000301
+  files:
+    clusters/eu-prod-01/capi/worker-template.yaml: |
+      apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+      kind: HCloudMachineTemplate
+      metadata:
+        name: eu-prod-01-workers-v2
+        namespace: capi-clusters
+      spec:
+        template:
+          spec:
+            imageName: talos-1.9.2-amd64
+            type: cpx41
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: infrastructure.cluster.x-k8s.io
+      version: v1beta1
+      resource: hetznerclusters
+      namespace: capi-clusters
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 190
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: clusters/eu-prod-01/capi/worker-template.yaml
+      content: |
+        apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+        kind: HCloudMachineTemplate
+        metadata:
+          name: eu-prod-01-workers-v2
+          namespace: capi-clusters
+        spec:
+          template:
+            spec:
+              imageName: talos-1.9.2-amd64
+              type: cpx41
+              placementGroupName: workers-spread
+              publicNetwork:
+                enableIPv4: false
+                enableIPv6: false
+- usage:
+    inputTokens: 2200
+    cachedTokens: 1100
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'reliability(hetzner): add spread placement group and private-only networking to CAPH workers'
+      summary: Added placementGroupName workers-spread and disabled public IPs on Talos HCloudMachineTemplate capi-clusters/eu-prod-01-workers-v2.
+      changedFiles:
+      - clusters/eu-prod-01/capi/worker-template.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-hetzner-talos-cluster-api-hygiene-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

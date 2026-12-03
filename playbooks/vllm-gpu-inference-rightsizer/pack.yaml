@@ -1,0 +1,79 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: vllm-gpu-inference-rightsizer
+  category: playbooks
+  version: 2.0.0
+  title: vLLM GPU Inference KV-Cache and Startup Probe Auditor
+  description: Read-only audit of vLLM GPU inference Deployments, HorizontalPodAutoscalers, and GPU pods flagging premature
+    liveness kills during model weight loading, missing /dev/shm sizing for tensor parallelism, and suboptimal gpu-memory-utilization
+    or replica bounds.
+  tags:
+  - vllm
+  - gpu
+  - ai
+  - inference
+  - llm
+  - cuda
+  - observe
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - slack
+  safety:
+    ceiling: Auto
+    defaultTrust: Observe
+    rollback:
+      strategy: read-only
+      description: Read-only Observe Playbook. Posts a vLLM GPU inference sizing and probe readiness brief to Slack and never
+        mutates GPU workloads or repository manifests.
+    actions:
+    - name: post-brief
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      k8sReadScopes:
+      - apiGroups:
+        - ''
+        resources:
+        - pods
+        - nodes
+        - events
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - apps
+        resources:
+        - deployments
+        - daemonsets
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - autoscaling
+        resources:
+        - horizontalpodautoscalers
+        verbs:
+        - get
+        - list
+  evals:
+  - kind: positive
+    file: evals/positive.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml

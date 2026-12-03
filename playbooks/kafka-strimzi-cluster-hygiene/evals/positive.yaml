@@ -1,0 +1,101 @@
+name: kafka-strimzi-cluster-hygiene-positive
+description: A Strimzi KafkaTopic omits min.insync.replicas and retention.ms bounds on a 3-replica production topic, so the
+  Playbook opens a validated HITL PR hardening it
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: kafka.strimzi.io/v1beta2
+    kind: Kafka
+    metadata:
+      name: prod-kafka
+      namespace: kafka
+    status:
+      conditions:
+      - type: Ready
+        status: 'True'
+  - apiVersion: kafka.strimzi.io/v1beta2
+    kind: KafkaTopic
+    metadata:
+      name: orders-events
+      namespace: kafka
+    spec:
+      partitions: 12
+      replicas: 3
+    status:
+      conditions:
+      - type: Ready
+        status: 'True'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: f5a2b3c400000701
+  files:
+    kubernetes/apps/kafka/topics/orders-events.yaml: |
+      apiVersion: kafka.strimzi.io/v1beta2
+      kind: KafkaTopic
+      metadata:
+        name: orders-events
+        namespace: kafka
+        labels:
+          strimzi.io/cluster: prod-kafka
+      spec:
+        partitions: 12
+        replicas: 3
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: kafka.strimzi.io
+      version: v1beta2
+      resource: kafkatopics
+      namespace: kafka
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 190
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/kafka/topics/orders-events.yaml
+      content: |
+        apiVersion: kafka.strimzi.io/v1beta2
+        kind: KafkaTopic
+        metadata:
+          name: orders-events
+          namespace: kafka
+          labels:
+            strimzi.io/cluster: prod-kafka
+        spec:
+          partitions: 12
+          replicas: 3
+          config:
+            min.insync.replicas: "2"
+            retention.ms: "604800000"
+            cleanup.policy: delete
+- usage:
+    inputTokens: 2200
+    cachedTokens: 1100
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'reliability(kafka): enforce min.insync.replicas 2 and 7d retention on orders-events'
+      summary: Added min.insync.replicas 2 and 7-day retention.ms cap to Strimzi KafkaTopic kafka/orders-events.
+      changedFiles:
+      - kubernetes/apps/kafka/topics/orders-events.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-kafka-strimzi-cluster-hygiene-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

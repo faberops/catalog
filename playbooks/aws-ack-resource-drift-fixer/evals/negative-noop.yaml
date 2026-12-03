@@ -1,0 +1,48 @@
+name: aws-ack-resource-drift-fixer-negative-noop
+description: All ACK RDS, S3, and SQS resources are synced with retain policies and encryption enabled, so the Playbook returns
+  noop
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: rds.services.k8s.aws/v1alpha1
+    kind: DBInstance
+    metadata:
+      name: billing-pg
+      namespace: platform
+      annotations:
+        services.k8s.aws/deletion-policy: retain
+    status:
+      conditions:
+      - type: ACK.ResourceSynced
+        status: 'True'
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: rds.services.k8s.aws
+      version: v1alpha1
+      resource: dbinstances
+      namespace: platform
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All scanned ACK resources are ResourceSynced with retain deletion policy and encryption enforced.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

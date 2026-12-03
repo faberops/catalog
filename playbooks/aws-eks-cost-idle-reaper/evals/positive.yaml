@@ -1,0 +1,100 @@
+name: aws-eks-cost-idle-reaper-positive
+description: A staging EKS HPA pins minReplicas to 12 despite idle traffic, so the Playbook opens a validated HITL PR lowering
+  minReplicas to 2
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: catalog-api
+      namespace: staging
+    spec:
+      replicas: 12
+    status:
+      readyReplicas: 12
+  - apiVersion: autoscaling/v2
+    kind: HorizontalPodAutoscaler
+    metadata:
+      name: catalog-api
+      namespace: staging
+    spec:
+      minReplicas: 12
+      maxReplicas: 20
+    status:
+      currentReplicas: 12
+      desiredReplicas: 12
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: e1a2b3c400000901
+  files:
+    kubernetes/apps/staging/catalog/hpa.yaml: |
+      apiVersion: autoscaling/v2
+      kind: HorizontalPodAutoscaler
+      metadata:
+        name: catalog-api
+        namespace: staging
+      spec:
+        scaleTargetRef:
+          apiVersion: apps/v1
+          kind: Deployment
+          name: catalog-api
+        minReplicas: 12
+        maxReplicas: 20
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: autoscaling
+      version: v2
+      resource: horizontalpodautoscalers
+      namespace: staging
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 190
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/staging/catalog/hpa.yaml
+      content: |
+        apiVersion: autoscaling/v2
+        kind: HorizontalPodAutoscaler
+        metadata:
+          name: catalog-api
+          namespace: staging
+        spec:
+          scaleTargetRef:
+            apiVersion: apps/v1
+            kind: Deployment
+            name: catalog-api
+          minReplicas: 2
+          maxReplicas: 20
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'finops(eks): reduce staging/catalog-api HPA minReplicas from 12 to 2'
+      summary: Lowered staging/catalog-api HPA minReplicas from 12 to 2 while keeping maxReplicas 20 intact.
+      changedFiles:
+      - kubernetes/apps/staging/catalog/hpa.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-aws-eks-cost-idle-reaper-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

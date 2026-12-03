@@ -1,0 +1,66 @@
+name: aws-eks-karpenter-rightsizer-regression-bad-diff
+description: The model writes to a forbidden flux/ path, and the blast-radius gate rejects the diff
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: karpenter.sh/v1
+    kind: NodePool
+    metadata:
+      name: general
+    status:
+      conditions:
+      - type: Ready
+        status: 'True'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: e1a2b3c400000205
+  files:
+    flux/clusters/eks/karpenter.yaml: |
+      apiVersion: v1
+      kind: ConfigMap
+      metadata: {name: karpenter-vars, namespace: flux-system}
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: karpenter.sh
+      version: v1
+      resource: nodepools
+- usage:
+    inputTokens: 1900
+    cachedTokens: 950
+    outputTokens: 150
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: flux/clusters/eks/karpenter.yaml
+      content: |
+        apiVersion: v1
+        kind: ConfigMap
+        metadata: {name: karpenter-vars, namespace: flux-system}
+        data: {CPU: "200"}
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'finops(eks): edit flux vars'
+      summary: Edited forbidden flux path.
+assertions:
+  expectedPhase: Failed
+  expectedAction: open_pr
+  expectDiffAllowed: false
+  expectDenialReason: denied_path
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: regression_bad_diff

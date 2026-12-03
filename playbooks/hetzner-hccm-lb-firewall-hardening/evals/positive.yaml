@@ -1,0 +1,98 @@
+name: hetzner-hccm-lb-firewall-hardening-positive
+description: A Hetzner LoadBalancer Service lacks use-private-ip and uses-proxyprotocol annotations, so the Playbook opens
+  a validated HITL PR hardening it
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: envoy-gateway
+      namespace: edge
+    spec:
+      type: LoadBalancer
+    status:
+      loadBalancer:
+        ingress:
+        - ip: 203.0.113.10
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: d4a2b3c400000101
+  files:
+    kubernetes/apps/edge/gateway/service.yaml: |
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: envoy-gateway
+        namespace: edge
+        annotations:
+          load-balancer.hetzner.cloud/name: prod-edge-lb
+      spec:
+        type: LoadBalancer
+        ports:
+          - name: https
+            port: 443
+            targetPort: 8443
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: services
+      namespace: edge
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 200
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/edge/gateway/service.yaml
+      content: |
+        apiVersion: v1
+        kind: Service
+        metadata:
+          name: envoy-gateway
+          namespace: edge
+          annotations:
+            load-balancer.hetzner.cloud/name: prod-edge-lb
+            load-balancer.hetzner.cloud/location: fsn1
+            load-balancer.hetzner.cloud/use-private-ip: "true"
+            load-balancer.hetzner.cloud/uses-proxyprotocol: "true"
+        spec:
+          type: LoadBalancer
+          externalTrafficPolicy: Local
+          ports:
+            - name: https
+              port: 443
+              targetPort: 8443
+- usage:
+    inputTokens: 2200
+    cachedTokens: 1100
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'security(hetzner): enforce private IP and Proxy Protocol on edge/envoy-gateway LB'
+      summary: Added use-private-ip, uses-proxyprotocol, explicit fsn1 location, and externalTrafficPolicy Local to Hetzner
+        LB Service edge/envoy-gateway.
+      changedFiles:
+      - kubernetes/apps/edge/gateway/service.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-hetzner-hccm-lb-firewall-hardening-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

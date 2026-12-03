@@ -1,0 +1,90 @@
+name: aws-eks-ebs-gp3-migrator-positive
+description: A cluster StorageClass still provisions unencrypted gp2 volumes via kubernetes.io/aws-ebs, so the Playbook opens
+  a validated HITL PR migrating it to encrypted gp3 CSI
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: storage.k8s.io/v1
+    kind: StorageClass
+    metadata:
+      name: gp2
+    provisioner: kubernetes.io/aws-ebs
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      name: data-db-0
+      namespace: apps
+    status:
+      phase: Bound
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: e1a2b3c400000401
+  files:
+    kubernetes/clusters/eks-prod/storage/storageclass-gp3.yaml: |
+      apiVersion: storage.k8s.io/v1
+      kind: StorageClass
+      metadata:
+        name: gp3-encrypted
+      provisioner: kubernetes.io/aws-ebs
+      volumeBindingMode: Immediate
+      parameters:
+        type: gp2
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: storage.k8s.io
+      version: v1
+      resource: storageclasses
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 200
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/clusters/eks-prod/storage/storageclass-gp3.yaml
+      content: |
+        apiVersion: storage.k8s.io/v1
+        kind: StorageClass
+        metadata:
+          name: gp3-encrypted
+          annotations:
+            storageclass.kubernetes.io/is-default-class: "true"
+        provisioner: ebs.csi.aws.com
+        volumeBindingMode: WaitForFirstConsumer
+        allowVolumeExpansion: true
+        parameters:
+          type: gp3
+          iops: "3000"
+          throughput: "125"
+          encrypted: "true"
+- usage:
+    inputTokens: 2200
+    cachedTokens: 1100
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'finops(eks): migrate StorageClass gp3-encrypted to ebs.csi.aws.com gp3'
+      summary: Migrated gp3-encrypted StorageClass from legacy aws-ebs gp2 to encrypted ebs.csi.aws.com gp3 with WaitForFirstConsumer
+        and expansion enabled.
+      changedFiles:
+      - kubernetes/clusters/eks-prod/storage/storageclass-gp3.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-aws-eks-ebs-gp3-migrator-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

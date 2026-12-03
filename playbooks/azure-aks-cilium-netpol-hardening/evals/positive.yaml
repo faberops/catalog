@@ -1,0 +1,89 @@
+name: azure-aks-cilium-netpol-hardening-positive
+description: Namespace payments on AKS Cilium has no CiliumNetworkPolicy, so the Playbook opens a validated HITL PR adding
+  default-deny with CoreDNS egress
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: Pod
+    metadata:
+      name: payments-0
+      namespace: payments
+      labels:
+        app: payments
+    status:
+      phase: Running
+      conditions:
+      - type: Ready
+        status: 'True'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a2b2c3d400000301
+  files:
+    kubernetes/apps/payments/kustomization.yaml: |
+      apiVersion: kustomize.config.k8s.io/v1beta1
+      kind: Kustomization
+      resources:
+        - deployment.yaml
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: cilium.io
+      version: v2
+      resource: ciliumnetworkpolicies
+      namespace: payments
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/payments/cilium-netpol.yaml
+      content: |
+        apiVersion: cilium.io/v2
+        kind: CiliumNetworkPolicy
+        metadata:
+          name: default-deny-with-dns
+          namespace: payments
+        spec:
+          endpointSelector: {}
+          ingress: []
+          egress:
+            - toEndpoints:
+                - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: kube-system
+                    k8s-app: kube-dns
+              toPorts:
+                - ports:
+                    - port: "53"
+                      protocol: ANY
+- usage:
+    inputTokens: 2200
+    cachedTokens: 1100
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'security(aks): add default-deny CiliumNetworkPolicy with CoreDNS egress to payments'
+      summary: Added cilium.io/v2 default-deny-with-dns policy for namespace payments on AKS Azure CNI Powered by Cilium.
+      changedFiles:
+      - kubernetes/apps/payments/cilium-netpol.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-azure-aks-cilium-netpol-hardening-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

@@ -1,0 +1,110 @@
+name: alibaba-ack-eci-virtual-node-rightsizer-positive
+description: An ECI burst Deployment requests an awkward 600m CPU / 3Gi memory ratio and lacks image cache auto, so the Playbook
+  opens a validated HITL PR aligning to 1 vCPU / 2Gi with ECI image cache
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: report-runner
+      namespace: batch
+    spec:
+      replicas: 2
+    status:
+      readyReplicas: 2
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c3a2b3c400000401
+  files:
+    kubernetes/apps/batch/report-runner/deployment.yaml: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: report-runner
+        namespace: batch
+      spec:
+        replicas: 2
+        selector:
+          matchLabels: {app: report-runner}
+        template:
+          metadata:
+            labels:
+              app: report-runner
+              alibabacloud.com/eci: "true"
+          spec:
+            containers:
+              - name: runner
+                image: registry-vpc.eu-central-1.aliyuncs.com/example-org/report-runner:1.2.0
+                resources:
+                  requests: {cpu: 600m, memory: 3Gi}
+                  limits: {cpu: 600m, memory: 3Gi}
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: deployments
+      namespace: batch
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/batch/report-runner/deployment.yaml
+      content: |
+        apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: report-runner
+          namespace: batch
+        spec:
+          replicas: 2
+          selector:
+            matchLabels: {app: report-runner}
+          template:
+            metadata:
+              labels:
+                app: report-runner
+                alibabacloud.com/eci: "true"
+              annotations:
+                k8s.aliyun.com/eci-image-cache: "auto"
+                k8s.aliyun.com/eci-use-specs: "ecs.c7.large,ecs.g7.large"
+            spec:
+              containers:
+                - name: runner
+                  image: registry-vpc.eu-central-1.aliyuncs.com/example-org/report-runner:1.2.0
+                  resources:
+                    requests: {cpu: "1", memory: 2Gi}
+                    limits: {cpu: "1", memory: 2Gi}
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'finops(ack): align batch/report-runner ECI spec and enable image cache'
+      summary: Aligned batch/report-runner to 1 vCPU / 2Gi ECI spec with multi-family fallback and automatic ECI image caching.
+      changedFiles:
+      - kubernetes/apps/batch/report-runner/deployment.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-alibaba-ack-eci-virtual-node-rightsizer-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

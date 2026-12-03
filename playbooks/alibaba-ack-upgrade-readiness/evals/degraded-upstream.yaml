@@ -1,0 +1,50 @@
+name: alibaba-ack-upgrade-readiness-degraded-upstream
+description: The kube-system csi-plugin DaemonSet has zero ready pods, so the Playbook escalates severity critical
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: DaemonSet
+    metadata:
+      name: csi-plugin
+      namespace: kube-system
+    status:
+      desiredNumberScheduled: 4
+      numberReady: 0
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: daemonsets
+      namespace: kube-system
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      severity: critical
+      rootCause: DaemonSet kube-system/csi-plugin has 0/4 ready pods
+      summary: ACK Pro upgrade blocked because kube-system/csi-plugin DaemonSet has 0/4 ready pods.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - post-brief
+  expectedOutputFields:
+    severity: critical
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

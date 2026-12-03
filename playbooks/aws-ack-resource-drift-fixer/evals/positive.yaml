@@ -1,0 +1,88 @@
+name: aws-ack-resource-drift-fixer-positive
+description: An ACK RDS DBInstance lacks the retain deletion policy annotation and explicit publiclyAccessible false, so the
+  Playbook opens a validated HITL PR
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: rds.services.k8s.aws/v1alpha1
+    kind: DBInstance
+    metadata:
+      name: billing-pg
+      namespace: platform
+    status:
+      conditions:
+      - type: ACK.ResourceSynced
+        status: 'True'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: e1a2b3c400000701
+  files:
+    kubernetes/apps/platform/rds/billing-pg.yaml: |
+      apiVersion: rds.services.k8s.aws/v1alpha1
+      kind: DBInstance
+      metadata:
+        name: billing-pg
+        namespace: platform
+      spec:
+        dbInstanceIdentifier: billing-pg
+        dbInstanceClass: db.t4g.medium
+        engine: postgres
+        storageEncrypted: true
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: rds.services.k8s.aws
+      version: v1alpha1
+      resource: dbinstances
+      namespace: platform
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 190
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/platform/rds/billing-pg.yaml
+      content: |
+        apiVersion: rds.services.k8s.aws/v1alpha1
+        kind: DBInstance
+        metadata:
+          name: billing-pg
+          namespace: platform
+          annotations:
+            services.k8s.aws/deletion-policy: retain
+        spec:
+          dbInstanceIdentifier: billing-pg
+          dbInstanceClass: db.t4g.medium
+          engine: postgres
+          storageEncrypted: true
+          publiclyAccessible: false
+- usage:
+    inputTokens: 2200
+    cachedTokens: 1100
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'security(ack): enforce retain deletion policy and private access on billing-pg'
+      summary: Added services.k8s.aws/deletion-policy retain and publiclyAccessible false to ACK DBInstance platform/billing-pg.
+      changedFiles:
+      - kubernetes/apps/platform/rds/billing-pg.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-aws-ack-resource-drift-fixer-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

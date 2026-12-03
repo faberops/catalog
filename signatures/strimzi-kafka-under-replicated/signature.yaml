@@ -1,0 +1,31 @@
+apiVersion: catalog.faberops.dev/v2
+kind: FailureSignature
+metadata:
+  name: strimzi-kafka-under-replicated
+spec:
+  description: Matches Strimzi Kafka broker UnderReplicatedPartitions spikes, NotEnoughReplicasException producer failures,
+    and KafkaTopic reconciliation errors.
+  sources:
+  - kubernetes
+  - loki
+  - prometheus
+  logPatterns:
+  - NotEnoughReplicasException|NotEnoughReplicasAfterAppendException
+  - Shrinking ISR from .* to
+  - KafkaTopic.*Reconciliation failed|min\.insync\.replicas
+  samples:
+    match:
+    - 'Broker error: org.apache.kafka.common.errors.NotEnoughReplicasException for partition orders-3'
+    - 'Partition orders-3: Shrinking ISR from 0,1,2 to 0,1'
+    - 'KafkaTopic kafka/orders-events: Reconciliation failed due to invalid min.insync.replicas'
+    noMatch:
+    - Kafka cluster kafka/prod-kafka Ready=True with 3 brokers
+    - KafkaTopic kafka/orders-events reconciled with 12 partitions
+  kubernetes:
+  - apiVersion: kafka.strimzi.io/v1beta2
+    kind: Kafka
+    match: has(object.status) && has(object.status.conditions) && object.status.conditions.exists(c, c.type == "Ready" &&
+      c.status == "False")
+  queries:
+    loki: '{namespace="kafka"} |= "NotEnoughReplicasException" or |= "Shrinking ISR"'
+    promql: sum by (namespace, pod) (kafka_server_replicamanager_underreplicatedpartitions) > 0

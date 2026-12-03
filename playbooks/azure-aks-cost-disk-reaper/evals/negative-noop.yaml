@@ -1,0 +1,43 @@
+name: azure-aks-cost-disk-reaper-negative-noop
+description: All non-production AKS StorageClasses already use StandardSSD_LRS with WaitForFirstConsumer, so the Playbook
+  returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: storage.k8s.io/v1
+    kind: StorageClass
+    metadata:
+      name: staging-disks
+    provisioner: disk.csi.azure.com
+    parameters:
+      skuName: StandardSSD_LRS
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: storage.k8s.io
+      version: v1
+      resource: storageclasses
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All scanned non-production AKS StorageClasses and Services are already right-sized.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

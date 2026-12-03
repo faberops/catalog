@@ -1,0 +1,49 @@
+name: azure-aks-agfc-gateway-hardening-degraded-upstream
+description: The AGFC Gateway has Programmed False due to ALB controller association failure, so the Playbook notifies operators
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: gateway.networking.k8s.io/v1
+    kind: Gateway
+    metadata:
+      name: agfc-public
+      namespace: edge
+    status:
+      conditions:
+      - type: Programmed
+        status: 'False'
+        reason: AssociationFailed
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: gateway.networking.k8s.io
+      version: v1
+      resource: gateways
+      namespace: edge
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: Gateway edge/agfc-public has Programmed=False (AssociationFailed)
+      summary: Deferred AGFC Gateway hardening until edge/agfc-public resolves its subnet association error.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

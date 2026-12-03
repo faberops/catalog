@@ -1,0 +1,83 @@
+name: hetzner-csi-volume-hygiene-positive
+description: A Hetzner CSI database StorageClass uses Immediate binding and reclaimPolicy Delete, so the Playbook opens a
+  validated HITL PR setting Retain and WaitForFirstConsumer
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: storage.k8s.io/v1
+    kind: StorageClass
+    metadata:
+      name: hcloud-volumes-retain
+    provisioner: csi.hetzner.cloud
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      name: pg-data-0
+      namespace: apps
+    status:
+      phase: Bound
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: d4a2b3c400000201
+  files:
+    kubernetes/clusters/hetzner-prod/storage/hcloud-volumes.yaml: |
+      apiVersion: storage.k8s.io/v1
+      kind: StorageClass
+      metadata:
+        name: hcloud-volumes-retain
+      provisioner: csi.hetzner.cloud
+      volumeBindingMode: Immediate
+      reclaimPolicy: Delete
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: storage.k8s.io
+      version: v1
+      resource: storageclasses
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 190
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/clusters/hetzner-prod/storage/hcloud-volumes.yaml
+      content: |
+        apiVersion: storage.k8s.io/v1
+        kind: StorageClass
+        metadata:
+          name: hcloud-volumes-retain
+        provisioner: csi.hetzner.cloud
+        volumeBindingMode: WaitForFirstConsumer
+        allowVolumeExpansion: true
+        reclaimPolicy: Retain
+- usage:
+    inputTokens: 2200
+    cachedTokens: 1100
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'reliability(hetzner): enforce Retain and WaitForFirstConsumer on hcloud-volumes-retain'
+      summary: Updated Hetzner CSI StorageClass hcloud-volumes-retain to WaitForFirstConsumer, allowVolumeExpansion true,
+        and reclaimPolicy Retain.
+      changedFiles:
+      - kubernetes/clusters/hetzner-prod/storage/hcloud-volumes.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-hetzner-csi-volume-hygiene-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

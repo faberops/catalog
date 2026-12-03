@@ -1,0 +1,46 @@
+name: azure-aks-keda-autoscale-hygiene-negative-noop
+description: All KEDA ScaledObjects already define safe cooldownPeriod, fallback, and maxReplicaCount caps, so the Playbook
+  returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: keda.sh/v1alpha1
+    kind: ScaledObject
+    metadata:
+      name: queue-worker
+      namespace: workers
+    status:
+      conditions:
+      - type: Ready
+        status: 'True'
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: keda.sh
+      version: v1alpha1
+      resource: scaledobjects
+      namespace: workers
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All scanned KEDA ScaledObjects already enforce safe cooldownPeriod, fallback, and maxReplicaCount guardrails.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

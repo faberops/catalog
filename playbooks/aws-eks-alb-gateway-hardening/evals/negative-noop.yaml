@@ -1,0 +1,48 @@
+name: aws-eks-alb-gateway-hardening-negative-noop
+description: All scanned ALB Ingress manifests already enforce TLS 1.3, WAFv2, and deregistration delay, so the Playbook returns
+  noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: public-api
+      namespace: edge
+    spec:
+      ingressClassName: alb
+    status:
+      loadBalancer:
+        ingress:
+        - hostname: k8s-edge-publicap-12345.eu-west-1.elb.amazonaws.com
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: networking.k8s.io
+      version: v1
+      resource: ingresses
+      namespace: edge
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All internet-facing ALB Ingress manifests already enforce TLS 1.3, WAFv2 ACLs, and deregistration delay.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

@@ -1,0 +1,89 @@
+name: gke-fleet-config-sync-fixer-positive
+description: A GKE RootSync manifest lacks explicit sourceFormat unstructured and bounded git sync period, so the Playbook
+  opens a validated HITL PR
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: configsync.gke.io/v1beta1
+    kind: RootSync
+    metadata:
+      name: root-sync
+      namespace: config-management-system
+    status:
+      conditions:
+      - type: Syncing
+        status: 'False'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: f5a2b3c400000101
+  files:
+    kubernetes/clusters/gke-prod/config-sync/rootsync.yaml: |
+      apiVersion: configsync.gke.io/v1beta1
+      kind: RootSync
+      metadata:
+        name: root-sync
+        namespace: config-management-system
+      spec:
+        git:
+          repo: https://github.com/example-org/fleet-gitops
+          branch: main
+          dir: clusters/gke-prod
+          auth: gcpserviceaccount
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: configsync.gke.io
+      version: v1beta1
+      resource: rootsyncs
+      namespace: config-management-system
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 190
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/clusters/gke-prod/config-sync/rootsync.yaml
+      content: |
+        apiVersion: configsync.gke.io/v1beta1
+        kind: RootSync
+        metadata:
+          name: root-sync
+          namespace: config-management-system
+        spec:
+          sourceFormat: unstructured
+          git:
+            repo: https://github.com/example-org/fleet-gitops
+            branch: main
+            dir: clusters/gke-prod
+            period: 30s
+            auth: gcpserviceaccount
+- usage:
+    inputTokens: 2200
+    cachedTokens: 1100
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'gitops(gke): set unstructured sourceFormat and 30s period on RootSync'
+      summary: Added explicit sourceFormat unstructured and 30s git poll period to config-management-system/root-sync.
+      changedFiles:
+      - kubernetes/clusters/gke-prod/config-sync/rootsync.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-gke-fleet-config-sync-fixer-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

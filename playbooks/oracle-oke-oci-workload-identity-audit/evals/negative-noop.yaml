@@ -1,0 +1,48 @@
+name: oracle-oke-oci-workload-identity-audit-negative-noop
+description: All Oracle OKE Services and ServiceAccounts already enforce Flexible LB bounds and NSG mode, so the Playbook
+  returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: oke-gateway
+      namespace: edge
+    spec:
+      type: LoadBalancer
+    status:
+      loadBalancer:
+        ingress:
+        - ip: 198.51.100.50
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: services
+      namespace: edge
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All scanned Oracle OKE Services and ServiceAccounts already enforce Flexible LB bounds and NSG mode.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

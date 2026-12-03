@@ -1,0 +1,47 @@
+name: cloudflare-tunnel-dns-gitops-hygiene-negative-noop
+description: All cloudflared Deployments already run at least 2 spread replicas and external-dns annotations are clean, so
+  the Playbook returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: cloudflared
+      namespace: network
+    spec:
+      replicas: 2
+    status:
+      readyReplicas: 2
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: deployments
+      namespace: network
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All scanned cloudflared Zero Trust Tunnels and Cloudflare external-dns Ingresses already meet HA and proxy
+        baselines.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

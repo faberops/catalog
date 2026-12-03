@@ -1,0 +1,84 @@
+name: azure-aks-agfc-gateway-hardening-positive
+description: An AGFC backend Service lacks an alb.networking.azure.io/v1 BackendTLSPolicy for end-to-end TLS, so the Playbook
+  opens a validated HITL PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: gateway.networking.k8s.io/v1
+    kind: Gateway
+    metadata:
+      name: agfc-public
+      namespace: edge
+    status:
+      conditions:
+      - type: Programmed
+        status: 'True'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a2b2c3d400000501
+  files:
+    kubernetes/apps/edge/agfc/kustomization.yaml: |
+      apiVersion: kustomize.config.k8s.io/v1beta1
+      kind: Kustomization
+      resources:
+        - gateway.yaml
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: gateway.networking.k8s.io
+      version: v1
+      resource: gateways
+      namespace: edge
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 200
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/edge/agfc/backend-tls-policy.yaml
+      content: |
+        apiVersion: alb.networking.azure.io/v1
+        kind: BackendTLSPolicy
+        metadata:
+          name: api-backend-tls
+          namespace: edge
+        spec:
+          targetRef:
+            group: ""
+            kind: Service
+            name: api-svc
+          default:
+            sni: api.internal.example.com
+            ports:
+              - port: 8443
+- usage:
+    inputTokens: 2200
+    cachedTokens: 1100
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'security(aks): enforce AGFC BackendTLSPolicy on edge/api-svc'
+      summary: Added alb.networking.azure.io/v1 BackendTLSPolicy with explicit SNI for edge/api-svc on Application Gateway
+        for Containers.
+      changedFiles:
+      - kubernetes/apps/edge/agfc/backend-tls-policy.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-azure-aks-agfc-gateway-hardening-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

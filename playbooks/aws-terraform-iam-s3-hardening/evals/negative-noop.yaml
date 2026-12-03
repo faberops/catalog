@@ -1,0 +1,47 @@
+name: aws-terraform-iam-s3-hardening-negative-noop
+description: All AWS OpenTofu modules already enforce S3 public access block, KMS encryption, and IMDSv2, so the Playbook
+  returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: tofu-controller
+      namespace: flux-system
+    spec:
+      replicas: 1
+    status:
+      readyReplicas: 1
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: deployments
+      namespace: flux-system
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All scanned AWS Terraform and OpenTofu modules already enforce S3 public access blocks, KMS encryption, and
+        IMDSv2.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

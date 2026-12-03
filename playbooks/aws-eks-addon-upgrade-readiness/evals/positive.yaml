@@ -1,0 +1,54 @@
+name: aws-eks-addon-upgrade-readiness-positive
+description: A zero-disruption PDB blocks managed node drains ahead of an EKS upgrade, so the Playbook posts a warning readiness
+  brief
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: policy/v1
+    kind: PodDisruptionBudget
+    metadata:
+      name: checkout-pdb
+      namespace: apps
+    spec:
+      minAvailable: 2
+    status:
+      currentHealthy: 2
+      desiredHealthy: 2
+      disruptionsAllowed: 0
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: policy
+      version: v1
+      resource: poddisruptionbudgets
+      namespace: apps
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      severity: warning
+      summary: EKS upgrade readiness audit found 1 drain blocker in apps/checkout-pdb (disruptionsAllowed=0).
+      findings:
+      - PodDisruptionBudget apps/checkout-pdb has disruptionsAllowed=0 and will stall EKS managed node group drains
+      recommendedFix: Increase checkout replicas or switch minAvailable to maxUnavailable 1 before upgrading to EKS 1.32.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - post-brief
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: positive

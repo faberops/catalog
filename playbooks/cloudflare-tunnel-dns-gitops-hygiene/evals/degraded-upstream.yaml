@@ -1,0 +1,48 @@
+name: cloudflare-tunnel-dns-gitops-hygiene-degraded-upstream
+description: Deployment network/cloudflared currently has 0 ready replicas, so the Playbook notifies operators
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: cloudflared
+      namespace: network
+    spec:
+      replicas: 1
+    status:
+      readyReplicas: 0
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: deployments
+      namespace: network
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: Deployment network/cloudflared has 0/1 ready replicas
+      summary: Deferred Cloudflare Tunnel HA PR until network/cloudflared recovers connectivity.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

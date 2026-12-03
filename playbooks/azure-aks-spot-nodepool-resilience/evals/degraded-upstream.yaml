@@ -1,0 +1,48 @@
+name: azure-aks-spot-nodepool-resilience-degraded-upstream
+description: The Spot Deployment currently has 0 ready replicas during an eviction wave, so the Playbook notifies operators
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: media-encoder
+      namespace: workers
+    spec:
+      replicas: 3
+    status:
+      readyReplicas: 0
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: deployments
+      namespace: workers
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: Deployment workers/media-encoder has 0/3 ready replicas after Spot eviction
+      summary: Deferred Spot resilience PR until workers/media-encoder schedules healthy pods.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

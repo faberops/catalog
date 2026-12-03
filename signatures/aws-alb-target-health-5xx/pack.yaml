@@ -1,0 +1,26 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: aws-alb-target-health-5xx
+  category: signatures
+  version: 2.0.0
+  title: AWS Load Balancer Controller Target Health and 5xx Failures
+  description: Matches AWS Load Balancer Controller TargetGroupBinding reconciliation errors, unhealthy ALB target groups,
+    WAF attachment errors, and HTTP 502/503/504 spikes on Amazon EKS.
+  tags:
+  - aws
+  - eks
+  - alb
+  - ingress
+  - load-balancer
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  signature:
+    file: signature.yaml
+    sources:
+    - kubernetes
+    - prometheus
+    - loki

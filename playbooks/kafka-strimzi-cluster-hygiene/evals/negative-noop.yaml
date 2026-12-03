@@ -1,0 +1,52 @@
+name: kafka-strimzi-cluster-hygiene-negative-noop
+description: All Strimzi KafkaTopic manifests already enforce min.insync.replicas and retention bounds, so the Playbook returns
+  noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: kafka.strimzi.io/v1beta2
+    kind: KafkaTopic
+    metadata:
+      name: orders-events
+      namespace: kafka
+    spec:
+      partitions: 12
+      replicas: 3
+      config:
+        min.insync.replicas: '2'
+        retention.ms: '604800000'
+    status:
+      conditions:
+      - type: Ready
+        status: 'True'
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: kafka.strimzi.io
+      version: v1beta2
+      resource: kafkatopics
+      namespace: kafka
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All scanned Strimzi KafkaTopics already enforce min.insync.replicas and bounded retention.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

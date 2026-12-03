@@ -1,0 +1,45 @@
+name: azure-aso-operator-drift-fixer-negative-noop
+description: All ASO FlexibleServer and StorageAccount manifests are Ready and hardened, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: storage.azure.com/v1api20230101
+    kind: StorageAccount
+    metadata:
+      name: auditstore
+      namespace: platform
+    status:
+      conditions:
+      - type: Ready
+        status: 'True'
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: storage.azure.com
+      version: v1api20230101
+      resource: storageaccounts
+      namespace: platform
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All scanned ASO v2 resources are Ready with detach-on-delete protection and TLS1_2 enforced.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

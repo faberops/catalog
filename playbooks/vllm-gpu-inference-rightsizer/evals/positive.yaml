@@ -1,0 +1,65 @@
+name: vllm-gpu-inference-rightsizer-positive
+description: A vLLM Deployment suffers repeated startup probe restarts during model loading, so the Playbook posts a warning
+  tuning brief
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: llama-vllm
+      namespace: ai
+    spec:
+      replicas: 2
+    status:
+      readyReplicas: 1
+  - apiVersion: v1
+    kind: Pod
+    metadata:
+      name: llama-vllm-0
+      namespace: ai
+    status:
+      phase: Running
+      containerStatuses:
+      - name: vllm
+        ready: false
+        restartCount: 4
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: pods
+      namespace: ai
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      severity: warning
+      summary: vLLM inference audit found 4 probe restarts on ai/llama-vllm-0 during model loading.
+      findings:
+      - Pod ai/llama-vllm-0 restarted 4 times before reaching Ready because startupProbe window is shorter than weight load
+        and CUDA graph capture
+      recommendedFix: Add a startupProbe with failureThreshold 30 and periodSeconds 10 (300s budget) and cap --gpu-memory-utilization
+        at 0.90.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - post-brief
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: positive

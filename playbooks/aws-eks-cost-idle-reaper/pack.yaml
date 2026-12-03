@@ -1,0 +1,109 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: aws-eks-cost-idle-reaper
+  category: playbooks
+  version: 2.0.0
+  title: AWS EKS Idle LoadBalancer and Non-Prod Replica Cost Reaper
+  description: Audits non-production Amazon EKS namespaces for over-provisioned HPA minReplicas floors, unused LoadBalancer
+    Services with zero endpoints, and orphaned storage templates, opening small HITL GitOps pull requests to cut idle AWS
+    spend.
+  tags:
+  - aws
+  - eks
+  - finops
+  - cost
+  - load-balancer
+  - hpa
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - slack
+    validators:
+    - gitops-flate
+  safety:
+    ceiling: HITL
+    defaultTrust: HITL
+    rollback:
+      strategy: revert-pr
+      verificationWindow: 30m
+      description: Every AWS EKS cost-cleanup change lands as a small pull request gated by human approval in Proba. If target
+        Deployments lose readiness within 30 minutes of merge, Faber opens a revert PR and demotes trust.
+    actions:
+    - name: open-aws-eks-cost-idle-reaper-pr
+      kind: open_pr
+      ceiling: HITL
+      blastRadius:
+        paths:
+        - kubernetes/**
+        - clusters/**
+        - apps/**
+        - deploy/**
+        - manifests/**
+        - k8s/**
+        - charts/**
+        maxFiles: 3
+        maxLines: 50
+      rollback:
+        verificationWindow: 30m
+        onFailure: rollback_and_demote
+        postCheck:
+          name: eks-nonprod-deployments-ready
+          kubernetes:
+            apiVersion: apps/v1
+            kind: Deployment
+            passWhen: items.all(d, !has(d.status) || !has(d.spec.replicas) || d.spec.replicas == 0 || (has(d.status.readyReplicas)
+              && d.status.readyReplicas >= d.spec.replicas))
+    - name: notify-owners
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      k8sReadScopes:
+      - apiGroups:
+        - ''
+        resources:
+        - services
+        - persistentvolumeclaims
+        - events
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - apps
+        resources:
+        - deployments
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - autoscaling
+        resources:
+        - horizontalpodautoscalers
+        verbs:
+        - get
+        - list
+      validator:
+        required: true
+        variant: gitops
+        profiles:
+        - kubeconform
+  evals:
+  - kind: positive
+    file: evals/positive.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml

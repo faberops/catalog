@@ -1,0 +1,50 @@
+name: aws-ack-resource-drift-fixer-degraded-upstream
+description: An ACK S3 Bucket fails sync with IAM AccessDenied outside GitOps scope, so the Playbook notifies operators without
+  opening a PR
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: s3.services.k8s.aws/v1alpha1
+    kind: Bucket
+    metadata:
+      name: audit-archive
+      namespace: platform
+    status:
+      conditions:
+      - type: ACK.ResourceSynced
+        status: 'False'
+        message: 'AccessDenied: controller role lacks s3:PutBucketEncryption'
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: s3.services.k8s.aws
+      version: v1alpha1
+      resource: buckets
+      namespace: platform
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: ACK S3 controller role lacks s3:PutBucketEncryption permission on platform/audit-archive
+      summary: Escalated ACK S3 IAM AccessDenied error to platform owners instead of opening a blind manifest PR.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

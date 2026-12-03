@@ -1,0 +1,111 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: alibaba-ack-terway-eni-triage
+  category: playbooks
+  version: 2.0.0
+  title: Alibaba Cloud ACK Terway ENI and PodNetworking Fixer
+  description: Audits Alibaba Cloud ACK Terway PodNetworking manifests and terway-eniip tuning for single-vSwitch IP exhaustion
+    risk, missing backup vSwitch IDs, or oversized idle ENI pool hoarding, opening small HITL GitOps pull requests.
+  tags:
+  - alibaba
+  - ack
+  - terway
+  - eni
+  - networking
+  - ipam
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - slack
+    validators:
+    - gitops-flate
+  safety:
+    ceiling: HITL
+    defaultTrust: HITL
+    rollback:
+      strategy: revert-pr
+      verificationWindow: 30m
+      description: Every ACK Terway PodNetworking change lands as a small pull request gated by human approval in Proba. If
+        PodNetworking status moves to Fail or terway-eniip loses readiness within 30 minutes of merge, Faber opens a revert
+        PR and demotes trust.
+    actions:
+    - name: open-alibaba-ack-terway-eni-triage-pr
+      kind: open_pr
+      ceiling: HITL
+      blastRadius:
+        paths:
+        - kubernetes/**
+        - clusters/**
+        - apps/**
+        - deploy/**
+        - manifests/**
+        - k8s/**
+        - charts/**
+        maxFiles: 3
+        maxLines: 65
+      rollback:
+        verificationWindow: 30m
+        onFailure: rollback_and_demote
+        postCheck:
+          name: ack-terway-daemonset-ready
+          kubernetes:
+            apiVersion: apps/v1
+            kind: DaemonSet
+            namespace: kube-system
+            passWhen: items.all(d, !has(d.status) || d.status.desiredNumberScheduled == 0 || (has(d.status.numberReady) &&
+              d.status.numberReady >= d.status.desiredNumberScheduled))
+    - name: notify-owners
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      k8sReadScopes:
+      - apiGroups:
+        - ''
+        resources:
+        - pods
+        - nodes
+        - events
+        - configmaps
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - apps
+        resources:
+        - daemonsets
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - network.alibabacloud.com
+        resources:
+        - podnetworkings
+        verbs:
+        - get
+        - list
+      validator:
+        required: true
+        variant: gitops
+        profiles:
+        - kubeconform
+  evals:
+  - kind: positive
+    file: evals/positive.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml

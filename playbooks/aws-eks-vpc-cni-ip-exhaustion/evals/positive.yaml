@@ -1,0 +1,87 @@
+name: aws-eks-vpc-cni-ip-exhaustion-positive
+description: The aws-node ConfigMap values leave prefix delegation disabled and hoard 3 warm ENIs per node, so the Playbook
+  opens a validated HITL PR enabling prefix delegation
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: DaemonSet
+    metadata:
+      name: aws-node
+      namespace: kube-system
+    status:
+      desiredNumberScheduled: 6
+      numberReady: 6
+  - apiVersion: crd.k8s.amazonaws.com/v1alpha1
+    kind: ENIConfig
+    metadata:
+      name: eu-west-1a
+    spec:
+      subnet: subnet-0123456789abcdef0
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: e1a2b3c400000601
+  files:
+    kubernetes/clusters/eks-prod/networking/aws-node-config.yaml: |
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: aws-node-tuning
+        namespace: kube-system
+      data:
+        ENABLE_PREFIX_DELEGATION: "false"
+        WARM_ENI_TARGET: "3"
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: daemonsets
+      namespace: kube-system
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 190
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/clusters/eks-prod/networking/aws-node-config.yaml
+      content: |
+        apiVersion: v1
+        kind: ConfigMap
+        metadata:
+          name: aws-node-tuning
+          namespace: kube-system
+        data:
+          ENABLE_PREFIX_DELEGATION: "true"
+          WARM_PREFIX_TARGET: "1"
+          MINIMUM_IP_TARGET: "16"
+- usage:
+    inputTokens: 2200
+    cachedTokens: 1100
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'net(eks): enable VPC CNI prefix delegation with WARM_PREFIX_TARGET 1'
+      summary: Enabled ENABLE_PREFIX_DELEGATION with WARM_PREFIX_TARGET 1 and MINIMUM_IP_TARGET 16 to stop subnet IP exhaustion.
+      changedFiles:
+      - kubernetes/clusters/eks-prod/networking/aws-node-config.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-aws-eks-vpc-cni-ip-exhaustion-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

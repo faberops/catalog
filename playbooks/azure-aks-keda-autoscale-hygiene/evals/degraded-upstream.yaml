@@ -1,0 +1,49 @@
+name: azure-aks-keda-autoscale-hygiene-degraded-upstream
+description: The ScaledObject has Ready False due to Service Bus scaler auth errors, so the Playbook notifies operators
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: keda.sh/v1alpha1
+    kind: ScaledObject
+    metadata:
+      name: queue-worker
+      namespace: workers
+    status:
+      conditions:
+      - type: Ready
+        status: 'False'
+        message: error creating azure-servicebus scaler
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: keda.sh
+      version: v1alpha1
+      resource: scaledobjects
+      namespace: workers
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: ScaledObject workers/queue-worker failed to initialize azure-servicebus scaler
+      summary: Deferred KEDA guardrail PR until workers/queue-worker TriggerAuthentication recovers.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

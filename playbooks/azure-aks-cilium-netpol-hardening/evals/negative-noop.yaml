@@ -1,0 +1,44 @@
+name: azure-aks-cilium-netpol-hardening-negative-noop
+description: Namespace payments already enforces default-deny CiliumNetworkPolicy with CoreDNS egress, so the Playbook returns
+  noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: cilium.io/v2
+    kind: CiliumNetworkPolicy
+    metadata:
+      name: default-deny-with-dns
+      namespace: payments
+    spec:
+      endpointSelector: {}
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: cilium.io
+      version: v2
+      resource: ciliumnetworkpolicies
+      namespace: payments
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All target AKS Cilium namespaces already enforce default-deny CiliumNetworkPolicies with CoreDNS egress.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

@@ -1,0 +1,46 @@
+name: multicloud-iac-drift-and-cost-audit-negative-noop
+description: All multi-cloud OpenTofu modules already pin provider versions and enforce FinOps tags, so the Playbook returns
+  noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: tofu-controller
+      namespace: flux-system
+    spec:
+      replicas: 1
+    status:
+      readyReplicas: 1
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: deployments
+      namespace: flux-system
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All scanned multi-cloud Terraform and OpenTofu modules already pin provider versions and enforce FinOps tags.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

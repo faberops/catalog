@@ -1,0 +1,92 @@
+name: redis-valkey-memory-eviction-triage-positive
+description: A Valkey cache ConfigMap omits maxmemory and maxmemory-policy risking kernel OOMKills, so the Playbook opens
+  a validated HITL PR setting a 75% cap and allkeys-lru
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: StatefulSet
+    metadata:
+      name: session-valkey
+      namespace: cache
+    spec:
+      replicas: 3
+    status:
+      readyReplicas: 3
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: session-valkey-config
+      namespace: cache
+    data:
+      valkey.conf: save ""
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: f5a2b3c400000801
+  files:
+    kubernetes/apps/cache/session-valkey/configmap.yaml: |
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: session-valkey-config
+        namespace: cache
+      data:
+        valkey.conf: |
+          save ""
+          appendonly no
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: statefulsets
+      namespace: cache
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 190
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/cache/session-valkey/configmap.yaml
+      content: |
+        apiVersion: v1
+        kind: ConfigMap
+        metadata:
+          name: session-valkey-config
+          namespace: cache
+        data:
+          valkey.conf: |
+            save ""
+            appendonly no
+            maxmemory 1536mb
+            maxmemory-policy allkeys-lru
+- usage:
+    inputTokens: 2200
+    cachedTokens: 1100
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'reliability(valkey): cap maxmemory at 1536mb with allkeys-lru on session-valkey'
+      summary: Added maxmemory 1536mb (75% of 2Gi container limit) and allkeys-lru eviction policy to cache/session-valkey-config.
+      changedFiles:
+      - kubernetes/apps/cache/session-valkey/configmap.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-redis-valkey-memory-eviction-triage-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

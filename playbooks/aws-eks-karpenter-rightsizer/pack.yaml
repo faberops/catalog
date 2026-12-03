@@ -1,0 +1,110 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: aws-eks-karpenter-rightsizer
+  category: playbooks
+  version: 2.0.0
+  title: AWS EKS Karpenter NodePool Rightsizer
+  description: Audits Karpenter v1 NodePools and EC2NodeClasses for disabled consolidation, missing disruption budgets, uncapped
+    CPU limits, or legacy instance family drift, opening small HITL GitOps pull requests.
+  tags:
+  - aws
+  - eks
+  - karpenter
+  - autoscaling
+  - finops
+  - graviton
+  - spot
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - slack
+    validators:
+    - gitops-flate
+  safety:
+    ceiling: HITL
+    defaultTrust: HITL
+    rollback:
+      strategy: revert-pr
+      verificationWindow: 30m
+      description: Every Karpenter NodePool tuning change lands as a small pull request gated by human approval in Proba.
+        If NodePools lose Ready status within 30 minutes of merge, Faber opens a revert PR and demotes trust.
+    actions:
+    - name: open-aws-eks-karpenter-rightsizer-pr
+      kind: open_pr
+      ceiling: HITL
+      blastRadius:
+        paths:
+        - kubernetes/**
+        - clusters/**
+        - apps/**
+        - deploy/**
+        - manifests/**
+        - k8s/**
+        - charts/**
+        maxFiles: 3
+        maxLines: 65
+      rollback:
+        verificationWindow: 30m
+        onFailure: rollback_and_demote
+        postCheck:
+          name: karpenter-nodepools-ready
+          kubernetes:
+            apiVersion: karpenter.sh/v1
+            kind: NodePool
+            passWhen: items.all(n, !has(n.status) || !has(n.status.conditions) || n.status.conditions.exists(c, c.type ==
+              "Ready" && c.status == "True"))
+    - name: notify-owners
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      k8sReadScopes:
+      - apiGroups:
+        - ''
+        resources:
+        - nodes
+        - pods
+        - events
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - karpenter.sh
+        resources:
+        - nodepools
+        - nodeclaims
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - karpenter.k8s.aws
+        resources:
+        - ec2nodeclasses
+        verbs:
+        - get
+        - list
+      validator:
+        required: true
+        variant: gitops
+        profiles:
+        - kubeconform
+  evals:
+  - kind: positive
+    file: evals/positive.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml

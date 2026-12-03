@@ -1,0 +1,26 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: aws-karpenter-provisioning-blocked
+  category: signatures
+  version: 2.0.0
+  title: AWS Karpenter NodeClaim Provisioning Failures
+  description: Matches Karpenter NodePool limit exhaustion, EC2NodeClass subnet or security group discovery errors, and EC2
+    InsufficientInstanceCapacity launch failures on Amazon EKS.
+  tags:
+  - aws
+  - eks
+  - karpenter
+  - autoscaling
+  - compute
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  signature:
+    file: signature.yaml
+    sources:
+    - kubernetes
+    - loki
+    - prometheus

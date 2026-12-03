@@ -1,0 +1,85 @@
+name: azure-aks-cost-disk-reaper-positive
+description: A staging AKS StorageClass over-provisions Premium_LRS with Immediate binding, so the Playbook opens a validated
+  HITL PR switching staging to StandardSSD_LRS with WaitForFirstConsumer
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: storage.k8s.io/v1
+    kind: StorageClass
+    metadata:
+      name: staging-disks
+    provisioner: disk.csi.azure.com
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      name: cache-0
+      namespace: staging
+    status:
+      phase: Bound
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a2b2c3d400000901
+  files:
+    kubernetes/clusters/aks-staging/storage/storageclass.yaml: |
+      apiVersion: storage.k8s.io/v1
+      kind: StorageClass
+      metadata:
+        name: staging-disks
+      provisioner: disk.csi.azure.com
+      volumeBindingMode: Immediate
+      parameters:
+        skuName: Premium_LRS
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: storage.k8s.io
+      version: v1
+      resource: storageclasses
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 190
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/clusters/aks-staging/storage/storageclass.yaml
+      content: |
+        apiVersion: storage.k8s.io/v1
+        kind: StorageClass
+        metadata:
+          name: staging-disks
+        provisioner: disk.csi.azure.com
+        volumeBindingMode: WaitForFirstConsumer
+        allowVolumeExpansion: true
+        parameters:
+          skuName: StandardSSD_LRS
+- usage:
+    inputTokens: 2200
+    cachedTokens: 1100
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'finops(aks): rightsize staging-disks StorageClass to StandardSSD_LRS'
+      summary: Switched non-production staging-disks StorageClass from Premium_LRS Immediate to StandardSSD_LRS with WaitForFirstConsumer
+        and expansion.
+      changedFiles:
+      - kubernetes/clusters/aks-staging/storage/storageclass.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-azure-aks-cost-disk-reaper-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

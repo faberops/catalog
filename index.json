@@ -1,12 +1,12 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-03T18:37:57Z",
+  "generatedAt": "2026-12-03T21:32:57Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
     "connectors": 18,
-    "playbooks": 28,
-    "signatures": 9,
+    "playbooks": 72,
+    "signatures": 21,
     "validators": 5
   },
   "packs": [
@@ -649,6 +649,431 @@
       "fixturesDigest": "sha256:809e09d894dc274a98493823683d9e4c8404d1773b58eeebbe9a2989479fe284"
     },
     {
+      "id": "playbooks/alibaba-ack-acr-image-security",
+      "name": "alibaba-ack-acr-image-security",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Alibaba Cloud ACR Enterprise Image Digest and VPC Pull Hardener",
+      "description": "Audits ACK workloads pulling mutable container tags or public internet ACR endpoints instead of VPC-private ACR Enterprise endpoints pinned by immutable sha256 digests, opening small HITL GitOps pull requests.",
+      "tags": [
+        "alibaba",
+        "ack",
+        "acr",
+        "supply-chain",
+        "digest",
+        "security"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/alibaba-ack-acr-image-security",
+      "digest": "sha256:a5aaf8007e2c9dd15d6f860a73234b9bab247396418afe64229732912e7a7021",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/alibaba-ack-acr-image-security:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-alibaba-ack-acr-image-security-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:a8886995d359cd70876f312dcf20be047537ac33fa8acb16f7495fe0ee83d5a1"
+    },
+    {
+      "id": "playbooks/alibaba-ack-alb-ingress-hardening",
+      "name": "alibaba-ack-alb-ingress-hardening",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Alibaba Cloud ACK ALB Ingress and AlbConfig Hardener",
+      "description": "Audits ACK ALB Ingress Controller AlbConfig and Ingress resources for weak TLS cipher policies, missing HTTPS redirect, and missing health check tuning, opening small HITL GitOps pull requests.",
+      "tags": [
+        "alibaba",
+        "ack",
+        "alb",
+        "ingress",
+        "tls",
+        "networking",
+        "security"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/alibaba-ack-alb-ingress-hardening",
+      "digest": "sha256:d36b247dfbd19a63763d55c9844437cbe97a8f418b5924610f488ccc56fd0af8",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/alibaba-ack-alb-ingress-hardening:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-alibaba-ack-alb-ingress-hardening-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:93566473ddaaf0bf37d5f0f4a4f3c1446fa02ffee4c3e58f252891a96032d77a"
+    },
+    {
+      "id": "playbooks/alibaba-ack-eci-virtual-node-rightsizer",
+      "name": "alibaba-ack-eci-virtual-node-rightsizer",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Alibaba Cloud ACK ECI Virtual Node Spec Rightsizer",
+      "description": "Audits Elastic Container Instance (ECI) virtual-kubelet pod specs on ACK for unaligned CPU-to-memory billing tiers, missing k8s.aliyun.com/eci-use-specs annotations, and missing Spot fallback limits, opening small HITL GitOps pull requests.",
+      "tags": [
+        "alibaba",
+        "ack",
+        "eci",
+        "virtual-kubelet",
+        "finops",
+        "rightsizing"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/alibaba-ack-eci-virtual-node-rightsizer",
+      "digest": "sha256:e444649f2c79b5871276fb9918227a35b799da4daf18215c9bd705dbf1bbea3b",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/alibaba-ack-eci-virtual-node-rightsizer:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-alibaba-ack-eci-virtual-node-rightsizer-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:d479b6ea5c2d1a4af362418685421e68a0ff711d5bd0ae0431d3b6bdafd897b1"
+    },
+    {
+      "id": "playbooks/alibaba-ack-rrsa-oidc-audit",
+      "name": "alibaba-ack-rrsa-oidc-audit",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Alibaba Cloud ACK RRSA OIDC Workload Identity Auditor",
+      "description": "Audits Alibaba Cloud ACK workloads for missing RAM Roles for Service Accounts (RRSA) pod-identity labels, missing OIDC token expiration bounds, or unnecessary automountServiceAccountToken mounts, opening small HITL GitOps pull requests.",
+      "tags": [
+        "alibaba",
+        "ack",
+        "rrsa",
+        "oidc",
+        "ram",
+        "iam",
+        "security"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/alibaba-ack-rrsa-oidc-audit",
+      "digest": "sha256:2b4cb5db9dedd7c0bcb9030e0a1cd53ccdbd20a80f221757c15995af1fca13dc",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/alibaba-ack-rrsa-oidc-audit:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-alibaba-ack-rrsa-oidc-audit-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:6d781cdd6d3d0a6a2dafb2b6432a704aef35c5feacac4cb2e5adfbaefbdb18f2"
+    },
+    {
+      "id": "playbooks/alibaba-ack-terway-eni-triage",
+      "name": "alibaba-ack-terway-eni-triage",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Alibaba Cloud ACK Terway ENI and PodNetworking Fixer",
+      "description": "Audits Alibaba Cloud ACK Terway PodNetworking manifests and terway-eniip tuning for single-vSwitch IP exhaustion risk, missing backup vSwitch IDs, or oversized idle ENI pool hoarding, opening small HITL GitOps pull requests.",
+      "tags": [
+        "alibaba",
+        "ack",
+        "terway",
+        "eni",
+        "networking",
+        "ipam"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/alibaba-ack-terway-eni-triage",
+      "digest": "sha256:862fa3c9bbed39cb4f426f2af026ee9d72b50dff9adcc8b6c03f0c6a54e45839",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/alibaba-ack-terway-eni-triage:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-alibaba-ack-terway-eni-triage-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:d1a55faa363f460d2d8705a0864cd5d6830966605883367d1e2b27d3b3f5ed15"
+    },
+    {
+      "id": "playbooks/alibaba-ack-upgrade-readiness",
+      "name": "alibaba-ack-upgrade-readiness",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Alibaba Cloud ACK Pro Cluster Upgrade Readiness Auditor",
+      "description": "Read-only audit ahead of Alibaba Cloud ACK Pro minor upgrades inspecting terway-eniip, csi-plugin, CoreDNS, zero-disruption PodDisruptionBudgets, and blocking admission webhooks.",
+      "tags": [
+        "alibaba",
+        "ack",
+        "upgrades",
+        "terway",
+        "readiness",
+        "observe"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/alibaba-ack-upgrade-readiness",
+      "digest": "sha256:3a6badba08979398ef5c320deb437c202c492dc50914b431dd59e991d8342544",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/alibaba-ack-upgrade-readiness:2",
+      "safety": {
+        "ceiling": "Auto",
+        "defaultTrust": "Observe",
+        "rollbackStrategy": "read-only",
+        "actions": [
+          {
+            "name": "post-brief",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ]
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:3e26281c2d66288b6dbf2e326fbfc3620967d13fe24540704582f9d4b7f37095"
+    },
+    {
       "id": "playbooks/argocd-sync-fixer",
       "name": "argocd-sync-fixer",
       "category": "playbooks",
@@ -720,6 +1145,1369 @@
       "fixturesDigest": "sha256:89675358de0bb18eef3985975f1dc9173223fa082d3747fc5878b7e95b9ae2ab"
     },
     {
+      "id": "playbooks/aws-ack-resource-drift-fixer",
+      "name": "aws-ack-resource-drift-fixer",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "AWS ACK Controller Resource Drift and Deletion Policy Fixer",
+      "description": "Audits AWS Controllers for Kubernetes (ACK) RDS DBInstance, S3 Bucket, and SQS Queue resources for ACK.ResourceSynced=False drift, missing deletion-policy retain annotations, or disabled encryption, opening small HITL GitOps pull requests.",
+      "tags": [
+        "aws",
+        "ack",
+        "rds",
+        "s3",
+        "sqs",
+        "drift",
+        "gitops"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/aws-ack-resource-drift-fixer",
+      "digest": "sha256:57f2dadab42817f3a076ef2f1d5140915dbea70c1657e7a19e3c3e5820a34dfe",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/aws-ack-resource-drift-fixer:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-aws-ack-resource-drift-fixer-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:a86061839c98fa7ae62a0d754e14fc625c78d429557cfdb4d8959e0b983e71d9"
+    },
+    {
+      "id": "playbooks/aws-eks-addon-upgrade-readiness",
+      "name": "aws-eks-addon-upgrade-readiness",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "AWS EKS Add-on and Minor Upgrade Readiness Auditor",
+      "description": "Read-only audit ahead of Amazon EKS minor version upgrades checking VPC CNI, CoreDNS, kube-proxy, EBS CSI, and Pod Identity Agent DaemonSet/Deployment health, zero-disruption PDBs, and admission webhook blockers.",
+      "tags": [
+        "aws",
+        "eks",
+        "upgrades",
+        "addons",
+        "vpc-cni",
+        "coredns",
+        "readiness",
+        "observe"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/aws-eks-addon-upgrade-readiness",
+      "digest": "sha256:371f3a827c2ee7f5660a570ffdfdc5c16604d26d0d181d5b5d86360dc035e867",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/aws-eks-addon-upgrade-readiness:2",
+      "safety": {
+        "ceiling": "Auto",
+        "defaultTrust": "Observe",
+        "rollbackStrategy": "read-only",
+        "actions": [
+          {
+            "name": "post-brief",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ]
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:78a6fbda71744903efb6524ab22ed714fe6454925015816865e91f3871f41991"
+    },
+    {
+      "id": "playbooks/aws-eks-alb-gateway-hardening",
+      "name": "aws-eks-alb-gateway-hardening",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "AWS Load Balancer Controller ALB Hardener",
+      "description": "Audits AWS Load Balancer Controller Ingress and TargetGroupBinding resources for weak TLS policies, missing WAFv2 ACL attachment, insecure HTTP listeners without SSL redirect, and missing deregistration delay tuning, opening small HITL GitOps pull requests.",
+      "tags": [
+        "aws",
+        "eks",
+        "alb",
+        "ingress",
+        "waf",
+        "tls",
+        "security",
+        "networking"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/aws-eks-alb-gateway-hardening",
+      "digest": "sha256:49f1cdb722a9a5d72c8d3c3c1e4cc462cd6bf664faae16ce027b320ed9e9c279",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/aws-eks-alb-gateway-hardening:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-aws-eks-alb-gateway-hardening-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:6d0b3841863789be61c4e8b5c5c6f417906364aea11a905ec2be67108f49a9bf"
+    },
+    {
+      "id": "playbooks/aws-eks-cost-idle-reaper",
+      "name": "aws-eks-cost-idle-reaper",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "AWS EKS Idle LoadBalancer and Non-Prod Replica Cost Reaper",
+      "description": "Audits non-production Amazon EKS namespaces for over-provisioned HPA minReplicas floors, unused LoadBalancer Services with zero endpoints, and orphaned storage templates, opening small HITL GitOps pull requests to cut idle AWS spend.",
+      "tags": [
+        "aws",
+        "eks",
+        "finops",
+        "cost",
+        "load-balancer",
+        "hpa"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/aws-eks-cost-idle-reaper",
+      "digest": "sha256:eddad0890c92dc382f75579abd60ba06ba308bb6faec9efe70b5749c78672bfe",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/aws-eks-cost-idle-reaper:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-aws-eks-cost-idle-reaper-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:0dd3aea161cb4f70fb2eef8e1d20baec7398340d2a8993c1b62a37482a639f9a"
+    },
+    {
+      "id": "playbooks/aws-eks-ebs-gp3-migrator",
+      "name": "aws-eks-ebs-gp3-migrator",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "AWS EKS EBS gp2 to gp3 Storage Migrator",
+      "description": "Audits Amazon EKS StorageClasses and PersistentVolumeClaims still using legacy gp2 EBS volumes or in-tree kubernetes.io/aws-ebs provisioners, opening small HITL GitOps pull requests to migrate to encrypted ebs.csi.aws.com gp3 classes.",
+      "tags": [
+        "aws",
+        "eks",
+        "ebs",
+        "gp3",
+        "storage",
+        "csi",
+        "finops"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/aws-eks-ebs-gp3-migrator",
+      "digest": "sha256:2834eedb94f705d144e209b66a35763e2f99c04de6be38bdcaa4df8661f7591d",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/aws-eks-ebs-gp3-migrator:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-aws-eks-ebs-gp3-migrator-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:a077a53adf112371148cf4ff2e9e3b2b46b0cc49acf619e8f21ce2a9e6eeb206"
+    },
+    {
+      "id": "playbooks/aws-eks-irsa-pod-identity-audit",
+      "name": "aws-eks-irsa-pod-identity-audit",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "AWS EKS IRSA and Pod Identity Auditor",
+      "description": "Audits Amazon EKS ServiceAccounts and workloads for legacy wildcard IRSA role annotations, missing eks.amazonaws.com/sts-regional-endpoints settings, or unnecessary automountServiceAccountToken mounts, opening small HITL GitOps pull requests to enforce least-privilege IAM and Pod Identity readiness.",
+      "tags": [
+        "aws",
+        "eks",
+        "irsa",
+        "pod-identity",
+        "iam",
+        "security",
+        "gitops"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/aws-eks-irsa-pod-identity-audit",
+      "digest": "sha256:98af6b69dd11a03f3639fe8483161df488dde6dbdfaef1753eddb5ba5f0a604b",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/aws-eks-irsa-pod-identity-audit:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-aws-eks-irsa-pod-identity-audit-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:cbbb04ac307eb4b64789f79a9e33b54bbd9e3123d42e234fc05dd6a8123a5b53"
+    },
+    {
+      "id": "playbooks/aws-eks-karpenter-rightsizer",
+      "name": "aws-eks-karpenter-rightsizer",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "AWS EKS Karpenter NodePool Rightsizer",
+      "description": "Audits Karpenter v1 NodePools and EC2NodeClasses for disabled consolidation, missing disruption budgets, uncapped CPU limits, or legacy instance family drift, opening small HITL GitOps pull requests.",
+      "tags": [
+        "aws",
+        "eks",
+        "karpenter",
+        "autoscaling",
+        "finops",
+        "graviton",
+        "spot"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/aws-eks-karpenter-rightsizer",
+      "digest": "sha256:8c7d3495f5857900886917a6dab96524245332b698ee14292e348e425b73b694",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/aws-eks-karpenter-rightsizer:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-aws-eks-karpenter-rightsizer-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:b6ae7bf434406c35f1d61f5b15f67f29d40c61985f6553a7cd288eb693bf10bb"
+    },
+    {
+      "id": "playbooks/aws-eks-vpc-cni-ip-exhaustion",
+      "name": "aws-eks-vpc-cni-ip-exhaustion",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "AWS EKS VPC CNI Prefix Delegation and IP Exhaustion Remediator",
+      "description": "Audits Amazon EKS VPC CNI aws-node configuration and ENIConfig custom networking manifests for disabled IPv4 prefix delegation or excessive warm IP hoarding, opening small HITL GitOps pull requests to prevent subnet IP exhaustion.",
+      "tags": [
+        "aws",
+        "eks",
+        "vpc-cni",
+        "ipam",
+        "prefix-delegation",
+        "networking"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/aws-eks-vpc-cni-ip-exhaustion",
+      "digest": "sha256:bbb691ddd984933628282d80cca97f45b8158b3989ae12912b03a7eba51288a0",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/aws-eks-vpc-cni-ip-exhaustion:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-aws-eks-vpc-cni-ip-exhaustion-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:39eaf4c017f03b47a6ff74675b99b6dd305d7bfcd2958d1cfeb42d6cdb6c1878"
+    },
+    {
+      "id": "playbooks/aws-secrets-manager-csi-hygiene",
+      "name": "aws-secrets-manager-csi-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "AWS Secrets Manager CSI SecretProviderClass Hygiene",
+      "description": "Audits Secrets Store CSI Driver SecretProviderClass manifests targeting AWS Secrets Manager for missing versionStage AWSCURRENT pinning, unmounted CSI volumes, or stale failoverAliases without ever reading Kubernetes Secret values.",
+      "tags": [
+        "aws",
+        "eks",
+        "secrets-manager",
+        "csi",
+        "security",
+        "rotation"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/aws-secrets-manager-csi-hygiene",
+      "digest": "sha256:0c70ff1588f4b104e58134bf219e2c73fcdd9b99d31db336edaedaba36f29ae7",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/aws-secrets-manager-csi-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-aws-secrets-manager-csi-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:6488d3fdaa5d56bfcc6d9c13dc5f7155ba3ba2851493582458353c4f42f96a78"
+    },
+    {
+      "id": "playbooks/aws-terraform-iam-s3-hardening",
+      "name": "aws-terraform-iam-s3-hardening",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "AWS Terraform and OpenTofu IAM, S3 and IMDSv2 Hardener",
+      "description": "Audits OpenTofu and Terraform AWS infrastructure modules for S3 buckets missing public access blocks or KMS encryption, EC2 launch templates allowing IMDSv1, and wildcard IAM statements, opening small HITL pull requests validated in the zero-egress IaC sandbox.",
+      "tags": [
+        "aws",
+        "terraform",
+        "opentofu",
+        "iac",
+        "s3",
+        "iam",
+        "imdsv2",
+        "security"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/aws-terraform-iam-s3-hardening",
+      "digest": "sha256:16544641dec0067dd3aa6aec027dc86f078d0be36659016ed1d0b64d33cdbeb2",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "iac-opentofu-terraform"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/aws-terraform-iam-s3-hardening:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-aws-terraform-iam-s3-hardening-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "iac"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:02dd0c27169551a18fcfd711bc3d87e01fee9c00236ce7eca2fb292c22a74ed2"
+    },
+    {
+      "id": "playbooks/azure-aks-agfc-gateway-hardening",
+      "name": "azure-aks-agfc-gateway-hardening",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Azure Application Gateway for Containers Hardener",
+      "description": "Audits Azure Application Gateway for Containers (AGFC) Gateway API Gateways, ApplicationLoadBalancer, and BackendTLSPolicy resources for missing end-to-end backend TLS, missing WAF policy references, or unready listeners, opening small HITL GitOps pull requests.",
+      "tags": [
+        "azure",
+        "aks",
+        "agfc",
+        "gateway-api",
+        "waf",
+        "tls",
+        "networking"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/azure-aks-agfc-gateway-hardening",
+      "digest": "sha256:545d1a61c934ecb896e9ec4a21e9069f7f3675760fb0ba472cb043dd04bdd820",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/azure-aks-agfc-gateway-hardening:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-azure-aks-agfc-gateway-hardening-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:0c152c6d7d964b3a4d4e4e743a118062d1224ee31358b7b911d25f17bab001db"
+    },
+    {
+      "id": "playbooks/azure-aks-cilium-netpol-hardening",
+      "name": "azure-aks-cilium-netpol-hardening",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Azure CNI Powered by Cilium NetworkPolicy Hardener",
+      "description": "Audits application namespaces on AKS Azure CNI Powered by Cilium for missing default-deny CiliumNetworkPolicies, opening small HITL GitOps pull requests that preserve CoreDNS egress and block unintended lateral traffic.",
+      "tags": [
+        "azure",
+        "aks",
+        "cilium",
+        "networkpolicy",
+        "zero-trust",
+        "security"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/azure-aks-cilium-netpol-hardening",
+      "digest": "sha256:f649745c88bcee4a1464b74a190d2523e9ea40349ec14a0815eff568679cb47f",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/azure-aks-cilium-netpol-hardening:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-azure-aks-cilium-netpol-hardening-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:067b93de6fff153260fad2cef513ec9011052f75667b7d528c4838d90b8a904a"
+    },
+    {
+      "id": "playbooks/azure-aks-cost-disk-reaper",
+      "name": "azure-aks-cost-disk-reaper",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Azure AKS Managed Disk and Idle LoadBalancer Cost Reaper",
+      "description": "Audits AKS StorageClasses and non-production namespaces for oversized Premium_LRS disk templates eligible for PremiumV2_LRS or StandardSSD_LRS rightsizing, missing allowVolumeExpansion, and unused public LoadBalancer Services, opening small HITL GitOps pull requests.",
+      "tags": [
+        "azure",
+        "aks",
+        "managed-disks",
+        "storage",
+        "finops",
+        "cost"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/azure-aks-cost-disk-reaper",
+      "digest": "sha256:ee4a4e9acfa2e1d3b3df13813b09ecb1a9cdc7ea242c8c7fb308f7400f93db62",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/azure-aks-cost-disk-reaper:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-azure-aks-cost-disk-reaper-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:b0ba0b4dda64ca3edd60860807f0d47d21519c08524bd65f26024f4b43201187"
+    },
+    {
+      "id": "playbooks/azure-aks-keda-autoscale-hygiene",
+      "name": "azure-aks-keda-autoscale-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Azure AKS KEDA ScaledObject Guardrails Auditor",
+      "description": "Audits KEDA ScaledObject and TriggerAuthentication resources on AKS for missing fallback replica counts, aggressive zero cooldown periods causing thrashing, or missing maxReplicaCount caps, opening small HITL GitOps pull requests.",
+      "tags": [
+        "azure",
+        "aks",
+        "keda",
+        "autoscaling",
+        "service-bus",
+        "event-hubs"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/azure-aks-keda-autoscale-hygiene",
+      "digest": "sha256:e6db863e20f2c1cf426edb05f872850f1e5d8245474a11dadf936fc352016881",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/azure-aks-keda-autoscale-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-azure-aks-keda-autoscale-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:ca47047cf92c0e68c418c9ad23eea5006562f77f561a32a8bba43bb6c01af6e0"
+    },
+    {
+      "id": "playbooks/azure-aks-keyvault-csi-hygiene",
+      "name": "azure-aks-keyvault-csi-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Azure Key Vault CSI SecretProviderClass Hygiene",
+      "description": "Audits Secrets Store CSI Driver SecretProviderClass manifests targeting Azure Key Vault for legacy usePodIdentity flags, missing Workload Identity clientID settings, or stale hardcoded secret versions without ever reading Kubernetes Secret values.",
+      "tags": [
+        "azure",
+        "aks",
+        "keyvault",
+        "csi",
+        "secrets",
+        "rotation",
+        "security"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/azure-aks-keyvault-csi-hygiene",
+      "digest": "sha256:71ce7228e7bded230ff81022c20c8a0274191b30ef93c43ed71b5b1a6fdd1176",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/azure-aks-keyvault-csi-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-azure-aks-keyvault-csi-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:c04a1eae829f4d8387f59d517c1f58c058782753e61bb748d6383d378b6cace5"
+    },
+    {
+      "id": "playbooks/azure-aks-spot-nodepool-resilience",
+      "name": "azure-aks-spot-nodepool-resilience",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Azure AKS Spot Node Pool Resilience Hardener",
+      "description": "Audits workloads scheduled on AKS Spot VM node pools for missing 30-second eviction termination grace periods, missing PodDisruptionBudgets, and missing soft preferredDuringScheduling affinity fallback, opening small HITL GitOps pull requests.",
+      "tags": [
+        "azure",
+        "aks",
+        "spot",
+        "reliability",
+        "pdb",
+        "eviction"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/azure-aks-spot-nodepool-resilience",
+      "digest": "sha256:2c0a68c5cb7638519ebe9bb213b8000f5acbec5423b26b18ba992f18d5c71aa2",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/azure-aks-spot-nodepool-resilience:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-azure-aks-spot-nodepool-resilience-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:55fb79e9549d70b3974fb992694ab9921a4ea2380ef800288d8096bbfdfa78f0"
+    },
+    {
+      "id": "playbooks/azure-aks-upgrade-readiness",
+      "name": "azure-aks-upgrade-readiness",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Azure AKS Minor Upgrade and Node Image Readiness Auditor",
+      "description": "Read-only audit ahead of Azure Kubernetes Service minor upgrades and node image upgrades flagging zero-disruption PodDisruptionBudgets, NotReady nodes, kube-system add-on degradation, and blocking admission webhooks.",
+      "tags": [
+        "azure",
+        "aks",
+        "upgrades",
+        "pdb",
+        "readiness",
+        "observe"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/azure-aks-upgrade-readiness",
+      "digest": "sha256:8101105d32df27ee1e099c13b803d4595dbac19eb553038a8e3d211c98aca020",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/azure-aks-upgrade-readiness:2",
+      "safety": {
+        "ceiling": "Auto",
+        "defaultTrust": "Observe",
+        "rollbackStrategy": "read-only",
+        "actions": [
+          {
+            "name": "post-brief",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ]
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:4c5c3fe5b3fca2b14e0f1972e8fb36afdb5d8550abb0666f36300740683ad90c"
+    },
+    {
+      "id": "playbooks/azure-aks-workload-identity-audit",
+      "name": "azure-aks-workload-identity-audit",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Azure AKS Workload Identity Federation Auditor",
+      "description": "Audits Azure Kubernetes Service ServiceAccounts and workloads still using deprecated AAD Pod Identity labels or missing azure.workload.identity/client-id annotations, opening small HITL GitOps pull requests to enforce Microsoft Entra Workload Identity.",
+      "tags": [
+        "azure",
+        "aks",
+        "workload-identity",
+        "entra-id",
+        "iam",
+        "security"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/azure-aks-workload-identity-audit",
+      "digest": "sha256:91d1f2b67adb2506922f79db549e46b93d76e43530c367815ef33f9cc20b3d0e",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/azure-aks-workload-identity-audit:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-azure-aks-workload-identity-audit-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:a646698f44a142de7f3609b6dbb9ff1c038a421eabfa4c9f546e707f84c50628"
+    },
+    {
+      "id": "playbooks/azure-aso-operator-drift-fixer",
+      "name": "azure-aso-operator-drift-fixer",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Azure Service Operator v2 Drift and Reconcile Policy Fixer",
+      "description": "Audits Azure Service Operator v2 FlexibleServer and StorageAccount resources for Ready=False drift, missing reconcile-policy detach-on-delete annotations, or insecure public blob access, opening small HITL GitOps pull requests.",
+      "tags": [
+        "azure",
+        "aks",
+        "aso",
+        "postgres",
+        "storage",
+        "drift",
+        "gitops"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/azure-aso-operator-drift-fixer",
+      "digest": "sha256:bea212a91f5ef96edfc43398718b43d33e2c13f412156af99eb5a68a3fdc7d9a",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/azure-aso-operator-drift-fixer:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-azure-aso-operator-drift-fixer-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:f0b3d2431792a330bee39ea6171750a7de1b701c1e1383a167d66f2d5c87a78c"
+    },
+    {
       "id": "playbooks/cert-secret-expiry",
       "name": "cert-secret-expiry",
       "category": "playbooks",
@@ -785,6 +2573,151 @@
         "regression_bad_diff"
       ],
       "fixturesDigest": "sha256:ffdf1bd1f20a91873bfdba8d19d59d77043eeb40dc89e91c86d495e40a27a939"
+    },
+    {
+      "id": "playbooks/civo-k3s-edge-hygiene",
+      "name": "civo-k3s-edge-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Civo k3s Edge Ingress and Lean Resource Guardrails Auditor",
+      "description": "Audits Civo k3s edge clusters for workloads missing CPU/memory bounds that risk starving compact edge nodes, plus Traefik/Cilium Ingress TLS redirect and securityContext hardening, opening small HITL GitOps pull requests.",
+      "tags": [
+        "civo",
+        "k3s",
+        "edge",
+        "traefik",
+        "cilium",
+        "resources",
+        "security"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/civo-k3s-edge-hygiene",
+      "digest": "sha256:67d459de80793a7015512a47d72dba049616442f5799444440b6c303b1f34235",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/civo-k3s-edge-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-civo-k3s-edge-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:eee87eb98c2425da791ba902aaee3813557fd861d6fb397b68371339c5a26f8c"
+    },
+    {
+      "id": "playbooks/cloudflare-tunnel-dns-gitops-hygiene",
+      "name": "cloudflare-tunnel-dns-gitops-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Cloudflare Zero Trust Tunnel and ExternalDNS GitOps Hardener",
+      "description": "Audits cloudflared Zero Trust Tunnel Deployments and external-dns Cloudflare annotations for single-replica outage risks, missing topology spread, and unproxied or low-TTL DNS drift, opening small HITL GitOps pull requests.",
+      "tags": [
+        "cloudflare",
+        "cloudflared",
+        "zero-trust",
+        "tunnel",
+        "external-dns",
+        "networking"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/cloudflare-tunnel-dns-gitops-hygiene",
+      "digest": "sha256:fccc026fca2afe8826d88b79bb30f53999eab99418c3111a78e873d779dcada2",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/cloudflare-tunnel-dns-gitops-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-cloudflare-tunnel-dns-gitops-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:aaf731b00dac4fa8a65e2b771dad3a4a12a1689fd18fada8c2db9bf659d5eadc"
     },
     {
       "id": "playbooks/cnpg-postgres-hygiene",
@@ -857,6 +2790,150 @@
         "regression_bad_diff"
       ],
       "fixturesDigest": "sha256:43b3557add0cf0e20c7001cf5b8b0e3b98df534404faf2ccd5171d8dff914e6a"
+    },
+    {
+      "id": "playbooks/crossplane-composition-drift-fixer",
+      "name": "crossplane-composition-drift-fixer",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Crossplane Composition and Provider Drift Fixer",
+      "description": "Audits Crossplane Compositions and Provider packages for legacy PatchAndTransform drift, missing deletionPolicy Orphan on stateful managed resources, or unpinned provider package tags, opening small HITL GitOps pull requests.",
+      "tags": [
+        "crossplane",
+        "platform",
+        "compositions",
+        "providers",
+        "drift",
+        "gitops"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/crossplane-composition-drift-fixer",
+      "digest": "sha256:1f7b8b1d2ff772213f1330f59e1b92ddaaea8ba3b205914884303086a4f29e8d",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/crossplane-composition-drift-fixer:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-crossplane-composition-drift-fixer-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:ff27ed367b4ae907a653e836b531372bd3d49a8a9a0767d8edb2f6bf3e0bb767"
+    },
+    {
+      "id": "playbooks/digitalocean-doks-lb-volume-hygiene",
+      "name": "digitalocean-doks-lb-volume-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "DigitalOcean DOKS LoadBalancer and Block Storage CSI Hardener",
+      "description": "Audits DigitalOcean Kubernetes (DOKS) LoadBalancer Services for missing Proxy Protocol, HTTPS redirect, and health check tuning, plus do-block-storage CSI StorageClasses for missing WaitForFirstConsumer and expansion settings, opening small HITL GitOps pull requests.",
+      "tags": [
+        "digitalocean",
+        "doks",
+        "load-balancer",
+        "csi",
+        "storage",
+        "security"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/digitalocean-doks-lb-volume-hygiene",
+      "digest": "sha256:fc2a047a79cdc3c0257a9748f451706d6c8cbf90071cb831df111cb4bf5f7818",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/digitalocean-doks-lb-volume-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-digitalocean-doks-lb-volume-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:6266cf75a2cd8ad1d8eec6d6ac810fc27f734177c3028a1beacd86494ac0a16d"
     },
     {
       "id": "playbooks/external-secrets-fixer",
@@ -1157,6 +3234,79 @@
       "fixturesDigest": "sha256:f4eed01a21353f62f578e65c5a8f6d6c0050d8f5eb2e52425c5f6951644700d4"
     },
     {
+      "id": "playbooks/gke-arm64-tau-t2a-migrator",
+      "name": "gke-arm64-tau-t2a-migrator",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "GKE Arm64 Tau T2A and C4A Multi-Arch Migrator",
+      "description": "Audits stateless GKE Deployments running multi-arch container images on x86_64 pools and opens small HITL GitOps pull requests adding kubernetes.io/arch arm64 nodeSelector and C4A/T2A tolerations for price-performance savings.",
+      "tags": [
+        "gke",
+        "gcp",
+        "arm64",
+        "c4a",
+        "tau-t2a",
+        "finops",
+        "migration"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/gke-arm64-tau-t2a-migrator",
+      "digest": "sha256:24db5c25d8d62020faab09b387d9bdc7eb6a0c3fa4bc5b4867d3f804db7e247e",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/gke-arm64-tau-t2a-migrator:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-gke-arm64-tau-t2a-migrator-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:017094096b946186c7d8a5574e84fed55b592b7957b5bbeb1bfe6bf2d9ce59d8"
+    },
+    {
       "id": "playbooks/gke-autopilot-rightsizer",
       "name": "gke-autopilot-rightsizer",
       "category": "playbooks",
@@ -1227,6 +3377,70 @@
         "regression_bad_diff"
       ],
       "fixturesDigest": "sha256:11c07488f9366405d6bcb4f3547f92006a6e3019d3cd9bff365aa4e47d0684c0"
+    },
+    {
+      "id": "playbooks/gke-backup-dr-readiness-audit",
+      "name": "gke-backup-dr-readiness-audit",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Backup for GKE Disaster Recovery Readiness Auditor",
+      "description": "Read-only audit verifying Backup for GKE BackupPlan coverage across stateful namespaces, VolumeSnapshot freshness, backup retention locks, and restore readiness ahead of DR drills.",
+      "tags": [
+        "gke",
+        "gcp",
+        "backup",
+        "dr",
+        "disaster-recovery",
+        "snapshots",
+        "observe"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/gke-backup-dr-readiness-audit",
+      "digest": "sha256:4403463997dbad5c5eaedbde2348108aef658adced5e46e3e28fb6721d5ccd6c",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/gke-backup-dr-readiness-audit:2",
+      "safety": {
+        "ceiling": "Auto",
+        "defaultTrust": "Observe",
+        "rollbackStrategy": "read-only",
+        "actions": [
+          {
+            "name": "post-brief",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ]
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:cdbde4fc61868529178db7d10c1f33bddb8ea9a6eba1581df36ecfc6e43b373e"
     },
     {
       "id": "playbooks/gke-cloudsql-secret-hygiene",
@@ -1515,6 +3729,78 @@
         "regression_bad_diff"
       ],
       "fixturesDigest": "sha256:26e9046a54f98aeba9eff098826cc804a29bc061debaf1323671cab358cc35ec"
+    },
+    {
+      "id": "playbooks/gke-fleet-config-sync-fixer",
+      "name": "gke-fleet-config-sync-fixer",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "GKE Fleet Config Sync RootSync and RepoSync Fixer",
+      "description": "Audits GKE Fleet Config Sync RootSync and RepoSync resources for KNV reconciliation errors, missing sourceFormat unstructured alignment, or stalled sync loops, opening small HITL GitOps pull requests to repair manifest drift.",
+      "tags": [
+        "gke",
+        "gcp",
+        "fleet",
+        "config-sync",
+        "gitops",
+        "drift"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/gke-fleet-config-sync-fixer",
+      "digest": "sha256:855b11702f1dac15bbb3e8e72338993316727ab4dc8cda4e462cc225199ea982",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/gke-fleet-config-sync-fixer:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-gke-fleet-config-sync-fixer-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:286567bb3e9a214d7f206a68b9dc6067c5e438d0c211dbab2f732368a3f10c71"
     },
     {
       "id": "playbooks/gke-gateway-hardening",
@@ -2007,6 +4293,224 @@
       "fixturesDigest": "sha256:17b271f0e03e8d9666cc58c5de6da0e61b8b20b3fb87e4b1a011ae8496d053cb"
     },
     {
+      "id": "playbooks/hetzner-csi-volume-hygiene",
+      "name": "hetzner-csi-volume-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Hetzner CSI Volume Sizing and ReclaimPolicy Hygiene",
+      "description": "Audits Hetzner Cloud CSI (csi.hetzner.cloud) StorageClasses and PersistentVolumeClaims for missing WaitForFirstConsumer binding, missing allowVolumeExpansion, sub-10Gi Hetzner minimum sizing drift, and unsafe Delete reclaim policies on databases, opening small HITL GitOps pull requests.",
+      "tags": [
+        "hetzner",
+        "hcloud",
+        "csi",
+        "storage",
+        "europe",
+        "sovereign"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/hetzner-csi-volume-hygiene",
+      "digest": "sha256:121aeb55787ff1058bf18f62939544a5f565a44cdb9f46893bbf55417ea3a31e",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/hetzner-csi-volume-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-hetzner-csi-volume-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:90d8de111e36e83f863ee10e3c38a6d008cef178c656fe97b0c2c43333923e99"
+    },
+    {
+      "id": "playbooks/hetzner-hccm-lb-firewall-hardening",
+      "name": "hetzner-hccm-lb-firewall-hardening",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Hetzner Cloud Controller Manager LB and Private Network Hardener",
+      "description": "Audits Hetzner Cloud LoadBalancer Services for missing private IP routing, missing Proxy Protocol preservation, and missing explicit location or health check annotations, opening small HITL GitOps pull requests.",
+      "tags": [
+        "hetzner",
+        "hcloud",
+        "hccm",
+        "load-balancer",
+        "europe",
+        "sovereign",
+        "security"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/hetzner-hccm-lb-firewall-hardening",
+      "digest": "sha256:bb6bf944887d1005297186437e5b75b487f4d835f61d97195fdf09c2a14970e7",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/hetzner-hccm-lb-firewall-hardening:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-hetzner-hccm-lb-firewall-hardening-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:a47d614d42a3efd934bd1ca6cb166dada15f930ca6a6d343946825c7abf2c763"
+    },
+    {
+      "id": "playbooks/hetzner-talos-cluster-api-hygiene",
+      "name": "hetzner-talos-cluster-api-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Hetzner Cluster API and Talos MachineTemplate Parity Auditor",
+      "description": "Audits Cluster API Provider Hetzner (CAPH) HetznerCluster and HCloudMachineTemplate manifests for missing placement groups, missing public IPv4/IPv6 firewall discipline, and Talos image version drift across worker pools, opening small HITL GitOps pull requests.",
+      "tags": [
+        "hetzner",
+        "hcloud",
+        "cluster-api",
+        "talos",
+        "caph",
+        "europe",
+        "sovereign"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/hetzner-talos-cluster-api-hygiene",
+      "digest": "sha256:670bcc628f076fe7d092590489a79f8f57c82c22581d9e622ddbac6dbae0c415",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/hetzner-talos-cluster-api-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-hetzner-talos-cluster-api-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:03955e9df9878a6cc6edc6edc8c10df286b11a556bf644315f09061cd6f9e527"
+    },
+    {
       "id": "playbooks/hubble-drop-triage",
       "name": "hubble-drop-triage",
       "category": "playbooks",
@@ -2223,6 +4727,294 @@
       "fixturesDigest": "sha256:839cb99057eb0de348cdf51db51804d83456ab46464d299510f984d2a718994a"
     },
     {
+      "id": "playbooks/istio-ambient-mesh-hygiene",
+      "name": "istio-ambient-mesh-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Istio Ambient Mesh STRICT mTLS and AuthorizationPolicy Hardener",
+      "description": "Audits Istio Ambient Mesh namespaces for PERMISSIVE PeerAuthentication drift or missing default-deny AuthorizationPolicies, opening small HITL GitOps pull requests to enforce STRICT mTLS and least-privilege waypoint identity rules.",
+      "tags": [
+        "istio",
+        "ambient",
+        "service-mesh",
+        "mtls",
+        "zero-trust",
+        "security"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/istio-ambient-mesh-hygiene",
+      "digest": "sha256:da146dc987ea4cf51a74d24738e35eebf70400c9ceeca5a53184a711cfea3860",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/istio-ambient-mesh-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-istio-ambient-mesh-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:59eb35a69dfff9c09bf4f61da8026cf618ebe83d36af7c7c1e03f21ffacbd2da"
+    },
+    {
+      "id": "playbooks/kafka-strimzi-cluster-hygiene",
+      "name": "kafka-strimzi-cluster-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Strimzi Kafka Topic Retention, ISR and Storage Hygiene",
+      "description": "Audits Strimzi Kafka clusters and KafkaTopic resources for single-replica topics lacking min.insync.replicas durability, unbounded retention.bytes risking broker disk full outages, and missing deleteClaim protection, opening small HITL GitOps pull requests.",
+      "tags": [
+        "kafka",
+        "strimzi",
+        "streaming",
+        "storage",
+        "reliability",
+        "gitops"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/kafka-strimzi-cluster-hygiene",
+      "digest": "sha256:68db646267f09857d493bf8d8b8cf08784eaa01ed335e1f4cbf241ef2c1244de",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/kafka-strimzi-cluster-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-kafka-strimzi-cluster-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:682f41c27501ae5e3fdcfd5e32426836903f8961fa123cb92ca453cd35002bf3"
+    },
+    {
+      "id": "playbooks/kyverno-policy-violation-fixer",
+      "name": "kyverno-policy-violation-fixer",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Kyverno PolicyReport Security Violation Remediator",
+      "description": "Reads Kyverno PolicyReport failures across Pod Security Standards and compliance policies, opening small HITL GitOps pull requests to fix non-root, seccompProfile, drop ALL capabilities, and missing probes on offending workloads.",
+      "tags": [
+        "kyverno",
+        "policy-report",
+        "pss",
+        "compliance",
+        "security",
+        "gitops"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/kyverno-policy-violation-fixer",
+      "digest": "sha256:eae299670e5d9f8ba1d76a1dd847746e53b5f1e419b0fb3597989fe6c710f194",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/kyverno-policy-violation-fixer:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-kyverno-policy-violation-fixer-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:9dc9868c1c5a9c09021286f08127748cd69ba83e0581d0160f048b43afe29898"
+    },
+    {
+      "id": "playbooks/multicloud-iac-drift-and-cost-audit",
+      "name": "multicloud-iac-drift-and-cost-audit",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Multi-Cloud Terraform and OpenTofu Pinning and Cost Tag Auditor",
+      "description": "Audits cross-cloud OpenTofu and Terraform modules across AWS, GCP, Azure, Hetzner, Scaleway, and Cloudflare for unpinned provider version constraints and missing FinOps cost-center tags, opening small HITL pull requests validated in the zero-egress IaC sandbox.",
+      "tags": [
+        "multicloud",
+        "terraform",
+        "opentofu",
+        "iac",
+        "finops",
+        "governance"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/multicloud-iac-drift-and-cost-audit",
+      "digest": "sha256:c7ece0756210af953cd44fdb6c34fc49f7c5b03d1e1392f149507209b51234fb",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "iac-opentofu-terraform"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/multicloud-iac-drift-and-cost-audit:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-multicloud-iac-drift-and-cost-audit-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "iac"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:b3a67d7611796e8fd29c93b1072b61d49ed8c04120cb949858662395db9e3b46"
+    },
+    {
       "id": "playbooks/oomkill-rightsizer",
       "name": "oomkill-rightsizer",
       "category": "playbooks",
@@ -2366,6 +5158,151 @@
         "regression_bad_diff"
       ],
       "fixturesDigest": "sha256:f7ea9bcfb5d5fadb188bd250313400d2cea175596403cebb9de5115cc594aafa"
+    },
+    {
+      "id": "playbooks/oracle-oke-oci-workload-identity-audit",
+      "name": "oracle-oke-oci-workload-identity-audit",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Oracle OKE OCI Workload Identity and Flexible LB Hardener",
+      "description": "Audits Oracle Container Engine for Kubernetes (OKE) Services and workloads for legacy classic LoadBalancers missing OCI Flexible LB shape bounds, missing NSG security-rule-management-mode annotations, and unhardened ServiceAccounts, opening small HITL GitOps pull requests.",
+      "tags": [
+        "oracle",
+        "oci",
+        "oke",
+        "workload-identity",
+        "load-balancer",
+        "security"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/oracle-oke-oci-workload-identity-audit",
+      "digest": "sha256:f95b759f24c42cc1009f45e45cd62859bd7238afcfcef9ce482ee966672c2505",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/oracle-oke-oci-workload-identity-audit:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-oracle-oke-oci-workload-identity-audit-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:acb960bc7338e6018e901ab3ee64af62c9cb574cc64d0013b0b90f29b877cb2b"
+    },
+    {
+      "id": "playbooks/ovhcloud-mks-gateway-storage-hygiene",
+      "name": "ovhcloud-mks-gateway-storage-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "OVHcloud MKS LoadBalancer, Cinder CSI and vRack Hardener",
+      "description": "Audits OVHcloud Managed Kubernetes Service (MKS) LoadBalancer Services and Cinder CSI StorageClasses for missing Proxy Protocol, missing Octavia flavor annotations, and Immediate volume binding drift, opening small HITL GitOps pull requests.",
+      "tags": [
+        "ovhcloud",
+        "mks",
+        "cinder",
+        "vrack",
+        "load-balancer",
+        "europe",
+        "sovereign"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/ovhcloud-mks-gateway-storage-hygiene",
+      "digest": "sha256:9b36ea0d83880674173dc8f104dfb77b164300480bce38bba611ce9c519bf1bc",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/ovhcloud-mks-gateway-storage-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-ovhcloud-mks-gateway-storage-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:032aaf26c47708d34e36bd3fd07ba129657b0c28515fa55012e4afb0a962236c"
     },
     {
       "id": "playbooks/pqc-readiness-audit",
@@ -2581,6 +5518,471 @@
       "fixturesDigest": "sha256:7f817916928c360c14e9a8d6465e7f929c6926655d5457cab3b011f7b0a4e186"
     },
     {
+      "id": "playbooks/redis-valkey-memory-eviction-triage",
+      "name": "redis-valkey-memory-eviction-triage",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Redis and Valkey Maxmemory Policy and Eviction Guardrails Fixer",
+      "description": "Audits Redis and Valkey StatefulSet and ConfigMap manifests for missing maxmemory caps relative to container memory limits (preventing kernel OOMKill storms), unsafe noeviction policies on cache tiers, and missing AOF fsync hygiene, opening small HITL GitOps pull requests.",
+      "tags": [
+        "redis",
+        "valkey",
+        "cache",
+        "memory",
+        "oom",
+        "reliability"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/redis-valkey-memory-eviction-triage",
+      "digest": "sha256:1e0bf91117c63261b095991dbcbf5841752bba130988e81718964cb020aaf79c",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/redis-valkey-memory-eviction-triage:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-redis-valkey-memory-eviction-triage-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:24f26fee0ea1b43ef2933c5a04bb59fd525c79d169e32d36b2e3282d115ac450"
+    },
+    {
+      "id": "playbooks/scaleway-kapsule-kosmos-hardening",
+      "name": "scaleway-kapsule-kosmos-hardening",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Scaleway Kapsule and Kosmos LB, Cilium and SBS Hardener",
+      "description": "Audits Scaleway Kapsule and Kosmos clusters for missing Proxy Protocol v2 LoadBalancer annotations, legacy b_ssd storage classes eligible for Scaleway Block Storage (sbs-default), and missing CiliumNetworkPolicies, opening small HITL GitOps pull requests.",
+      "tags": [
+        "scaleway",
+        "kapsule",
+        "kosmos",
+        "cilium",
+        "sbs",
+        "europe",
+        "sovereign"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/scaleway-kapsule-kosmos-hardening",
+      "digest": "sha256:8b331046d87656ff6ad171669eba3b46fc4a710547f11db23f8b5271f3189872",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/scaleway-kapsule-kosmos-hardening:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-scaleway-kapsule-kosmos-hardening-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:da9842301b353978a8479dfa7b08450ebfc4c8249b04774c90f8979396934cd6"
+    },
+    {
+      "id": "playbooks/vllm-gpu-inference-rightsizer",
+      "name": "vllm-gpu-inference-rightsizer",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "vLLM GPU Inference KV-Cache and Startup Probe Auditor",
+      "description": "Read-only audit of vLLM GPU inference Deployments, HorizontalPodAutoscalers, and GPU pods flagging premature liveness kills during model weight loading, missing /dev/shm sizing for tensor parallelism, and suboptimal gpu-memory-utilization or replica bounds.",
+      "tags": [
+        "vllm",
+        "gpu",
+        "ai",
+        "inference",
+        "llm",
+        "cuda",
+        "observe"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/vllm-gpu-inference-rightsizer",
+      "digest": "sha256:17faa5d38ff073b5acf51b83da75e7a96ba1288e8fba8b48dcd077cf018e28c8",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/vllm-gpu-inference-rightsizer:2",
+      "safety": {
+        "ceiling": "Auto",
+        "defaultTrust": "Observe",
+        "rollbackStrategy": "read-only",
+        "actions": [
+          {
+            "name": "post-brief",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ]
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:a71dadfac52a17e7459252e8869d300254de41f3c2b53bb96a1927615c069580"
+    },
+    {
+      "id": "signatures/alibaba-ack-rrsa-sts-denied",
+      "name": "alibaba-ack-rrsa-sts-denied",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "Alibaba Cloud ACK RRSA OIDC STS Token Denials",
+      "description": "Matches Alibaba Cloud RAM Roles for Service Accounts (RRSA) AssumeRoleWithOIDC 403 denials, OIDC issuer mismatch errors, and missing projected service account token mounts.",
+      "tags": [
+        "alibaba",
+        "ack",
+        "rrsa",
+        "ram",
+        "oidc",
+        "iam"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/alibaba-ack-rrsa-sts-denied",
+      "digest": "sha256:03233319f14a37bbb86cdd11151bea2f0d05e9de95644c4652db9c411eec0eec",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "loki",
+        "victorialogs"
+      ]
+    },
+    {
+      "id": "signatures/alibaba-ack-terway-eni-exhausted",
+      "name": "alibaba-ack-terway-eni-exhausted",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "Alibaba Cloud ACK Terway ENI and vSwitch IP Exhaustion",
+      "description": "Matches Alibaba Cloud ACK Terway ENI IP allocation failures, vSwitch InsufficientIPCount errors, and trunk ENI attachment quota errors.",
+      "tags": [
+        "alibaba",
+        "ack",
+        "terway",
+        "eni",
+        "networking"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/alibaba-ack-terway-eni-exhausted",
+      "digest": "sha256:dc50a4bdacfcdda1e22e6913fe8f5011ecf901e4ba892a294a1c7fecca4efc36",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "loki",
+        "prometheus"
+      ]
+    },
+    {
+      "id": "signatures/aws-alb-target-health-5xx",
+      "name": "aws-alb-target-health-5xx",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "AWS Load Balancer Controller Target Health and 5xx Failures",
+      "description": "Matches AWS Load Balancer Controller TargetGroupBinding reconciliation errors, unhealthy ALB target groups, WAF attachment errors, and HTTP 502/503/504 spikes on Amazon EKS.",
+      "tags": [
+        "aws",
+        "eks",
+        "alb",
+        "ingress",
+        "load-balancer"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/aws-alb-target-health-5xx",
+      "digest": "sha256:d2a72914208c570bb44741b0481898d7e0de128d64a564fc5043bfdfd1b69acd",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "prometheus",
+        "loki"
+      ]
+    },
+    {
+      "id": "signatures/aws-eks-vpc-cni-ip-starvation",
+      "name": "aws-eks-vpc-cni-ip-starvation",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "AWS EKS VPC CNI IP and ENI Starvation",
+      "description": "Matches AWS VPC CNI aws-node ipamd ENI attachment failures, subnet InsufficientFreeAddressesInSubnet errors, and pod sandbox IP assignment timeouts on Amazon EKS.",
+      "tags": [
+        "aws",
+        "eks",
+        "vpc-cni",
+        "networking",
+        "ipam"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/aws-eks-vpc-cni-ip-starvation",
+      "digest": "sha256:17de200cff51b8d048dbb2b15da2eb796123fe67fe205acb7ba6a451de393557",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "loki",
+        "prometheus"
+      ]
+    },
+    {
+      "id": "signatures/aws-karpenter-provisioning-blocked",
+      "name": "aws-karpenter-provisioning-blocked",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "AWS Karpenter NodeClaim Provisioning Failures",
+      "description": "Matches Karpenter NodePool limit exhaustion, EC2NodeClass subnet or security group discovery errors, and EC2 InsufficientInstanceCapacity launch failures on Amazon EKS.",
+      "tags": [
+        "aws",
+        "eks",
+        "karpenter",
+        "autoscaling",
+        "compute"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/aws-karpenter-provisioning-blocked",
+      "digest": "sha256:46f586d5d0d7d27683a282092596b67d9ca42d1dd1c3cc0abaffe1040fa0a8a0",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "loki",
+        "prometheus"
+      ]
+    },
+    {
+      "id": "signatures/azure-aks-cni-subnet-exhausted",
+      "name": "azure-aks-cni-subnet-exhausted",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "Azure AKS CNI Subnet IP Exhaustion",
+      "description": "Matches Azure CNI and Azure CNI Overlay pod IP allocation failures, CNS No available IPs in pool errors, and AKS virtual network subnet exhaustion events.",
+      "tags": [
+        "azure",
+        "aks",
+        "cni",
+        "networking",
+        "ipam"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/azure-aks-cni-subnet-exhausted",
+      "digest": "sha256:4efa27a0e94c75079fc9991e235a00e9a06dbfaba3e891495e7aa535bb896476",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "loki",
+        "prometheus"
+      ]
+    },
+    {
+      "id": "signatures/azure-aks-workload-identity-token-fail",
+      "name": "azure-aks-workload-identity-token-fail",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "Azure AKS Workload Identity Federation Token Failures",
+      "description": "Matches Microsoft Entra ID federated identity credential mismatch errors, AADSTS70021 token exchange rejections, and missing azure.workload.identity/client-id annotations on Azure Kubernetes Service.",
+      "tags": [
+        "azure",
+        "aks",
+        "workload-identity",
+        "entra-id",
+        "iam"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/azure-aks-workload-identity-token-fail",
+      "digest": "sha256:938e7179a8909beec0424426e0d2ed2b2c03e2e534db837f40cc983cc81dc784",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "loki",
+        "victorialogs"
+      ]
+    },
+    {
+      "id": "signatures/azure-aso-reconcile-error",
+      "name": "azure-aso-reconcile-error",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "Azure Service Operator v2 Reconciliation Failures",
+      "description": "Matches Azure Service Operator v2 Ready=False reconciliation errors, AuthorizationFailed RBAC denials, and ARM quota or owner reference failures on managed Azure resources.",
+      "tags": [
+        "azure",
+        "aks",
+        "aso",
+        "operator",
+        "drift"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/azure-aso-reconcile-error",
+      "digest": "sha256:f0fdc2ed4113c04b3758a96b33259579454402529a7137e72534d5be39639434",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "loki"
+      ]
+    },
+    {
       "id": "signatures/cilium-hubble-drops",
       "name": "cilium-hubble-drops",
       "category": "signatures",
@@ -2609,6 +6011,36 @@
       "signatureSources": [
         "hubble",
         "prometheus"
+      ]
+    },
+    {
+      "id": "signatures/crossplane-managed-resource-sync-fail",
+      "name": "crossplane-managed-resource-sync-fail",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "Crossplane Managed Resource and Provider Sync Failures",
+      "description": "Matches Crossplane Provider unhealthy package revisions, ReconcileError Synced=False managed resources, and Composition patch failures.",
+      "tags": [
+        "crossplane",
+        "platform",
+        "gitops",
+        "drift"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/crossplane-managed-resource-sync-fail",
+      "digest": "sha256:42041e902fb0c87f89ffd5b8732b69a44f41db409ef63281fd804e9c433a8f82",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "loki"
       ]
     },
     {
@@ -2767,6 +6199,37 @@
       ]
     },
     {
+      "id": "signatures/hetzner-hccm-rate-limit-lb",
+      "name": "hetzner-hccm-rate-limit-lb",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "Hetzner Cloud Controller Manager Rate Limit and LB Sync Errors",
+      "description": "Matches Hetzner Cloud Controller Manager (hcloud-cloud-controller-manager) API rate_limit_exceeded errors, LoadBalancer target sync failures, and private network attachment errors.",
+      "tags": [
+        "hetzner",
+        "hcloud",
+        "hccm",
+        "load-balancer",
+        "rate-limit"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/hetzner-hccm-rate-limit-lb",
+      "digest": "sha256:f762c895da58a622a6f1de3e5abcded6015fa416ec3f24e4f08052466df1f83c",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "loki"
+      ]
+    },
+    {
       "id": "signatures/k8s-oom-crashloop",
       "name": "k8s-oom-crashloop",
       "category": "signatures",
@@ -2796,6 +6259,69 @@
         "loki",
         "prometheus",
         "victorialogs"
+      ]
+    },
+    {
+      "id": "signatures/multicloud-csi-volume-attach-stuck",
+      "name": "multicloud-csi-volume-attach-stuck",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "Multi-Cloud CSI Volume Attachment and Multi-Attach Stuck Errors",
+      "description": "Matches cross-cloud Kubernetes CSI FailedAttachVolume, Multi-Attach errors for ReadWriteOnce volumes, and VolumeAttachment timeout events across Hetzner, Scaleway, OVHcloud, DigitalOcean, AWS, Azure, and GCP.",
+      "tags": [
+        "csi",
+        "storage",
+        "multicloud",
+        "volumes",
+        "reliability"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/multicloud-csi-volume-attach-stuck",
+      "digest": "sha256:ff523e6e010590ee5ee4753b0158a4b622fd91855d81b3126dfedf39922b2cd9",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "loki",
+        "prometheus"
+      ]
+    },
+    {
+      "id": "signatures/strimzi-kafka-under-replicated",
+      "name": "strimzi-kafka-under-replicated",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "Strimzi Kafka Under-Replicated Partitions and ISR Shrink",
+      "description": "Matches Strimzi Kafka broker UnderReplicatedPartitions spikes, NotEnoughReplicasException producer failures, and KafkaTopic reconciliation errors.",
+      "tags": [
+        "kafka",
+        "strimzi",
+        "streaming",
+        "reliability"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/strimzi-kafka-under-replicated",
+      "digest": "sha256:c8235bb907e197ecb72077ad54352539d937984706a267ca8269eba59f2fc720",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "loki",
+        "prometheus"
       ]
     },
     {

@@ -1,0 +1,81 @@
+name: aws-eks-irsa-pod-identity-audit-positive
+description: An EKS ServiceAccount uses a broad role without sts-regional-endpoints and leaves default automount enabled,
+  so the Playbook opens a validated HITL PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: orders-api
+      namespace: apps
+    spec:
+      replicas: 2
+    status:
+      readyReplicas: 2
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: e1a2b3c400000101
+  files:
+    kubernetes/apps/orders/serviceaccount.yaml: |
+      apiVersion: v1
+      kind: ServiceAccount
+      metadata:
+        name: orders-api
+        namespace: apps
+        annotations:
+          eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eks-orders-api
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: deployments
+      namespace: apps
+- usage:
+    inputTokens: 1900
+    cachedTokens: 950
+    outputTokens: 190
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/orders/serviceaccount.yaml
+      content: |
+        apiVersion: v1
+        kind: ServiceAccount
+        metadata:
+          name: orders-api
+          namespace: apps
+          annotations:
+            eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eks-orders-api
+            eks.amazonaws.com/sts-regional-endpoints: "true"
+        automountServiceAccountToken: false
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'security(eks): enforce regional STS and disable token automount on orders-api'
+      summary: Added eks.amazonaws.com/sts-regional-endpoints and disabled unused Kubernetes API token automount on apps/orders-api.
+      changedFiles:
+      - kubernetes/apps/orders/serviceaccount.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-aws-eks-irsa-pod-identity-audit-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

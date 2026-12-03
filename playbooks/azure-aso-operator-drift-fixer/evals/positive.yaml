@@ -1,0 +1,91 @@
+name: azure-aso-operator-drift-fixer-positive
+description: An ASO StorageAccount allows public blob access and lacks detach-on-delete protection, so the Playbook opens
+  a validated HITL PR hardening it
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: storage.azure.com/v1api20230101
+    kind: StorageAccount
+    metadata:
+      name: auditstore
+      namespace: platform
+    status:
+      conditions:
+      - type: Ready
+        status: 'True'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a2b2c3d400000601
+  files:
+    kubernetes/apps/platform/aso/auditstore.yaml: |
+      apiVersion: storage.azure.com/v1api20230101
+      kind: StorageAccount
+      metadata:
+        name: auditstore
+        namespace: platform
+      spec:
+        location: westeurope
+        kind: StorageV2
+        owner:
+          name: prod-rg
+        allowBlobPublicAccess: true
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: storage.azure.com
+      version: v1api20230101
+      resource: storageaccounts
+      namespace: platform
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 200
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/platform/aso/auditstore.yaml
+      content: |
+        apiVersion: storage.azure.com/v1api20230101
+        kind: StorageAccount
+        metadata:
+          name: auditstore
+          namespace: platform
+          annotations:
+            serviceoperator.azure.com/reconcile-policy: detach-on-delete
+        spec:
+          location: westeurope
+          kind: StorageV2
+          owner:
+            name: prod-rg
+          allowBlobPublicAccess: false
+          minimumTlsVersion: TLS1_2
+- usage:
+    inputTokens: 2200
+    cachedTokens: 1100
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'security(aso): disable public blob access and protect platform/auditstore'
+      summary: Added detach-on-delete reconcile policy, disabled public blob access, and enforced TLS1_2 on ASO StorageAccount
+        platform/auditstore.
+      changedFiles:
+      - kubernetes/apps/platform/aso/auditstore.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-azure-aso-operator-drift-fixer-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

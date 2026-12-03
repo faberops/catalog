@@ -1,0 +1,26 @@
+apiVersion: catalog.faberops.dev/v2
+kind: FailureSignature
+metadata:
+  name: alibaba-ack-rrsa-sts-denied
+spec:
+  description: Matches Alibaba Cloud RAM Roles for Service Accounts (RRSA) AssumeRoleWithOIDC 403 denials, OIDC issuer mismatch
+    errors, and missing projected service account token mounts.
+  sources:
+  - kubernetes
+  - loki
+  - victorialogs
+  logPatterns:
+  - AssumeRoleWithOIDC.*NoPermission|InvalidParameter\.OIDCToken
+  - ack-pod-identity-webhook.*missing pod\.beta\.alibabacloud\.com/ram-role-arn
+  - ALIBABA_CLOUD_OIDC_TOKEN_FILE.*no such file or directory
+  samples:
+    match:
+    - 'STS API AssumeRoleWithOIDC failed: NoPermission for role acs:ram::123456789012:role/ack-orders'
+    - 'ack-pod-identity-webhook skipped pod: missing pod.beta.alibabacloud.com/ram-role-arn'
+    - 'SDK init failed: ALIBABA_CLOUD_OIDC_TOKEN_FILE /var/run/secrets/tokens/oidc-token no such file or directory'
+    noMatch:
+    - RRSA AssumeRoleWithOIDC succeeded for role ack-orders
+    - Projected OIDC token mounted at /var/run/secrets/tokens/oidc-token
+  queries:
+    loki: '{namespace!=""} |= "AssumeRoleWithOIDC" |= "NoPermission"'
+    victorialogs: ("AssumeRoleWithOIDC" AND ("NoPermission" OR "InvalidParameter.OIDCToken"))

@@ -1,0 +1,80 @@
+name: azure-aks-workload-identity-audit-positive
+description: An AKS ServiceAccount lacks the azure.workload.identity/client-id annotation and workload identity label, so
+  the Playbook opens a validated HITL PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: invoice-api
+      namespace: apps
+    spec:
+      replicas: 2
+    status:
+      readyReplicas: 2
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a2b2c3d400000101
+  files:
+    kubernetes/apps/invoice/serviceaccount.yaml: |
+      apiVersion: v1
+      kind: ServiceAccount
+      metadata:
+        name: invoice-api
+        namespace: apps
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: deployments
+      namespace: apps
+- usage:
+    inputTokens: 1900
+    cachedTokens: 950
+    outputTokens: 190
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/invoice/serviceaccount.yaml
+      content: |
+        apiVersion: v1
+        kind: ServiceAccount
+        metadata:
+          name: invoice-api
+          namespace: apps
+          labels:
+            azure.workload.identity/use: "true"
+          annotations:
+            azure.workload.identity/client-id: 11111111-1111-1111-1111-111111111111
+        automountServiceAccountToken: false
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'security(aks): bind apps/invoice-api ServiceAccount to Azure Workload Identity'
+      summary: Added azure.workload.identity/client-id annotation and workload identity label to apps/invoice-api.
+      changedFiles:
+      - kubernetes/apps/invoice/serviceaccount.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-azure-aks-workload-identity-audit-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

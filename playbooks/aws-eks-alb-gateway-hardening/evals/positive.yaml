@@ -1,0 +1,112 @@
+name: aws-eks-alb-gateway-hardening-positive
+description: An internet-facing ALB Ingress lacks TLS 1.3 ssl-policy and WAFv2 ACL attachment, so the Playbook opens a validated
+  HITL PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: public-api
+      namespace: edge
+    spec:
+      ingressClassName: alb
+    status:
+      loadBalancer:
+        ingress:
+        - hostname: k8s-edge-publicap-12345.eu-west-1.elb.amazonaws.com
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: e1a2b3c400000301
+  files:
+    kubernetes/apps/edge/public-api/ingress.yaml: |
+      apiVersion: networking.k8s.io/v1
+      kind: Ingress
+      metadata:
+        name: public-api
+        namespace: edge
+        annotations:
+          alb.ingress.kubernetes.io/scheme: internet-facing
+          alb.ingress.kubernetes.io/target-type: ip
+      spec:
+        ingressClassName: alb
+        rules:
+          - host: api.example.com
+            http:
+              paths:
+                - path: /
+                  pathType: Prefix
+                  backend:
+                    service:
+                      name: api-svc
+                      port: {number: 8080}
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: networking.k8s.io
+      version: v1
+      resource: ingresses
+      namespace: edge
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/edge/public-api/ingress.yaml
+      content: |
+        apiVersion: networking.k8s.io/v1
+        kind: Ingress
+        metadata:
+          name: public-api
+          namespace: edge
+          annotations:
+            alb.ingress.kubernetes.io/scheme: internet-facing
+            alb.ingress.kubernetes.io/target-type: ip
+            alb.ingress.kubernetes.io/ssl-policy: ELBSecurityPolicy-TLS13-1-2-Res-2021-06
+            alb.ingress.kubernetes.io/ssl-redirect: "443"
+            alb.ingress.kubernetes.io/wafv2-acl-arn: arn:aws:wafv2:eu-west-1:123456789012:regional/webacl/eks-prod-waf/00000000-0000-0000-0000-000000000001
+            alb.ingress.kubernetes.io/target-group-attributes: deregistration_delay.timeout_seconds=30
+        spec:
+          ingressClassName: alb
+          rules:
+            - host: api.example.com
+              http:
+                paths:
+                  - path: /
+                    pathType: Prefix
+                    backend:
+                      service:
+                        name: api-svc
+                        port: {number: 8080}
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'security(eks): enforce TLS 1.3, WAFv2 and 30s drain on edge/public-api ALB'
+      summary: Attached ELBSecurityPolicy-TLS13-1-2-Res-2021-06, SSL redirect, WAFv2 ACL, and 30s deregistration delay to
+        edge/public-api.
+      changedFiles:
+      - kubernetes/apps/edge/public-api/ingress.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-aws-eks-alb-gateway-hardening-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

@@ -1,0 +1,104 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: ovhcloud-mks-gateway-storage-hygiene
+  category: playbooks
+  version: 2.0.0
+  title: OVHcloud MKS LoadBalancer, Cinder CSI and vRack Hardener
+  description: Audits OVHcloud Managed Kubernetes Service (MKS) LoadBalancer Services and Cinder CSI StorageClasses for missing
+    Proxy Protocol, missing Octavia flavor annotations, and Immediate volume binding drift, opening small HITL GitOps pull
+    requests.
+  tags:
+  - ovhcloud
+  - mks
+  - cinder
+  - vrack
+  - load-balancer
+  - europe
+  - sovereign
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - slack
+    validators:
+    - security
+  safety:
+    ceiling: HITL
+    defaultTrust: HITL
+    rollback:
+      strategy: revert-pr
+      verificationWindow: 30m
+      description: Every OVHcloud MKS LoadBalancer or Cinder CSI change lands as a small pull request gated by human approval
+        in Proba. If LoadBalancer Services lose ingress IPs within 30 minutes of merge, Faber opens a revert PR and demotes
+        trust.
+    actions:
+    - name: open-ovhcloud-mks-gateway-storage-hygiene-pr
+      kind: open_pr
+      ceiling: HITL
+      blastRadius:
+        paths:
+        - kubernetes/**
+        - clusters/**
+        - apps/**
+        - deploy/**
+        - manifests/**
+        - k8s/**
+        - charts/**
+        maxFiles: 3
+        maxLines: 60
+      rollback:
+        verificationWindow: 30m
+        onFailure: rollback_and_demote
+        postCheck:
+          name: ovh-lb-services-provisioned
+          kubernetes:
+            apiVersion: v1
+            kind: Service
+            passWhen: items.all(s, !has(s.spec.type) || s.spec.type != "LoadBalancer" || (has(s.status) && has(s.status.loadBalancer)
+              && has(s.status.loadBalancer.ingress) && size(s.status.loadBalancer.ingress) > 0))
+    - name: notify-owners
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      k8sReadScopes:
+      - apiGroups:
+        - ''
+        resources:
+        - services
+        - persistentvolumeclaims
+        - events
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - storage.k8s.io
+        resources:
+        - storageclasses
+        verbs:
+        - get
+        - list
+      validator:
+        required: true
+        variant: security
+        profiles:
+        - kubeconform
+  evals:
+  - kind: positive
+    file: evals/positive.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml

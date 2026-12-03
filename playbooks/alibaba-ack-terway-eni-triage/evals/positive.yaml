@@ -1,0 +1,93 @@
+name: alibaba-ack-terway-eni-triage-positive
+description: A Terway PodNetworking resource pins only one vSwitch risking IP exhaustion, so the Playbook opens a validated
+  HITL PR adding a second zone vSwitch
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: DaemonSet
+    metadata:
+      name: terway-eniip
+      namespace: kube-system
+    status:
+      desiredNumberScheduled: 4
+      numberReady: 4
+  - apiVersion: network.alibabacloud.com/v1beta1
+    kind: PodNetworking
+    metadata:
+      name: apps-trunk
+    status:
+      status: Ready
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c3a2b3c400000101
+  files:
+    kubernetes/clusters/ack-prod/terway/podnetworking.yaml: |
+      apiVersion: network.alibabacloud.com/v1beta1
+      kind: PodNetworking
+      metadata:
+        name: apps-trunk
+      spec:
+        allocationType:
+          type: Elastic
+        securityGroupIDs:
+          - sg-bp1secure001
+        vSwitchOptions:
+          - vsw-eu-central-1a
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: network.alibabacloud.com
+      version: v1beta1
+      resource: podnetworkings
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 190
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/clusters/ack-prod/terway/podnetworking.yaml
+      content: |
+        apiVersion: network.alibabacloud.com/v1beta1
+        kind: PodNetworking
+        metadata:
+          name: apps-trunk
+        spec:
+          allocationType:
+            type: Elastic
+          securityGroupIDs:
+            - sg-bp1secure001
+          vSwitchOptions:
+            - vsw-eu-central-1a
+            - vsw-eu-central-1b
+- usage:
+    inputTokens: 2200
+    cachedTokens: 1100
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'net(ack): add second zone vSwitch to Terway PodNetworking apps-trunk'
+      summary: Added backup zone vSwitch vsw-eu-central-1b to Terway PodNetworking apps-trunk to prevent single-vSwitch ENI
+        IP exhaustion.
+      changedFiles:
+      - kubernetes/clusters/ack-prod/terway/podnetworking.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-alibaba-ack-terway-eni-triage-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

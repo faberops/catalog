@@ -1,0 +1,31 @@
+apiVersion: catalog.faberops.dev/v2
+kind: FailureSignature
+metadata:
+  name: azure-aks-cni-subnet-exhausted
+spec:
+  description: Matches Azure CNI and Azure CNI Overlay pod IP allocation failures, CNS No available IPs in pool errors, and
+    AKS virtual network subnet exhaustion events.
+  sources:
+  - kubernetes
+  - loki
+  - prometheus
+  logPatterns:
+  - azure-cns.*No available IPs in pool
+  - FailedCreatePodSandBox.*failed to allocate IP from Azure CNI
+  - SubnetIsFull|InsufficientSubnetAddressSpace
+  samples:
+    match:
+    - 'azure-cns error: No available IPs in pool for pod apps/checkout-6b7c'
+    - 'Warning FailedCreatePodSandBox: failed to allocate IP from Azure CNI plugin'
+    - 'AKS node pool scale failed: SubnetIsFull in subnet aks-pods-subnet'
+    noMatch:
+    - azure-cns allocated pod IP 10.244.1.24 from Azure CNI Overlay pool
+    - Node aks-userpool-12345-vmss000001 Ready with 110 allocatable pods
+  kubernetes:
+  - apiVersion: v1
+    kind: Pod
+    match: has(object.status) && object.status.phase == "Pending" && has(object.status.conditions) && object.status.conditions.exists(c,
+      c.type == "PodScheduled" && c.status == "True")
+  queries:
+    loki: '{namespace="kube-system", k8s_app="azure-cns"} |= "No available IPs" or |= "SubnetIsFull"'
+    promql: sum by (node) (azure_cns_allocated_ips) / clamp_min(sum by (node) (azure_cns_available_ips), 1) > 0.9

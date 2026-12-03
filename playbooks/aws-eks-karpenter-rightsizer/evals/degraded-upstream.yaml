@@ -1,0 +1,49 @@
+name: aws-eks-karpenter-rightsizer-degraded-upstream
+description: The default EC2NodeClass has Ready False due to subnet discovery failure, so the Playbook notifies operators
+  instead of opening a PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: karpenter.k8s.aws/v1
+    kind: EC2NodeClass
+    metadata:
+      name: default
+    status:
+      conditions:
+      - type: Ready
+        status: 'False'
+        reason: SubnetsNotReady
+        message: No subnets matched selector
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: karpenter.k8s.aws
+      version: v1
+      resource: ec2nodeclasses
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: EC2NodeClass default has Ready=False because no subnets matched selector
+      summary: Deferred Karpenter NodePool tuning until EC2NodeClass default resolves subnet discovery.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

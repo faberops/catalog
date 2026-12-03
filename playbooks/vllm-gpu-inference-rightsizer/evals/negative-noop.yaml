@@ -1,0 +1,56 @@
+name: vllm-gpu-inference-rightsizer-negative-noop
+description: All vLLM GPU inference Deployments are Ready with zero OOM or probe restarts, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: llama-vllm
+      namespace: ai
+    spec:
+      replicas: 2
+    status:
+      readyReplicas: 2
+  - apiVersion: v1
+    kind: Pod
+    metadata:
+      name: llama-vllm-0
+      namespace: ai
+    status:
+      phase: Running
+      containerStatuses:
+      - name: vllm
+        ready: true
+        restartCount: 0
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: pods
+      namespace: ai
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All vLLM GPU inference workloads are healthy with zero restarts and clean KV-cache settings.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

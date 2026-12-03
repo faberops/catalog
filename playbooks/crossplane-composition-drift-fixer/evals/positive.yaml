@@ -1,0 +1,80 @@
+name: crossplane-composition-drift-fixer-positive
+description: A Crossplane Provider manifest pins a mutable tag and omits revisionHistoryLimit, so the Playbook opens a validated
+  HITL PR pinning the release tag and history limit
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+  - apiVersion: pkg.crossplane.io/v1
+    kind: Provider
+    metadata:
+      name: provider-aws-s3
+    status:
+      conditions:
+      - type: Installed
+        status: 'True'
+      - type: Healthy
+        status: 'True'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: f5a2b3c400000401
+  files:
+    kubernetes/clusters/platform/crossplane/provider-aws-s3.yaml: |
+      apiVersion: pkg.crossplane.io/v1
+      kind: Provider
+      metadata:
+        name: provider-aws-s3
+      spec:
+        package: xpkg.upbound.io/upbound/provider-aws-s3:latest
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: pkg.crossplane.io
+      version: v1
+      resource: providers
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 190
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/clusters/platform/crossplane/provider-aws-s3.yaml
+      content: |
+        apiVersion: pkg.crossplane.io/v1
+        kind: Provider
+        metadata:
+          name: provider-aws-s3
+        spec:
+          package: xpkg.upbound.io/upbound/provider-aws-s3:v1.18.0
+          revisionActivationPolicy: Automatic
+          revisionHistoryLimit: 2
+- usage:
+    inputTokens: 2200
+    cachedTokens: 1100
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'platform(crossplane): pin provider-aws-s3 to v1.18.0 with revisionHistoryLimit 2'
+      summary: Replaced mutable latest tag on Crossplane Provider provider-aws-s3 with v1.18.0 and bounded revisionHistoryLimit
+        to 2.
+      changedFiles:
+      - kubernetes/clusters/platform/crossplane/provider-aws-s3.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-crossplane-composition-drift-fixer-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive
