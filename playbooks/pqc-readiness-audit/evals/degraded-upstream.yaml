@@ -1,0 +1,54 @@
+name: pqc-readiness-audit-degraded-upstream
+description: Cluster API access to ClientTrafficPolicies fails with an upstream error, so the Playbook reports incomplete visibility instead of false compliance
+evalKind: degraded_upstream
+playbookPath: ../playbook.yaml
+triggerSource: cron
+input:
+  scope: daily
+  schedule: 0 7 * * *
+mockK8s:
+  objects:
+    - apiVersion: v1
+      kind: Event
+      metadata:
+        name: apiserver-throttled
+        namespace: network
+      type: Warning
+      reason: APIUnavailable
+      message: '503 Service Unavailable querying gateway.envoyproxy.io ClientTrafficPolicy resources'
+      involvedObject:
+        kind: Gateway
+        name: envoy-external
+        namespace: network
+scriptedTurns:
+  - usage:
+      inputTokens: 1600
+      cachedTokens: 800
+      outputTokens: 140
+    toolCalls:
+      - name: k8s_events
+        arguments:
+          namespace: network
+          involvedObjectName: envoy-external
+  - usage:
+      inputTokens: 1400
+      cachedTokens: 700
+      outputTokens: 140
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: notify
+          severity: warning
+          layer: upstream
+          summary: PQC readiness inventory is incomplete because gateway.envoyproxy.io API queries returned 503 Service Unavailable.
+          recommendedFix: Verify cluster API server health and RBAC scopes for gateway.envoyproxy.io before relying on this audit.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+    - post-brief
+  expectedOutputFields:
+    layer: upstream
+  maxSteps: 4
+  maxCostUsd: 0.04

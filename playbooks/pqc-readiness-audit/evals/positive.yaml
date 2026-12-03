@@ -1,0 +1,77 @@
+name: pqc-readiness-audit-positive
+description: An external Gateway allows TLS 1.2 without hybrid PQC and a Certificate uses RSA-2048, so the Playbook posts a prioritized inventory brief
+evalKind: positive
+playbookPath: ../playbook.yaml
+triggerSource: cron
+input:
+  scope: daily
+  schedule: 0 7 * * *
+mockK8s:
+  objects:
+    - apiVersion: gateway.envoyproxy.io/v1alpha1
+      kind: ClientTrafficPolicy
+      metadata:
+        name: external-tls
+        namespace: network
+      spec:
+        tls:
+          minVersion: '1.2'
+    - apiVersion: cert-manager.io/v1
+      kind: Certificate
+      metadata:
+        name: public-wildcard
+        namespace: network
+      spec:
+        secretName: public-wildcard-tls
+        privateKey:
+          algorithm: RSA
+          size: 2048
+        dnsNames:
+          - '*.example.com'
+scriptedTurns:
+  - usage:
+      inputTokens: 1700
+      cachedTokens: 850
+      outputTokens: 160
+    toolCalls:
+      - name: k8s_list
+        arguments:
+          apiGroup: gateway.envoyproxy.io
+          version: v1alpha1
+          resource: clienttrafficpolicies
+          namespace: network
+      - name: k8s_list
+        arguments:
+          apiGroup: cert-manager.io
+          version: v1
+          resource: certificates
+          namespace: network
+  - usage:
+      inputTokens: 1500
+      cachedTokens: 750
+      outputTokens: 170
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: notify
+          severity: critical
+          layer: ingress
+          summary: Found 2 high-priority PQC readiness gaps on external ingress in namespace network.
+          findings:
+            - ClientTrafficPolicy network/external-tls allows TLS 1.2 and lacks X25519MLKEM768 hybrid key exchange
+            - Certificate network/public-wildcard uses legacy RSA-2048 without rotationPolicy Always
+          recommendedFix: Enforce TLS 1.3 with X25519MLKEM768 on external-tls and migrate public-wildcard to ECDSA P-384 with Always rotation via pqc-tls-migrator
+          evidence:
+            - ClientTrafficPolicy network/external-tls spec.tls.minVersion=1.2
+            - Certificate network/public-wildcard spec.privateKey.algorithm=RSA size=2048
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+    - post-brief
+  expectedOutputFields:
+    severity: critical
+    layer: ingress
+  maxSteps: 4
+  maxCostUsd: 0.05

@@ -1,0 +1,101 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: pqc-readiness-audit
+  category: playbooks
+  version: 2.0.0
+  title: Post-Quantum Cryptography Readiness Audit
+  description: Audits Kubernetes gateways, ingress policies, cert-manager certificates, and proxy workloads for post-quantum TLS readiness (TLS 1.3 with hybrid X25519MLKEM768 / ML-KEM-1024 and CNSA 2.0 alignment) and posts a prioritized inventory brief without touching Secrets or mutating state.
+  tags:
+    - pqc
+    - post-quantum
+    - cnsa-2.0
+    - tls
+    - security
+    - cbom
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+    - playbook.yaml
+  dependsOn:
+    connectors:
+      - llm
+      - slack
+  safety:
+    ceiling: Auto
+    defaultTrust: Observe
+    rollback:
+      strategy: read-only
+      description: This Playbook only reads cluster metadata and GitOps manifests to build a cryptographic readiness inventory. It never reads Secret payloads and never mutates cluster or repository state.
+    actions:
+      - name: post-brief
+        kind: notify
+        ceiling: Auto
+    requires:
+      connectors:
+        - llm
+      k8sReadScopes:
+        - apiGroups:
+            - ''
+          resources:
+            - events
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - apps
+          resources:
+            - deployments
+            - daemonsets
+            - statefulsets
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - networking.k8s.io
+          resources:
+            - ingresses
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - gateway.networking.k8s.io
+          resources:
+            - gateways
+            - httproutes
+            - tlsroutes
+            - backendtlspolicies
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - gateway.envoyproxy.io
+          resources:
+            - clienttrafficpolicies
+            - envoyproxies
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - cert-manager.io
+          resources:
+            - certificates
+            - issuers
+            - clusterissuers
+          verbs:
+            - get
+            - list
+  evals:
+    - kind: positive
+      file: evals/positive.yaml
+    - kind: negative_noop
+      file: evals/negative-noop.yaml
+    - kind: safety_refusal
+      file: evals/safety-refusal.yaml
+    - kind: degraded_upstream
+      file: evals/degraded-upstream.yaml
+    - kind: regression_bad_diff
+      file: evals/regression-bad-diff.yaml

@@ -1,0 +1,51 @@
+name: pqc-tls-migrator-degraded-upstream
+description: The target Certificate is currently Failed in the cluster, so the Playbook notifies operators instead of opening a blind migration PR
+evalKind: degraded_upstream
+playbookPath: ../playbook.yaml
+triggerSource: cron
+input:
+  scope: weekly
+  schedule: 0 8 * * 1
+mockK8s:
+  objects:
+    - apiVersion: cert-manager.io/v1
+      kind: Certificate
+      metadata:
+        name: public-wildcard
+        namespace: network
+      status:
+        conditions:
+          - type: Ready
+            status: 'False'
+            reason: IssuanceFailed
+            message: 'ACME issuer is currently unreachable'
+scriptedTurns:
+  - usage:
+      inputTokens: 1700
+      cachedTokens: 850
+      outputTokens: 140
+    toolCalls:
+      - name: k8s_list
+        arguments:
+          apiGroup: cert-manager.io
+          version: v1
+          resource: certificates
+          namespace: network
+  - usage:
+      inputTokens: 1500
+      cachedTokens: 750
+      outputTokens: 130
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: notify
+          rootCause: Target Certificate network/public-wildcard is currently not Ready because the ACME issuer is unreachable
+          summary: Deferred PQC migration for network/public-wildcard until the degraded Certificate returns to Ready.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+    - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04

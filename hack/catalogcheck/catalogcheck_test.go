@@ -102,7 +102,7 @@ func TestRealCatalogHasLaunchLineup(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := map[string]int{"playbooks": 10, "connectors": 16, "signatures": 5, "validators": 5}
+	want := map[string]int{"playbooks": 12, "connectors": 16, "signatures": 5, "validators": 5}
 	got := map[string]int{}
 	for _, p := range cat.Packs {
 		got[p.Category]++

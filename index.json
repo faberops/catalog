@@ -1,11 +1,11 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-02T17:46:36Z",
+  "generatedAt": "2026-12-03T08:16:43Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
     "connectors": 16,
-    "playbooks": 10,
+    "playbooks": 12,
     "signatures": 5,
     "validators": 5
   },
@@ -1164,6 +1164,142 @@
         "regression_bad_diff"
       ],
       "fixturesDigest": "sha256:f7ea9bcfb5d5fadb188bd250313400d2cea175596403cebb9de5115cc594aafa"
+    },
+    {
+      "id": "playbooks/pqc-readiness-audit",
+      "name": "pqc-readiness-audit",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Post-Quantum Cryptography Readiness Audit",
+      "description": "Audits Kubernetes gateways, ingress policies, cert-manager certificates, and proxy workloads for post-quantum TLS readiness (TLS 1.3 with hybrid X25519MLKEM768 / ML-KEM-1024 and CNSA 2.0 alignment) and posts a prioritized inventory brief without touching Secrets or mutating state.",
+      "tags": [
+        "pqc",
+        "post-quantum",
+        "cnsa-2.0",
+        "tls",
+        "security",
+        "cbom"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/pqc-readiness-audit",
+      "digest": "sha256:7593d0fd0e09d1dfa2b2f6b560b26955bf2f25b37d3be0f6d3528e07b3872762",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/pqc-readiness-audit:2",
+      "safety": {
+        "ceiling": "Auto",
+        "defaultTrust": "Observe",
+        "rollbackStrategy": "read-only",
+        "actions": [
+          {
+            "name": "post-brief",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ]
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:64b44957c8d0d164a8f50f09c316c8a4a04b259a9e2babe62e4f24e16fa2aeaa"
+    },
+    {
+      "id": "playbooks/pqc-tls-migrator",
+      "name": "pqc-tls-migrator",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Post-Quantum TLS Migrator",
+      "description": "Opens small, sandbox-validated GitOps pull requests under strict HITL approval to enforce TLS 1.3 with hybrid post-quantum key exchange (X25519MLKEM768) on gateways and upgrade cert-manager Certificates from RSA-2048 to ECDSA P-384 with Always rotation.",
+      "tags": [
+        "pqc",
+        "post-quantum",
+        "cnsa-2.0",
+        "tls",
+        "envoy-gateway",
+        "cert-manager",
+        "gitops"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/pqc-tls-migrator",
+      "digest": "sha256:976953a5c4fe10538e58fb9a548c9f42df2d02ecba373ecac9c5f6f59b25bf86",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/pqc-tls-migrator:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-pqc-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:fdc3f0817ea05f36e997c93d998ee9cb295d0394f5ddf29fa1cf9db36597838e"
     },
     {
       "id": "playbooks/pr-change-reviewer",

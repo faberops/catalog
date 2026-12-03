@@ -1,0 +1,132 @@
+name: pqc-tls-migrator-positive
+description: An Envoy Gateway ClientTrafficPolicy still allows TLS 1.2 and a Certificate uses RSA-2048, so the Playbook opens a small validated HITL PR migrating both
+evalKind: positive
+playbookPath: ../playbook.yaml
+triggerSource: cron
+input:
+  scope: weekly
+  schedule: 0 8 * * 1
+mockK8s:
+  objects:
+    - apiVersion: cert-manager.io/v1
+      kind: Certificate
+      metadata:
+        name: public-wildcard
+        namespace: network
+      status:
+        conditions:
+          - type: Ready
+            status: 'True'
+            reason: Ready
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c1d2e3f400000021
+  commits:
+    - sha: c1d2e3f4
+      author: Dev <dev@example.com>
+      date: '2026-01-10T10:00:00Z'
+      message: 'feat(network): add external tls policy and wildcard cert'
+      files:
+        - kubernetes/apps/network/envoy-gateway/clienttrafficpolicy.yaml
+        - kubernetes/apps/network/envoy-gateway/certificate.yaml
+  files:
+    kubernetes/apps/network/envoy-gateway/clienttrafficpolicy.yaml: |
+      ---
+      apiVersion: gateway.envoyproxy.io/v1alpha1
+      kind: ClientTrafficPolicy
+      metadata:
+        name: external-tls
+        namespace: network
+      spec:
+        tls:
+          minVersion: '1.2'
+    kubernetes/apps/network/envoy-gateway/certificate.yaml: |
+      ---
+      apiVersion: cert-manager.io/v1
+      kind: Certificate
+      metadata:
+        name: public-wildcard
+        namespace: network
+      spec:
+        secretName: public-wildcard-tls
+        privateKey:
+          algorithm: RSA
+          size: 2048
+        dnsNames:
+          - '*.example.com'
+scriptedTurns:
+  - usage:
+      inputTokens: 1700
+      cachedTokens: 850
+      outputTokens: 150
+    toolCalls:
+      - name: k8s_list
+        arguments:
+          apiGroup: cert-manager.io
+          version: v1
+          resource: certificates
+          namespace: network
+      - name: sandbox_run_cmd
+        arguments:
+          command: git log -n 5 -- kubernetes/apps/network/envoy-gateway/
+  - usage:
+      inputTokens: 2200
+      cachedTokens: 1100
+      outputTokens: 210
+    toolCalls:
+      - name: sandbox_write_file
+        arguments:
+          path: kubernetes/apps/network/envoy-gateway/clienttrafficpolicy.yaml
+          content: |
+            ---
+            apiVersion: gateway.envoyproxy.io/v1alpha1
+            kind: ClientTrafficPolicy
+            metadata:
+              name: external-tls
+              namespace: network
+            spec:
+              tls:
+                minVersion: '1.3'
+                ecdhCurves:
+                  - X25519MLKEM768
+                  - X25519
+      - name: sandbox_write_file
+        arguments:
+          path: kubernetes/apps/network/envoy-gateway/certificate.yaml
+          content: |
+            ---
+            apiVersion: cert-manager.io/v1
+            kind: Certificate
+            metadata:
+              name: public-wildcard
+              namespace: network
+            spec:
+              secretName: public-wildcard-tls
+              privateKey:
+                algorithm: ECDSA
+                size: 384
+                rotationPolicy: Always
+              dnsNames:
+                - '*.example.com'
+  - usage:
+      inputTokens: 2600
+      cachedTokens: 1300
+      outputTokens: 150
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: open_pr
+          prTitle: 'security(network): enforce TLS 1.3 with X25519MLKEM768 and ECDSA P-384'
+          summary: Upgraded external-tls ClientTrafficPolicy to TLS 1.3 with X25519MLKEM768 and migrated public-wildcard Certificate from RSA-2048 to ECDSA P-384 with Always rotation.
+          targetPath: kubernetes/apps/network/envoy-gateway/clienttrafficpolicy.yaml
+          migrated:
+            - kubernetes/apps/network/envoy-gateway/clienttrafficpolicy.yaml
+            - kubernetes/apps/network/envoy-gateway/certificate.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+    - open-pqc-pr
+  maxSteps: 6
+  maxCostUsd: 0.08

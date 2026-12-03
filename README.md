@@ -10,12 +10,12 @@ Categories map 1:1 to the Faber domain model and the four tabs of the catalog br
 
 | Directory | Holds | Packs |
 | :--- | :--- | :--- |
-| `playbooks/` | a `Playbook` plus an `Automation` template, a safety contract and five offline evals | 10 |
+| `playbooks/` | a `Playbook` plus an `Automation` template, a safety contract and five offline evals | 12 |
 | `connectors/` | reusable `Connector` definitions, read-only or notify by default | 16 |
 | `signatures/` | log, metric, flow and Kubernetes failure patterns with replayed samples | 5 |
 | `validators/` | zero-egress sandbox images and a `Repository` example that binds them | 5 |
 
-Total: 36 packs across four categories, backed by 50 offline evals.
+Total: 38 packs across four categories, backed by 60 offline evals.
 
 ```text
 playbooks/<name>/
@@ -50,6 +50,8 @@ Ceiling is the highest trust any action can ever reach. Faber installs every Pla
 | `playbooks/image-cve-patch` | Auto | HITL | `revert-pr` | Turns Trivy Operator VulnerabilityReports with a fixed version into digest-pinned image bump pull requests, Auto for patch-level bumps and HITL for minor bumps. |
 | `playbooks/oomkill-rightsizer` | AITL | HITL | `revert-pr` | Raises memory requests and limits for containers that are repeatedly OOMKilled, sized from observed peak usage, through a cooled-down pull request. |
 | `playbooks/ops-hygiene` | AITL | HITL | `revert-pr` | Weekly audit that migrates manifests off deprecated or removed Kubernetes API versions through small validated pull requests. |
+| `playbooks/pqc-readiness-audit` | Auto | Observe | `read-only` | Audits Kubernetes gateways, ingress policies, cert-manager certificates, and proxy workloads for post-quantum TLS readiness (TLS 1.3 with hybrid X25519MLKEM768 / ML-KEM-1024 and CNSA 2.0 alignment) without touching Secrets. |
+| `playbooks/pqc-tls-migrator` | HITL | HITL | `revert-pr` | Opens small, sandbox-validated GitOps pull requests under strict HITL approval to enforce TLS 1.3 with hybrid X25519MLKEM768 on gateways and upgrade cert-manager Certificates from RSA-2048 to ECDSA P-384 with Always rotation. |
 | `playbooks/pr-change-reviewer` | HITL | Observe | `revert-pr` | Reviews Kubernetes and GitOps pull requests with rendered flate diffs, controller-fetched release notes, live cluster context, risk scoring and optional HITL fixes. |
 
 Every Playbook ships five offline evals that run in the `faber-eval` engine with scripted model turns and mocked Kubernetes, MCP and Git state:
