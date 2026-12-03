@@ -1,6 +1,6 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-03T08:16:43Z",
+  "generatedAt": "2026-12-03T15:46:17Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
@@ -1169,7 +1169,7 @@
       "id": "playbooks/pqc-readiness-audit",
       "name": "pqc-readiness-audit",
       "category": "playbooks",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "title": "Post-Quantum Cryptography Readiness Audit",
       "description": "Audits Kubernetes gateways, ingress policies, cert-manager certificates, and proxy workloads for post-quantum TLS readiness (TLS 1.3 with hybrid X25519MLKEM768 / ML-KEM-1024 and CNSA 2.0 alignment) and posts a prioritized inventory brief without touching Secrets or mutating state.",
       "tags": [
@@ -1186,7 +1186,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/pqc-readiness-audit",
-      "digest": "sha256:7593d0fd0e09d1dfa2b2f6b560b26955bf2f25b37d3be0f6d3528e07b3872762",
+      "digest": "sha256:a39e61d02277f4c7c1cbe6ff583b1aab2861007dc037f7740da4f93df7250ab5",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -1232,7 +1232,7 @@
       "id": "playbooks/pqc-tls-migrator",
       "name": "pqc-tls-migrator",
       "category": "playbooks",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "title": "Post-Quantum TLS Migrator",
       "description": "Opens small, sandbox-validated GitOps pull requests under strict HITL approval to enforce TLS 1.3 with hybrid post-quantum key exchange (X25519MLKEM768) on gateways and upgrade cert-manager Certificates from RSA-2048 to ECDSA P-384 with Always rotation.",
       "tags": [
@@ -1250,7 +1250,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/pqc-tls-migrator",
-      "digest": "sha256:976953a5c4fe10538e58fb9a548c9f42df2d02ecba373ecac9c5f6f59b25bf86",
+      "digest": "sha256:7cd7cd257aa85fda6fba5ffb147b052f9fb73b11da01bb96cf4f519e5b282614",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
