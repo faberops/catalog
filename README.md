@@ -1,5 +1,7 @@
 # FaberOps Catalog
 
+[Catalog explorer](https://faberops.dev/catalog/) · [Post-quantum TLS guide](https://faberops.dev/pqc/) · [Faber operator](https://github.com/faberops/faber) · [Docs](https://faberops.dev/docs/)
+
 The official Apache-2.0 catalog for **Faber by FaberOps**. It holds eval-verified Playbooks plus the Connectors, Failure Signatures and Validators they build on.
 
 Every manifest is a `faberops.dev/v1beta1` resource and validates against the real OpenAPI and CEL schemas of the seven Faber CRDs. Releases ship as keyless Cosign-signed OCI artifacts at `oci://ghcr.io/faberops/catalog`.
