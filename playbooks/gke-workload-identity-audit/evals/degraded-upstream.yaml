@@ -1,0 +1,49 @@
+name: gke-workload-identity-audit-degraded-upstream
+description: The target Deployment has zero ready replicas, so the Playbook notifies operators instead of opening a blind
+  migration PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: billing-api
+      namespace: apps
+    spec:
+      replicas: 2
+    status:
+      readyReplicas: 0
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: deployments
+      namespace: apps
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: Deployment apps/billing-api has 0/2 ready replicas
+      summary: Deferred Workload Identity migration for apps/billing-api until the Deployment recovers.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

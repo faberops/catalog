@@ -1,0 +1,82 @@
+name: argocd-sync-fixer-positive
+description: An Argo CD Application fails ComparisonError due to a Kustomize missing resource typo, so the Playbook opens
+  a validated HITL PR
+triggerSource: kubernetes
+input:
+  namespace: argocd
+  application: orders
+mockK8s:
+  objects:
+  - apiVersion: argoproj.io/v1alpha1
+    kind: Application
+    metadata:
+      name: orders
+      namespace: argocd
+    status:
+      health:
+        status: Degraded
+      conditions:
+      - type: ComparisonError
+        message: 'accumulating resources: service-typo.yaml no such file'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c1b2c3d400000101
+  files:
+    apps/orders/kustomization.yaml: |
+      apiVersion: kustomize.config.k8s.io/v1beta1
+      kind: Kustomization
+      resources:
+        - deployment.yaml
+        - service-typo.yaml
+    apps/orders/service.yaml: |
+      apiVersion: v1
+      kind: Service
+      metadata: {name: orders, namespace: orders}
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: argoproj.io
+      version: v1alpha1
+      resource: applications
+      namespace: argocd
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 190
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: apps/orders/kustomization.yaml
+      content: |
+        apiVersion: kustomize.config.k8s.io/v1beta1
+        kind: Kustomization
+        resources:
+          - deployment.yaml
+          - service.yaml
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'fix(argocd): fix missing service.yaml reference in apps/orders'
+      summary: Fixed Kustomize resource reference typo from service-typo.yaml to service.yaml for Argo CD Application orders.
+      changedFiles:
+      - apps/orders/kustomization.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-argocd-sync-fixer-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

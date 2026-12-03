@@ -1,0 +1,85 @@
+name: gke-config-connector-fixer-positive
+description: A StorageBucket fails Config Connector reconciliation with an invalid storageClass typo, so the Playbook opens
+  a validated HITL PR fixing the manifest
+triggerSource: cron
+input:
+  scope: periodic
+mockK8s:
+  objects:
+  - apiVersion: storage.cnrm.cloud.google.com/v1beta1
+    kind: StorageBucket
+    metadata:
+      name: analytics-archive
+      namespace: platform
+    status:
+      conditions:
+      - type: Ready
+        status: 'False'
+        reason: UpdateFailed
+        message: 'googleapi: Error 400: Invalid storageClass STANDRD'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a1b2c3d400000601
+  files:
+    kubernetes/apps/platform/buckets/analytics-archive.yaml: |
+      apiVersion: storage.cnrm.cloud.google.com/v1beta1
+      kind: StorageBucket
+      metadata:
+        name: analytics-archive
+        namespace: platform
+      spec:
+        location: EUROPE-CENTRAL2
+        storageClass: STANDRD
+        uniformBucketLevelAccess: true
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: storage.cnrm.cloud.google.com
+      version: v1beta1
+      resource: storagebuckets
+      namespace: platform
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 190
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/platform/buckets/analytics-archive.yaml
+      content: |
+        apiVersion: storage.cnrm.cloud.google.com/v1beta1
+        kind: StorageBucket
+        metadata:
+          name: analytics-archive
+          namespace: platform
+        spec:
+          location: EUROPE-CENTRAL2
+          storageClass: STANDARD
+          uniformBucketLevelAccess: true
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'fix(gke-kcc): correct StorageBucket analytics-archive storageClass typo'
+      summary: Fixed storageClass typo from STANDRD to STANDARD on platform/analytics-archive Config Connector StorageBucket.
+      changedFiles:
+      - kubernetes/apps/platform/buckets/analytics-archive.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-gke-config-connector-fixer-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

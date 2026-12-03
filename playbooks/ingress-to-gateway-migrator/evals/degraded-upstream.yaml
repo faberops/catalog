@@ -1,0 +1,49 @@
+name: ingress-to-gateway-migrator-degraded-upstream
+description: The target Gateway is Programmed False, so the Playbook notifies operators instead of migrating traffic
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: gateway.networking.k8s.io/v1
+    kind: Gateway
+    metadata:
+      name: external-https
+      namespace: edge
+    status:
+      conditions:
+      - type: Programmed
+        status: 'False'
+        message: controller reconciling
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: gateway.networking.k8s.io
+      version: v1
+      resource: gateways
+      namespace: edge
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: Target Gateway edge/external-https is Programmed=False
+      summary: Deferred Ingress to HTTPRoute migration until edge/external-https is Programmed=True.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

@@ -1,0 +1,25 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: gke-gateway-backend-5xx
+  category: signatures
+  version: 2.0.0
+  title: GKE Gateway API and Cloud Load Balancer 5xx Failures
+  description: Matches GKE Gateway API backend health check failures, NEG attachment errors, Cloud Armor blocks, and 502/503/504
+    backend timeout surges.
+  tags:
+  - gke
+  - gateway-api
+  - cloud-armor
+  - load-balancer
+  - networking
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  signature:
+    file: signature.yaml
+    sources:
+    - kubernetes
+    - prometheus

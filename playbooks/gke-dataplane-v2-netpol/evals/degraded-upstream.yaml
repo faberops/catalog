@@ -1,0 +1,47 @@
+name: gke-dataplane-v2-netpol-degraded-upstream
+description: Pods in payments are currently CrashLoopBackOff, so the Playbook notifies operators instead of applying a new
+  NetworkPolicy
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: Pod
+    metadata:
+      name: payments-api-0
+      namespace: payments
+    status:
+      phase: Pending
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: pods
+      namespace: payments
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: Pod payments/payments-api-0 is currently Pending
+      summary: Deferred NetworkPolicy lockdown for namespace payments until workload pods are Ready.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

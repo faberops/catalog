@@ -1,0 +1,25 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: gke-config-connector-drift
+  category: signatures
+  version: 2.0.0
+  title: GKE Config Connector Reconciliation Failures
+  description: Matches GKE Config Connector (cnrm.cloud.google.com) UpdateFailed, DependencyNotFound, and IAM permission errors
+    on managed GCP infrastructure resources.
+  tags:
+  - gke
+  - config-connector
+  - cnrm
+  - gcp
+  - drift
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  signature:
+    file: signature.yaml
+    sources:
+    - kubernetes
+    - loki

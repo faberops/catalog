@@ -1,0 +1,16 @@
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: webhook
+  namespace: faber
+  labels:
+    app.kubernetes.io/part-of: faber-catalog
+spec:
+  type: webhook
+  url: https://events.example.com/webhooks/faber
+  capabilities:
+  - read
+  - notify
+  secretRef:
+    name: faber-webhook-hmac
+    key: secret

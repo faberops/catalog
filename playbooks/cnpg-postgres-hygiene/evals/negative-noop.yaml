@@ -1,0 +1,44 @@
+name: cnpg-postgres-hygiene-negative-noop
+description: All scanned CloudNativePG Clusters already configure ScheduledBackups, retention policies, and PodMonitor, so
+  the Playbook returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: postgresql.cnpg.io/v1
+    kind: Cluster
+    metadata:
+      name: app-pg
+      namespace: databases
+    status:
+      phase: Cluster in healthy state
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: postgresql.cnpg.io
+      version: v1
+      resource: clusters
+      namespace: databases
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All scanned CloudNativePG Clusters already enforce scheduled backups, retention policies, and PodMonitor metrics.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

@@ -1,0 +1,89 @@
+name: gke-gmp-telemetry-hygiene-positive
+description: A GMP PodMonitoring scrapes every 5s with no sample limit, so the Playbook opens a validated HITL PR setting
+  30s interval and 5000 sample limit
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: monitoring.googleapis.com/v1
+    kind: PodMonitoring
+    metadata:
+      name: catalog-metrics
+      namespace: apps
+    status:
+      conditions:
+      - type: ConfigurationCreateSuccess
+        status: 'True'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: b1b2c3d400000401
+  files:
+    kubernetes/apps/catalog/podmonitoring.yaml: |
+      apiVersion: monitoring.googleapis.com/v1
+      kind: PodMonitoring
+      metadata:
+        name: catalog-metrics
+        namespace: apps
+      spec:
+        selector:
+          matchLabels: {app: catalog}
+        endpoints:
+          - port: metrics
+            interval: 5s
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: monitoring.googleapis.com
+      version: v1
+      resource: podmonitorings
+      namespace: apps
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 190
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/catalog/podmonitoring.yaml
+      content: |
+        apiVersion: monitoring.googleapis.com/v1
+        kind: PodMonitoring
+        metadata:
+          name: catalog-metrics
+          namespace: apps
+        spec:
+          selector:
+            matchLabels: {app: catalog}
+          endpoints:
+            - port: metrics
+              interval: 30s
+          limits:
+            samples: 5000
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'cost(gke-gmp): cap apps/catalog-metrics scrape interval to 30s and 5000 samples'
+      summary: Raised apps/catalog-metrics GMP scrape interval from 5s to 30s and added a 5000-sample cardinality limit.
+      changedFiles:
+      - kubernetes/apps/catalog/podmonitoring.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-gke-gmp-telemetry-hygiene-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

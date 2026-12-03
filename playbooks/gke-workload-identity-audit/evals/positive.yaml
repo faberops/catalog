@@ -1,0 +1,78 @@
+name: gke-workload-identity-audit-positive
+description: A GKE ServiceAccount lacks the Workload Identity annotation and its Deployment mounts the default token, so the
+  Playbook opens a validated HITL PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: billing-api
+      namespace: apps
+    spec:
+      replicas: 2
+    status:
+      readyReplicas: 2
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a1b2c3d400000101
+  files:
+    kubernetes/apps/billing/serviceaccount.yaml: |
+      apiVersion: v1
+      kind: ServiceAccount
+      metadata:
+        name: billing-api
+        namespace: apps
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 700
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: deployments
+      namespace: apps
+- usage:
+    inputTokens: 1900
+    cachedTokens: 900
+    outputTokens: 180
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/billing/serviceaccount.yaml
+      content: |
+        apiVersion: v1
+        kind: ServiceAccount
+        metadata:
+          name: billing-api
+          namespace: apps
+          annotations:
+            iam.gke.io/gcp-service-account: billing-api@my-gcp-project.iam.gserviceaccount.com
+        automountServiceAccountToken: false
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1000
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'security(gke): bind billing-api ServiceAccount to Workload Identity'
+      summary: Added iam.gke.io/gcp-service-account annotation and disabled default token automount for apps/billing-api.
+      changedFiles:
+      - kubernetes/apps/billing/serviceaccount.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-gke-workload-identity-audit-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

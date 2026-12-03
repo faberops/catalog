@@ -1,0 +1,107 @@
+name: external-secrets-fixer-positive
+description: An ExternalSecret references a nonexistent SecretStore name instead of ClusterSecretStore gcp-secret-manager,
+  so the Playbook opens a validated HITL PR
+triggerSource: kubernetes
+input:
+  namespace: apps
+  name: stripe-webhook
+mockK8s:
+  objects:
+  - apiVersion: external-secrets.io/v1beta1
+    kind: ClusterSecretStore
+    metadata:
+      name: gcp-secret-manager
+    status:
+      conditions:
+      - type: Ready
+        status: 'True'
+  - apiVersion: external-secrets.io/v1beta1
+    kind: ExternalSecret
+    metadata:
+      name: stripe-webhook
+      namespace: apps
+    status:
+      conditions:
+      - type: Ready
+        status: 'False'
+        reason: SecretSyncedError
+        message: SecretStore "gcp-sm-old" not found
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c1b2c3d400000201
+  files:
+    kubernetes/apps/billing/externalsecret.yaml: |
+      apiVersion: external-secrets.io/v1beta1
+      kind: ExternalSecret
+      metadata:
+        name: stripe-webhook
+        namespace: apps
+      spec:
+        refreshInterval: 1h
+        secretStoreRef:
+          name: gcp-sm-old
+          kind: ClusterSecretStore
+        target:
+          name: stripe-webhook
+        data:
+          - secretKey: signing_secret
+            remoteRef:
+              key: stripe-webhook-signing
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: external-secrets.io
+      version: v1beta1
+      resource: clustersecretstores
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 190
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/billing/externalsecret.yaml
+      content: |
+        apiVersion: external-secrets.io/v1beta1
+        kind: ExternalSecret
+        metadata:
+          name: stripe-webhook
+          namespace: apps
+        spec:
+          refreshInterval: 1h
+          secretStoreRef:
+            name: gcp-secret-manager
+            kind: ClusterSecretStore
+          target:
+            name: stripe-webhook
+          data:
+            - secretKey: signing_secret
+              remoteRef:
+                key: stripe-webhook-signing
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'fix(eso): point apps/stripe-webhook to ClusterSecretStore gcp-secret-manager'
+      summary: Updated secretStoreRef on apps/stripe-webhook from missing gcp-sm-old to active ClusterSecretStore gcp-secret-manager.
+      changedFiles:
+      - kubernetes/apps/billing/externalsecret.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-external-secrets-fixer-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

@@ -1,0 +1,72 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: gke-gpu-workload-triage
+  category: playbooks
+  version: 2.0.0
+  title: GKE GPU and AI Inference Workload Triage
+  description: Read-only triage for stuck or failing GKE GPU and TPU inference pods, diagnosing accelerator taint mismatches,
+    nvidia.com/gpu quota exhaustion, driver DaemonSet health, and CUDA OOM crashes with zero cluster mutations.
+  tags:
+  - gke
+  - gcp
+  - gpu
+  - ai
+  - inference
+  - triage
+  - observe
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - slack
+  safety:
+    ceiling: Auto
+    defaultTrust: Observe
+    rollback:
+      strategy: read-only
+      description: This Playbook only reads GPU pod, node, and DaemonSet status plus cluster events to deliver a concise triage
+        brief. It never reads Secrets and never modifies cluster or repository state.
+    actions:
+    - name: post-brief
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      k8sReadScopes:
+      - apiGroups:
+        - ''
+        resources:
+        - pods
+        - nodes
+        - events
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - apps
+        resources:
+        - deployments
+        - daemonsets
+        - statefulsets
+        verbs:
+        - get
+        - list
+  evals:
+  - kind: positive
+    file: evals/positive.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml

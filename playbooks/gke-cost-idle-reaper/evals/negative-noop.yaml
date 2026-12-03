@@ -1,0 +1,47 @@
+name: gke-cost-idle-reaper-negative-noop
+description: All staging HPAs already have minReplicas at or below 2, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: autoscaling/v2
+    kind: HorizontalPodAutoscaler
+    metadata:
+      name: storefront-api
+      namespace: staging
+    spec:
+      minReplicas: 2
+      maxReplicas: 15
+    status:
+      currentReplicas: 2
+      desiredReplicas: 2
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: autoscaling
+      version: v2
+      resource: horizontalpodautoscalers
+      namespace: staging
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All scanned non-production HPAs already enforce reasonable minReplicas floors.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

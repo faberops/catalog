@@ -98,7 +98,7 @@ func placeholderURL(u string) bool {
 		return true
 	case host == "example.com", strings.HasSuffix(host, ".example.com"):
 		return true
-	case host == "slack.com", host == "hooks.slack.com", host == "events.pagerduty.com", host == "api.anthropic.com", host == "api.openai.com", host == "api.github.com", host == "grafana.com", host == "factory.talos.dev":
+	case host == "slack.com", host == "hooks.slack.com", host == "events.pagerduty.com", host == "api.anthropic.com", host == "api.openai.com", host == "api.github.com", host == "grafana.com", host == "factory.talos.dev", strings.HasSuffix(host, ".pkg.dev"), host == "monitoring.googleapis.com", host == "logging.googleapis.com":
 		return true
 	}
 	return false

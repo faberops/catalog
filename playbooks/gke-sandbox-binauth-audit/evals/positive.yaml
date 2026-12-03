@@ -1,0 +1,111 @@
+name: gke-sandbox-binauth-audit-positive
+description: An internet-facing webhook Deployment lacks runtimeClassName gvisor and securityContext hardening, so the Playbook
+  opens a validated HITL PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: node.k8s.io/v1
+    kind: RuntimeClass
+    metadata:
+      name: gvisor
+    handler: runsc
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: webhook-ingest
+      namespace: edge
+    spec:
+      replicas: 2
+    status:
+      readyReplicas: 2
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a1b2c3d400000401
+  files:
+    kubernetes/apps/edge/webhook-ingest/deployment.yaml: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: webhook-ingest
+        namespace: edge
+      spec:
+        replicas: 2
+        selector:
+          matchLabels: {app: webhook-ingest}
+        template:
+          metadata:
+            labels: {app: webhook-ingest}
+          spec:
+            containers:
+              - name: ingest
+                image: europe-docker.pkg.dev/demo/apps/ingest@sha256:1111111111111111111111111111111111111111111111111111111111111111
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: node.k8s.io
+      version: v1
+      resource: runtimeclasses
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 220
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/edge/webhook-ingest/deployment.yaml
+      content: |
+        apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: webhook-ingest
+          namespace: edge
+        spec:
+          replicas: 2
+          selector:
+            matchLabels: {app: webhook-ingest}
+          template:
+            metadata:
+              labels: {app: webhook-ingest}
+            spec:
+              runtimeClassName: gvisor
+              securityContext:
+                runAsNonRoot: true
+                seccompProfile:
+                  type: RuntimeDefault
+              containers:
+                - name: ingest
+                  image: europe-docker.pkg.dev/demo/apps/ingest@sha256:1111111111111111111111111111111111111111111111111111111111111111
+                  securityContext:
+                    allowPrivilegeEscalation: false
+                    readOnlyRootFilesystem: true
+                    capabilities:
+                      drop: [ALL]
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'security(gke): isolate edge/webhook-ingest in gVisor sandbox'
+      summary: Added runtimeClassName gvisor, RuntimeDefault seccomp, and readOnlyRootFilesystem to edge/webhook-ingest.
+      changedFiles:
+      - kubernetes/apps/edge/webhook-ingest/deployment.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-gke-sandbox-binauth-audit-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

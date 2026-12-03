@@ -1,0 +1,25 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: gke-autopilot-eviction
+  category: signatures
+  version: 2.0.0
+  title: GKE Autopilot Eviction and Resource Ratio Failures
+  description: Matches GKE Autopilot pod eviction events, ephemeral storage exhaustion, Spot preemption notices, and Autopilot
+    CPU-to-memory ratio rejection messages.
+  tags:
+  - gke
+  - autopilot
+  - eviction
+  - spot
+  - resources
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  signature:
+    file: signature.yaml
+    sources:
+    - kubernetes
+    - prometheus

@@ -1,12 +1,12 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-03T16:23:48Z",
+  "generatedAt": "2026-12-03T18:37:57Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
-    "connectors": 16,
-    "playbooks": 12,
-    "signatures": 5,
+    "connectors": 18,
+    "playbooks": 28,
+    "signatures": 9,
     "validators": 5
   },
   "packs": [
@@ -324,6 +324,38 @@
       ]
     },
     {
+      "id": "connectors/mcp",
+      "name": "mcp",
+      "category": "connectors",
+      "version": "2.0.0",
+      "title": "Model Context Protocol (MCP) Streamable HTTP Connector",
+      "description": "Read-only Streamable HTTP Model Context Protocol (MCP) server connector for exposing custom GKE, cloud telemetry, CMDB, or runbook tools to Faber playbooks.",
+      "tags": [
+        "mcp",
+        "tools",
+        "gke",
+        "observability",
+        "extensibility"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "connectors/mcp",
+      "digest": "sha256:ba334f1ec88f2921202bc0d9f31ba51b08380c60389e200bb33631a34b5dbb09",
+      "files": [
+        "README.md",
+        "connector.yaml",
+        "pack.yaml"
+      ],
+      "connectorType": "mcp",
+      "priority": "P1",
+      "capabilities": [
+        "read"
+      ]
+    },
+    {
       "id": "connectors/oci",
       "name": "oci",
       "category": "connectors",
@@ -513,6 +545,40 @@
       ]
     },
     {
+      "id": "connectors/webhook",
+      "name": "webhook",
+      "category": "connectors",
+      "version": "2.0.0",
+      "title": "Signed Webhook and CloudEvents Connector",
+      "description": "Signed HTTP webhook and CloudEvents connector for Google Cloud Pub/Sub push alerts, Argo CD Notifications, GitHub webhooks, and GKE upgrade notices.",
+      "tags": [
+        "webhook",
+        "cloudevents",
+        "gcp",
+        "pubsub",
+        "argocd",
+        "gke"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "connectors/webhook",
+      "digest": "sha256:2f9c94a80459ad837dc53c44840ea96873fe94a08c6070037b9cf3981fca94b4",
+      "files": [
+        "README.md",
+        "connector.yaml",
+        "pack.yaml"
+      ],
+      "connectorType": "webhook",
+      "priority": "P1",
+      "capabilities": [
+        "read",
+        "notify"
+      ]
+    },
+    {
       "id": "playbooks/alert-triage",
       "name": "alert-triage",
       "category": "playbooks",
@@ -583,6 +649,77 @@
       "fixturesDigest": "sha256:809e09d894dc274a98493823683d9e4c8404d1773b58eeebbe9a2989479fe284"
     },
     {
+      "id": "playbooks/argocd-sync-fixer",
+      "name": "argocd-sync-fixer",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Argo CD OutOfSync and Comparison Error Fixer",
+      "description": "Diagnoses Argo CD Applications stuck in OutOfSync, Degraded, or ComparisonError state, validates fixes offline in a zero-egress sandbox, and opens small HITL GitOps pull requests.",
+      "tags": [
+        "argocd",
+        "gitops",
+        "sync",
+        "kubernetes",
+        "reliability"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/argocd-sync-fixer",
+      "digest": "sha256:b74b36f3aaad085545ee64a69627cf48f39b81f5f1df57807c11f045940a7b6b",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/argocd-sync-fixer:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-argocd-sync-fixer-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:89675358de0bb18eef3985975f1dc9173223fa082d3747fc5878b7e95b9ae2ab"
+    },
+    {
       "id": "playbooks/cert-secret-expiry",
       "name": "cert-secret-expiry",
       "category": "playbooks",
@@ -648,6 +785,149 @@
         "regression_bad_diff"
       ],
       "fixturesDigest": "sha256:ffdf1bd1f20a91873bfdba8d19d59d77043eeb40dc89e91c86d495e40a27a939"
+    },
+    {
+      "id": "playbooks/cnpg-postgres-hygiene",
+      "name": "cnpg-postgres-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "CloudNativePG Backup and Reliability Hygiene",
+      "description": "Audits CloudNativePG Cluster and ScheduledBackup manifests for missing backup schedules, retention policies, monitoring PodMonitor enablement, and safe WAL archiving configuration, opening small HITL GitOps pull requests.",
+      "tags": [
+        "cnpg",
+        "postgres",
+        "database",
+        "backup",
+        "reliability",
+        "gitops"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/cnpg-postgres-hygiene",
+      "digest": "sha256:fa3035859099096c1e3e02d68f7eb05a43562c100a7e40dece8d59db506fdf42",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/cnpg-postgres-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-cnpg-postgres-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:43b3557add0cf0e20c7001cf5b8b0e3b98df534404faf2ccd5171d8dff914e6a"
+    },
+    {
+      "id": "playbooks/external-secrets-fixer",
+      "name": "external-secrets-fixer",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "External Secrets Operator Sync Fixer",
+      "description": "Diagnoses ExternalSecret and ClusterSecretStore SecretSyncedError failures without ever reading Kubernetes Secret values, opening small HITL GitOps pull requests for broken secretStoreRef, refreshInterval, or key reference paths.",
+      "tags": [
+        "external-secrets",
+        "eso",
+        "gcp-secret-manager",
+        "security",
+        "gitops"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/external-secrets-fixer",
+      "digest": "sha256:b7d0754d3b1740575d8aa7c894c1be7d57e29fb5c8ff09b289942f4060ed65f6",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/external-secrets-fixer:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-external-secrets-fixer-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:4afcc35e50ee9cebb777f10131b350561b8c558f510232d346b0b2596fc0e08e"
     },
     {
       "id": "playbooks/failed-rollout-revert",
@@ -877,6 +1157,856 @@
       "fixturesDigest": "sha256:f4eed01a21353f62f578e65c5a8f6d6c0050d8f5eb2e52425c5f6951644700d4"
     },
     {
+      "id": "playbooks/gke-autopilot-rightsizer",
+      "name": "gke-autopilot-rightsizer",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "GKE Autopilot Resource and ComputeClass Rightsizer",
+      "description": "Audits GKE Autopilot and Standard workloads for suboptimal CPU-to-memory ratios, oversized requests, missing ComputeClass selectors, and ephemeral-storage pressure, opening small HITL GitOps pull requests.",
+      "tags": [
+        "gke",
+        "autopilot",
+        "cost",
+        "rightsizing",
+        "compute-class",
+        "resources"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/gke-autopilot-rightsizer",
+      "digest": "sha256:e7d2b5e67c9089424cfc86fd6355af3ec0c7dbbbb06b41c43e365d83c2bec729",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/gke-autopilot-rightsizer:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-gke-autopilot-rightsizer-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:11c07488f9366405d6bcb4f3547f92006a6e3019d3cd9bff365aa4e47d0684c0"
+    },
+    {
+      "id": "playbooks/gke-cloudsql-secret-hygiene",
+      "name": "gke-cloudsql-secret-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "GKE Cloud SQL Auth Proxy and Secret Manager CSI Migrator",
+      "description": "Audits GKE workloads running legacy Cloud SQL Auth Proxy v1 sidecars or static database credential env vars, opening small HITL GitOps pull requests to upgrade to Cloud SQL Auth Proxy v2 native sidecars with IAM authentication and Secret Manager CSI.",
+      "tags": [
+        "gke",
+        "gcp",
+        "cloud-sql",
+        "secret-manager",
+        "csi",
+        "security"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/gke-cloudsql-secret-hygiene",
+      "digest": "sha256:96d670ca45c0a367fbe116cc613dd82aa043dc6f81c1bb275bc13e58af6496cd",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/gke-cloudsql-secret-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-gke-cloudsql-secret-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:519deec6d73f57ebf276806b402178c993dfee14b25d10fbf061f0978ec3f9be"
+    },
+    {
+      "id": "playbooks/gke-config-connector-fixer",
+      "name": "gke-config-connector-fixer",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "GKE Config Connector Drift and Reconciliation Fixer",
+      "description": "Diagnoses unready GKE Config Connector (cnrm.cloud.google.com) resources such as StorageBucket, SQLInstance, PubSubTopic, and IAMPolicyMember, opening small HITL GitOps pull requests to repair schema, reference, and immutable-field errors.",
+      "tags": [
+        "gke",
+        "gcp",
+        "config-connector",
+        "cnrm",
+        "gitops",
+        "iac"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/gke-config-connector-fixer",
+      "digest": "sha256:591d581b17df6ec1d805f0490df606a591f6b3eb84d95c02112e1da6011e1754",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/gke-config-connector-fixer:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-gke-config-connector-fixer-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:4d8f0cad38740135da41f132c738baf406fd8f3dc91777520eba084813ad5a2f"
+    },
+    {
+      "id": "playbooks/gke-cost-idle-reaper",
+      "name": "gke-cost-idle-reaper",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "GKE Idle HPA and Over-Provisioned Floor Rightsizer",
+      "description": "Audits non-production and low-traffic GKE HorizontalPodAutoscalers with oversized minReplicas floors, opening small HITL GitOps pull requests to lower idle replica floors safely without touching production critical services.",
+      "tags": [
+        "gke",
+        "gcp",
+        "finops",
+        "cost",
+        "hpa",
+        "autoscaling"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/gke-cost-idle-reaper",
+      "digest": "sha256:b9378e2cc231e01296ae7590b1700fb5e5390f3ea00ab68418d3d49c331d3ad8",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/gke-cost-idle-reaper:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-gke-cost-idle-reaper-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:fb71846fb612b69c3b1f85be0b7eb9836de79b7480b7426a2315d7d720e03c7a"
+    },
+    {
+      "id": "playbooks/gke-dataplane-v2-netpol",
+      "name": "gke-dataplane-v2-netpol",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "GKE Dataplane V2 NetworkPolicy Lockdown",
+      "description": "Audits application namespaces on GKE Dataplane V2 for missing default-deny NetworkPolicies, verifies required DNS and ingress flows, and opens small HITL GitOps pull requests to lock down lateral movement safely.",
+      "tags": [
+        "gke",
+        "dataplane-v2",
+        "cilium",
+        "networkpolicy",
+        "zero-trust",
+        "security"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/gke-dataplane-v2-netpol",
+      "digest": "sha256:341546466ebba38500c053582215c19edd6078283a7054324fd131cfd3f7c1f8",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/gke-dataplane-v2-netpol:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-gke-dataplane-v2-netpol-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:26e9046a54f98aeba9eff098826cc804a29bc061debaf1323671cab358cc35ec"
+    },
+    {
+      "id": "playbooks/gke-gateway-hardening",
+      "name": "gke-gateway-hardening",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "GKE Gateway API and Cloud Armor Hardener",
+      "description": "Audits GKE Gateway API Gateways, GCPGatewayPolicy SSL profiles, and GCPBackendPolicy Cloud Armor security policies, opening small HITL GitOps pull requests to enforce TLS 1.3 SSL policies, Cloud Armor WAF attachment, and connection draining.",
+      "tags": [
+        "gke",
+        "gcp",
+        "gateway-api",
+        "cloud-armor",
+        "tls",
+        "networking",
+        "security"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/gke-gateway-hardening",
+      "digest": "sha256:4ad60c350f14208e0ea42025059fa9d5ffefaa4baece9f00cd20b73a0934ad19",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/gke-gateway-hardening:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-gke-gateway-hardening-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:f4ab1911a16a494ad530a576b4d2df35bb8194627b460530af89e24d5a2a6823"
+    },
+    {
+      "id": "playbooks/gke-gmp-telemetry-hygiene",
+      "name": "gke-gmp-telemetry-hygiene",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "GKE Managed Prometheus Scrape and Cardinality Guard",
+      "description": "Audits Google Cloud Managed Service for Prometheus PodMonitoring and ClusterPodMonitoring manifests for aggressive scrape intervals and unguarded high-cardinality metrics, opening small HITL GitOps pull requests to cap telemetry spend.",
+      "tags": [
+        "gke",
+        "gcp",
+        "gmp",
+        "prometheus",
+        "observability",
+        "cost",
+        "cardinality"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/gke-gmp-telemetry-hygiene",
+      "digest": "sha256:06215ecb118e1e0f09932005de8a3ec035700373936c745a86e2611b9ecb8cea",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/gke-gmp-telemetry-hygiene:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-gke-gmp-telemetry-hygiene-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:eb3d1f4e0d58c4777872c8075580804f5802c5945fa6f9ce820b80f8b98ed40c"
+    },
+    {
+      "id": "playbooks/gke-gpu-workload-triage",
+      "name": "gke-gpu-workload-triage",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "GKE GPU and AI Inference Workload Triage",
+      "description": "Read-only triage for stuck or failing GKE GPU and TPU inference pods, diagnosing accelerator taint mismatches, nvidia.com/gpu quota exhaustion, driver DaemonSet health, and CUDA OOM crashes with zero cluster mutations.",
+      "tags": [
+        "gke",
+        "gcp",
+        "gpu",
+        "ai",
+        "inference",
+        "triage",
+        "observe"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/gke-gpu-workload-triage",
+      "digest": "sha256:3f8c9a4ac0945f8718ffd8d3acdd7d3168128ac39dc25a6cdd0e287eca0252c9",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/gke-gpu-workload-triage:2",
+      "safety": {
+        "ceiling": "Auto",
+        "defaultTrust": "Observe",
+        "rollbackStrategy": "read-only",
+        "actions": [
+          {
+            "name": "post-brief",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ]
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:2681237acf08998919cb378993ed9ca5e015674d7da7dada59579dc7ae263705"
+    },
+    {
+      "id": "playbooks/gke-sandbox-binauth-audit",
+      "name": "gke-sandbox-binauth-audit",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "GKE Sandbox gVisor and Binary Authorization Hardener",
+      "description": "Audits internet-facing and untrusted GKE workloads for missing gVisor runtimeClassName, non-root readOnlyRootFilesystem securityContext, and mutable image tags that violate Binary Authorization, opening small HITL GitOps pull requests.",
+      "tags": [
+        "gke",
+        "gvisor",
+        "sandbox",
+        "binary-authorization",
+        "security",
+        "containers"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/gke-sandbox-binauth-audit",
+      "digest": "sha256:93f1152c2c357412db421873c009bc9dfbd22bb62b47a0a9cb79e2b2894d7836",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/gke-sandbox-binauth-audit:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-gke-sandbox-binauth-audit-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:d3dfa09093377db1d34ac83ba2660a26784fb28f3a8103f31c4127b66df9d354"
+    },
+    {
+      "id": "playbooks/gke-spot-resilience",
+      "name": "gke-spot-resilience",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "GKE Spot Workload Resilience Hardener",
+      "description": "Audits workloads scheduled on GKE Spot VMs (cloud.google.com/gke-spot) for missing PodDisruptionBudgets, topologySpreadConstraints, graceful termination windows, and preStop hooks, opening small HITL GitOps pull requests.",
+      "tags": [
+        "gke",
+        "gcp",
+        "spot",
+        "reliability",
+        "pdb",
+        "availability"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/gke-spot-resilience",
+      "digest": "sha256:d58bfe9548475ff46256ffe26be1c06ab645fee63193777296e9ed4cbbf7ac98",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/gke-spot-resilience:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-gke-spot-resilience-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:a3f043fa72a4be1ee29159a79425005821c2d0f1ed2f2eedbc4923b2017c43f9"
+    },
+    {
+      "id": "playbooks/gke-upgrade-readiness",
+      "name": "gke-upgrade-readiness",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "GKE Release Channel Upgrade Readiness Auditor",
+      "description": "Read-only audit of GKE clusters ahead of minor Kubernetes upgrades, flagging blocking PodDisruptionBudgets, deprecated APIs, fragile admission webhooks, and Gateway or Ingress version skew without mutating state.",
+      "tags": [
+        "gke",
+        "gcp",
+        "upgrade",
+        "readiness",
+        "deprecations",
+        "pdb",
+        "observe"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/gke-upgrade-readiness",
+      "digest": "sha256:ae474589a490173a534041f5cb8bc21c0c7a6436737023c82b50d3eb769f5166",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/gke-upgrade-readiness:2",
+      "safety": {
+        "ceiling": "Auto",
+        "defaultTrust": "Observe",
+        "rollbackStrategy": "read-only",
+        "actions": [
+          {
+            "name": "post-brief",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ]
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:af629a11d9bce4a6187c10fa319a2384bd13507264c681bdd8b96df4e3fd5690"
+    },
+    {
+      "id": "playbooks/gke-workload-identity-audit",
+      "name": "gke-workload-identity-audit",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "GKE Workload Identity Federation Migrator",
+      "description": "Audits GKE ServiceAccounts and workloads for missing iam.gke.io/gcp-service-account annotations or unnecessary automountServiceAccountToken mounts, opening small HITL GitOps pull requests to enforce least-privilege Workload Identity Federation.",
+      "tags": [
+        "gke",
+        "gcp",
+        "workload-identity",
+        "iam",
+        "security",
+        "gitops"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/gke-workload-identity-audit",
+      "digest": "sha256:3c4779d7a787ad31669aae90e47cef6f3ea50be887dde6e8dedb167eb3427c4d",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "security"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/gke-workload-identity-audit:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-gke-workload-identity-audit-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "security"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:17b271f0e03e8d9666cc58c5de6da0e61b8b20b3fb87e4b1a011ae8496d053cb"
+    },
+    {
       "id": "playbooks/hubble-drop-triage",
       "name": "hubble-drop-triage",
       "category": "playbooks",
@@ -1019,6 +2149,78 @@
         "regression_bad_diff"
       ],
       "fixturesDigest": "sha256:589537acf90059cfbd19fa0a204241aea8c8abb8056fd9ce526c2794ee88a417"
+    },
+    {
+      "id": "playbooks/ingress-to-gateway-migrator",
+      "name": "ingress-to-gateway-migrator",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Ingress to Kubernetes Gateway API Migrator",
+      "description": "Migrates legacy networking.k8s.io/v1 Ingress manifests to standard Kubernetes Gateway API HTTPRoute manifests one service at a time in small HITL GitOps pull requests.",
+      "tags": [
+        "gateway-api",
+        "ingress",
+        "gke",
+        "envoy-gateway",
+        "networking",
+        "migration"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/ingress-to-gateway-migrator",
+      "digest": "sha256:391cf54b1a2cdc61b88345fd8d793030d6c8e4462756a9aa1aacde751fbc7b3e",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "gitops-flate"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/ingress-to-gateway-migrator:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-ingress-to-gateway-migrator-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "gitops"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:839cb99057eb0de348cdf51db51804d83456ab46464d299510f984d2a718994a"
     },
     {
       "id": "playbooks/oomkill-rightsizer",
@@ -1429,6 +2631,130 @@
       "tier": "verified",
       "path": "signatures/flux-argocd-sync",
       "digest": "sha256:f6db86750bdc6935146b0f2452c7ef4d2ae125c8d7e81aae34f187b780ad6fd3",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "loki",
+        "victorialogs"
+      ]
+    },
+    {
+      "id": "signatures/gke-autopilot-eviction",
+      "name": "gke-autopilot-eviction",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "GKE Autopilot Eviction and Resource Ratio Failures",
+      "description": "Matches GKE Autopilot pod eviction events, ephemeral storage exhaustion, Spot preemption notices, and Autopilot CPU-to-memory ratio rejection messages.",
+      "tags": [
+        "gke",
+        "autopilot",
+        "eviction",
+        "spot",
+        "resources"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/gke-autopilot-eviction",
+      "digest": "sha256:946fec3686ad463442dcdf03eafe2edfe74fc9c291d4efbe2fcf9d6b01bff553",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "prometheus"
+      ]
+    },
+    {
+      "id": "signatures/gke-config-connector-drift",
+      "name": "gke-config-connector-drift",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "GKE Config Connector Reconciliation Failures",
+      "description": "Matches GKE Config Connector (cnrm.cloud.google.com) UpdateFailed, DependencyNotFound, and IAM permission errors on managed GCP infrastructure resources.",
+      "tags": [
+        "gke",
+        "config-connector",
+        "cnrm",
+        "gcp",
+        "drift"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/gke-config-connector-drift",
+      "digest": "sha256:7d937dec37d005f3882cf3404e87c6528374cd499c889182432be77273a245c6",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "loki"
+      ]
+    },
+    {
+      "id": "signatures/gke-gateway-backend-5xx",
+      "name": "gke-gateway-backend-5xx",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "GKE Gateway API and Cloud Load Balancer 5xx Failures",
+      "description": "Matches GKE Gateway API backend health check failures, NEG attachment errors, Cloud Armor blocks, and 502/503/504 backend timeout surges.",
+      "tags": [
+        "gke",
+        "gateway-api",
+        "cloud-armor",
+        "load-balancer",
+        "networking"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/gke-gateway-backend-5xx",
+      "digest": "sha256:d089a7b7ff3e4cae94bcaea0868db2da180953e67de60bbabf7c64130e610d22",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "prometheus"
+      ]
+    },
+    {
+      "id": "signatures/gke-workload-identity-failure",
+      "name": "gke-workload-identity-failure",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "GKE Workload Identity Federation Token Errors",
+      "description": "Matches GKE Metadata Server token exchange errors, missing iam.gke.io/gcp-service-account annotations, and IAM workloadIdentityUser binding mismatches.",
+      "tags": [
+        "gke",
+        "workload-identity",
+        "iam",
+        "security"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/gke-workload-identity-failure",
+      "digest": "sha256:6972da34a3a7f617ae4f312d9a8d14279421f6910e85fbd79c832bbb2f4cd8a8",
       "files": [
         "README.md",
         "pack.yaml",

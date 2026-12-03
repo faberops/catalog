@@ -1,0 +1,113 @@
+name: gke-cloudsql-secret-hygiene-positive
+description: A Deployment still runs Cloud SQL Proxy v1 as a regular container, so the Playbook opens a validated HITL PR
+  migrating to v2 native sidecar
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: ledger-api
+      namespace: payments
+    spec:
+      replicas: 2
+    status:
+      readyReplicas: 2
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a1b2c3d400000501
+  files:
+    kubernetes/apps/payments/ledger-api/deployment.yaml: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: ledger-api
+        namespace: payments
+      spec:
+        replicas: 2
+        selector:
+          matchLabels: {app: ledger-api}
+        template:
+          metadata:
+            labels: {app: ledger-api}
+          spec:
+            containers:
+              - name: api
+                image: europe-docker.pkg.dev/demo/apps/ledger:1.4.0
+              - name: cloud-sql-proxy
+                image: gcr.io/cloudsql-docker/gce-proxy:1.33.14
+                command: ["/cloud_sql_proxy", "-instances=demo:europe-central2:ledger=tcp:5432"]
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: deployments
+      namespace: payments
+- usage:
+    inputTokens: 2200
+    cachedTokens: 1100
+    outputTokens: 230
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/payments/ledger-api/deployment.yaml
+      content: |
+        apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: ledger-api
+          namespace: payments
+        spec:
+          replicas: 2
+          selector:
+            matchLabels: {app: ledger-api}
+          template:
+            metadata:
+              labels: {app: ledger-api}
+            spec:
+              initContainers:
+                - name: cloud-sql-proxy
+                  image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.14.2
+                  restartPolicy: Always
+                  args:
+                    - "--structured-logs"
+                    - "--auto-iam-authn"
+                    - "--port=5432"
+                    - "demo:europe-central2:ledger"
+                  securityContext:
+                    runAsNonRoot: true
+                    allowPrivilegeEscalation: false
+              containers:
+                - name: api
+                  image: europe-docker.pkg.dev/demo/apps/ledger:1.4.0
+- usage:
+    inputTokens: 2400
+    cachedTokens: 1200
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'security(gke): upgrade payments/ledger-api to Cloud SQL Auth Proxy v2 sidecar'
+      summary: Migrated payments/ledger-api from deprecated gce-proxy v1 to Cloud SQL Auth Proxy v2 native sidecar with auto
+        IAM authentication.
+      changedFiles:
+      - kubernetes/apps/payments/ledger-api/deployment.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-gke-cloudsql-secret-hygiene-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

@@ -1,0 +1,47 @@
+name: gke-gpu-workload-triage-negative-noop
+description: The GPU pod has already recovered to Running and Ready, so the Playbook returns noop
+triggerSource: kubernetes
+input:
+  namespace: ai
+  pod: vllm-serve-0
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: Pod
+    metadata:
+      name: vllm-serve-0
+      namespace: ai
+    status:
+      phase: Running
+      conditions:
+      - type: Ready
+        status: 'True'
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: pods
+      namespace: ai
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: Pod ai/vllm-serve-0 is Running and Ready with no active GPU scheduling or runtime errors.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

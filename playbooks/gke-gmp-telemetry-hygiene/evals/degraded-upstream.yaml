@@ -1,0 +1,50 @@
+name: gke-gmp-telemetry-hygiene-degraded-upstream
+description: PodMonitoring ConfigurationCreateSuccess is False, so the Playbook notifies owners instead of tuning a broken
+  resource
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: monitoring.googleapis.com/v1
+    kind: PodMonitoring
+    metadata:
+      name: catalog-metrics
+      namespace: apps
+    status:
+      conditions:
+      - type: ConfigurationCreateSuccess
+        status: 'False'
+        message: invalid relabeling rule
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: monitoring.googleapis.com
+      version: v1
+      resource: podmonitorings
+      namespace: apps
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: PodMonitoring apps/catalog-metrics failed GMP config generation due to invalid relabeling rule
+      summary: Notified owners to fix invalid relabeling config on apps/catalog-metrics before tuning intervals.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

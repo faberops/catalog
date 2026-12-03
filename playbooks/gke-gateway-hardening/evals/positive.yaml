@@ -1,0 +1,93 @@
+name: gke-gateway-hardening-positive
+description: An external GKE Gateway lacks a GCPGatewayPolicy SSL policy and its backend lacks Cloud Armor, so the Playbook
+  opens a validated HITL PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: gateway.networking.k8s.io/v1
+    kind: Gateway
+    metadata:
+      name: external-https
+      namespace: edge
+    status:
+      conditions:
+      - type: Programmed
+        status: 'True'
+        reason: Programmed
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a1b2c3d400000201
+  files:
+    kubernetes/apps/edge/gateway/gcpbackendpolicy.yaml: |
+      apiVersion: networking.gke.io/v1
+      kind: GCPBackendPolicy
+      metadata:
+        name: api-backend-policy
+        namespace: edge
+      spec:
+        default:
+          timeoutSec: 30
+        targetRef:
+          group: ""
+          kind: Service
+          name: api-svc
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: gateway.networking.k8s.io
+      version: v1
+      resource: gateways
+      namespace: edge
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 190
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/edge/gateway/gcpbackendpolicy.yaml
+      content: |
+        apiVersion: networking.gke.io/v1
+        kind: GCPBackendPolicy
+        metadata:
+          name: api-backend-policy
+          namespace: edge
+        spec:
+          default:
+            timeoutSec: 30
+            securityPolicy: prod-edge-armor
+            connectionDraining:
+              drainingTimeoutSec: 30
+          targetRef:
+            group: ""
+            kind: Service
+            name: api-svc
+- usage:
+    inputTokens: 2200
+    cachedTokens: 1100
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'security(gke): attach Cloud Armor and connection draining to api-svc'
+      summary: Attached Cloud Armor policy prod-edge-armor and 30s connection draining to edge/api-backend-policy.
+      changedFiles:
+      - kubernetes/apps/edge/gateway/gcpbackendpolicy.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-gke-gateway-hardening-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

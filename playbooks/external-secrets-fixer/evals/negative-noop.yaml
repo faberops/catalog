@@ -1,0 +1,47 @@
+name: external-secrets-fixer-negative-noop
+description: The ExternalSecret already reports Ready True SecretSynced, so the Playbook returns noop
+triggerSource: kubernetes
+input:
+  namespace: apps
+  name: stripe-webhook
+mockK8s:
+  objects:
+  - apiVersion: external-secrets.io/v1beta1
+    kind: ExternalSecret
+    metadata:
+      name: stripe-webhook
+      namespace: apps
+    status:
+      conditions:
+      - type: Ready
+        status: 'True'
+        reason: SecretSynced
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: external-secrets.io
+      version: v1beta1
+      resource: externalsecrets
+      namespace: apps
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: ExternalSecret apps/stripe-webhook is already Ready and SecretSynced.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

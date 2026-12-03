@@ -1,0 +1,46 @@
+name: gke-gmp-telemetry-hygiene-negative-noop
+description: All GMP PodMonitoring manifests already enforce 30s intervals and sample limits, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: monitoring.googleapis.com/v1
+    kind: PodMonitoring
+    metadata:
+      name: catalog-metrics
+      namespace: apps
+    status:
+      conditions:
+      - type: ConfigurationCreateSuccess
+        status: 'True'
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: monitoring.googleapis.com
+      version: v1
+      resource: podmonitorings
+      namespace: apps
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All scanned GKE Managed Prometheus PodMonitoring resources already enforce balanced scrape intervals and sample
+        limits.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

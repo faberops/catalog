@@ -1,0 +1,39 @@
+name: gke-sandbox-binauth-audit-degraded-upstream
+description: The cluster has no gvisor RuntimeClass registered, so the Playbook notifies operators instead of scheduling unschedulable
+  pods
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects: []
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: node.k8s.io
+      version: v1
+      resource: runtimeclasses
+- usage:
+    inputTokens: 1300
+    cachedTokens: 650
+    outputTokens: 100
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: RuntimeClass gvisor is not registered in this GKE cluster
+      summary: Deferred gVisor sandbox migration because no gvisor RuntimeClass or sandbox node pool exists yet.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

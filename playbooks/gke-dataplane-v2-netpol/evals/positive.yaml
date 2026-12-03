@@ -1,0 +1,90 @@
+name: gke-dataplane-v2-netpol-positive
+description: Namespace payments has no default-deny NetworkPolicy, so the Playbook opens a validated HITL PR adding default-deny
+  with explicit kube-dns egress
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: Pod
+    metadata:
+      name: payments-api-0
+      namespace: payments
+      labels:
+        app: payments-api
+    status:
+      phase: Running
+      conditions:
+      - type: Ready
+        status: 'True'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a1b2c3d400000301
+  files:
+    kubernetes/apps/payments/kustomization.yaml: |
+      apiVersion: kustomize.config.k8s.io/v1beta1
+      kind: Kustomization
+      resources:
+        - deployment.yaml
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: networking.k8s.io
+      version: v1
+      resource: networkpolicies
+      namespace: payments
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/payments/networkpolicy.yaml
+      content: |
+        apiVersion: networking.k8s.io/v1
+        kind: NetworkPolicy
+        metadata:
+          name: default-deny-with-dns
+          namespace: payments
+        spec:
+          podSelector: {}
+          policyTypes: [Ingress, Egress]
+          egress:
+            - to:
+                - namespaceSelector:
+                    matchLabels:
+                      kubernetes.io/metadata.name: kube-system
+              ports:
+                - protocol: UDP
+                  port: 53
+                - protocol: TCP
+                  port: 53
+- usage:
+    inputTokens: 2200
+    cachedTokens: 1100
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'security(gke): add default-deny NetworkPolicy with DNS egress to payments'
+      summary: Added default-deny-with-dns NetworkPolicy for namespace payments on GKE Dataplane V2.
+      changedFiles:
+      - kubernetes/apps/payments/networkpolicy.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-gke-dataplane-v2-netpol-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

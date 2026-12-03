@@ -1,0 +1,94 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: gke-upgrade-readiness
+  category: playbooks
+  version: 2.0.0
+  title: GKE Release Channel Upgrade Readiness Auditor
+  description: Read-only audit of GKE clusters ahead of minor Kubernetes upgrades, flagging blocking PodDisruptionBudgets,
+    deprecated APIs, fragile admission webhooks, and Gateway or Ingress version skew without mutating state.
+  tags:
+  - gke
+  - gcp
+  - upgrade
+  - readiness
+  - deprecations
+  - pdb
+  - observe
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - slack
+  safety:
+    ceiling: Auto
+    defaultTrust: Observe
+    rollback:
+      strategy: read-only
+      description: This Playbook only reads cluster metadata and events to compile a GKE minor-version upgrade readiness brief.
+        It never reads Secret payloads and never mutates cluster or repository state.
+    actions:
+    - name: post-brief
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      k8sReadScopes:
+      - apiGroups:
+        - ''
+        resources:
+        - nodes
+        - pods
+        - events
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - apps
+        resources:
+        - deployments
+        - statefulsets
+        - daemonsets
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - policy
+        resources:
+        - poddisruptionbudgets
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - admissionregistration.k8s.io
+        resources:
+        - validatingwebhookconfigurations
+        - mutatingwebhookconfigurations
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - networking.k8s.io
+        resources:
+        - ingresses
+        verbs:
+        - get
+        - list
+  evals:
+  - kind: positive
+    file: evals/positive.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml

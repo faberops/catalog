@@ -1,0 +1,84 @@
+name: cnpg-postgres-hygiene-positive
+description: A CloudNativePG Cluster lacks enablePodMonitor and a ScheduledBackup, so the Playbook opens a validated HITL
+  PR enabling PodMonitor
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: postgresql.cnpg.io/v1
+    kind: Cluster
+    metadata:
+      name: app-pg
+      namespace: databases
+    status:
+      phase: Cluster in healthy state
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c1b2c3d400000401
+  files:
+    kubernetes/apps/databases/app-pg/cluster.yaml: |
+      apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      metadata:
+        name: app-pg
+        namespace: databases
+      spec:
+        instances: 3
+        storage:
+          size: 50Gi
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: postgresql.cnpg.io
+      version: v1
+      resource: clusters
+      namespace: databases
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 190
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/databases/app-pg/cluster.yaml
+      content: |
+        apiVersion: postgresql.cnpg.io/v1
+        kind: Cluster
+        metadata:
+          name: app-pg
+          namespace: databases
+        spec:
+          instances: 3
+          monitoring:
+            enablePodMonitor: true
+          storage:
+            size: 50Gi
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'reliability(cnpg): enable PodMonitor metrics on databases/app-pg'
+      summary: Enabled monitoring.enablePodMonitor on CloudNativePG Cluster databases/app-pg without touching storage or major
+        version settings.
+      changedFiles:
+      - kubernetes/apps/databases/app-pg/cluster.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-cnpg-postgres-hygiene-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

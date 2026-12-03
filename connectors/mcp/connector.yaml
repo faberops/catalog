@@ -1,0 +1,12 @@
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: mcp
+  namespace: faber
+  labels:
+    app.kubernetes.io/part-of: faber-catalog
+spec:
+  type: mcp
+  url: http://mcp-server.faber.svc.cluster.local:8080/mcp
+  capabilities:
+  - read

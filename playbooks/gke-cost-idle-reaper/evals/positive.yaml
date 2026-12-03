@@ -1,0 +1,100 @@
+name: gke-cost-idle-reaper-positive
+description: A staging HPA pins minReplicas to 10 despite idle load, so the Playbook opens a validated HITL PR lowering minReplicas
+  to 2 while keeping maxReplicas 15
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: storefront-api
+      namespace: staging
+    spec:
+      replicas: 10
+    status:
+      readyReplicas: 10
+  - apiVersion: autoscaling/v2
+    kind: HorizontalPodAutoscaler
+    metadata:
+      name: storefront-api
+      namespace: staging
+    spec:
+      minReplicas: 10
+      maxReplicas: 15
+    status:
+      currentReplicas: 10
+      desiredReplicas: 10
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: b1b2c3d400000601
+  files:
+    kubernetes/apps/staging/storefront/hpa.yaml: |
+      apiVersion: autoscaling/v2
+      kind: HorizontalPodAutoscaler
+      metadata:
+        name: storefront-api
+        namespace: staging
+      spec:
+        scaleTargetRef:
+          apiVersion: apps/v1
+          kind: Deployment
+          name: storefront-api
+        minReplicas: 10
+        maxReplicas: 15
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: autoscaling
+      version: v2
+      resource: horizontalpodautoscalers
+      namespace: staging
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 190
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/staging/storefront/hpa.yaml
+      content: |
+        apiVersion: autoscaling/v2
+        kind: HorizontalPodAutoscaler
+        metadata:
+          name: storefront-api
+          namespace: staging
+        spec:
+          scaleTargetRef:
+            apiVersion: apps/v1
+            kind: Deployment
+            name: storefront-api
+          minReplicas: 2
+          maxReplicas: 15
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'finops(gke): lower staging/storefront-api HPA minReplicas from 10 to 2'
+      summary: Lowered staging/storefront-api HPA minReplicas from 10 to 2 while preserving maxReplicas 15 for burst load.
+      changedFiles:
+      - kubernetes/apps/staging/storefront/hpa.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-gke-cost-idle-reaper-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

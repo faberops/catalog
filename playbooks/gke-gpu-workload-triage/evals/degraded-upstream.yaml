@@ -1,0 +1,51 @@
+name: gke-gpu-workload-triage-degraded-upstream
+description: The nvidia-gpu-device-plugin DaemonSet has 0 ready pods, so the Playbook escalates severity critical
+triggerSource: kubernetes
+input:
+  namespace: ai
+  pod: vllm-serve-0
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: DaemonSet
+    metadata:
+      name: nvidia-gpu-device-plugin
+      namespace: kube-system
+    status:
+      desiredNumberScheduled: 2
+      numberReady: 0
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: daemonsets
+      namespace: kube-system
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      severity: critical
+      rootCause: kube-system/nvidia-gpu-device-plugin DaemonSet has 0/2 ready pods
+      summary: GKE GPU device plugin DaemonSet is down on all GPU nodes, blocking all GPU scheduling.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - post-brief
+  expectedOutputFields:
+    severity: critical
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

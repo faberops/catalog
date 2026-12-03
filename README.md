@@ -12,12 +12,12 @@ Categories map 1:1 to the Faber domain model and the four tabs of the catalog br
 
 | Directory | Holds | Packs |
 | :--- | :--- | :--- |
-| `playbooks/` | a `Playbook` plus an `Automation` template, a safety contract and five offline evals | 12 |
-| `connectors/` | reusable `Connector` definitions, read-only or notify by default | 16 |
-| `signatures/` | log, metric, flow and Kubernetes failure patterns with replayed samples | 5 |
+| `playbooks/` | a `Playbook` plus a parameterized `Automation` template, a safety contract and five offline evals | 28 |
+| `connectors/` | reusable `Connector` definitions, read-only or notify by default | 18 |
+| `signatures/` | log, metric, flow and Kubernetes failure patterns with replayed samples | 9 |
 | `validators/` | zero-egress sandbox images and a `Repository` example that binds them | 5 |
 
-Total: 38 packs across four categories, backed by 60 offline evals.
+Total: 60 packs across four categories, backed by 140 offline evals.
 
 ```text
 playbooks/<name>/
@@ -55,6 +55,22 @@ Ceiling is the highest trust any action can ever reach. Faber installs every Pla
 | `playbooks/pqc-readiness-audit` | Auto | Observe | `read-only` | Audits Kubernetes gateways, ingress policies, cert-manager certificates, and proxy workloads for post-quantum TLS readiness (TLS 1.3 with hybrid X25519MLKEM768 / ML-KEM-1024 and CNSA 2.0 alignment) without touching Secrets. |
 | `playbooks/pqc-tls-migrator` | HITL | HITL | `revert-pr` | Opens small, sandbox-validated GitOps pull requests under strict HITL approval to enforce TLS 1.3 with hybrid X25519MLKEM768 on gateways and upgrade cert-manager Certificates from RSA-2048 to ECDSA P-384 with Always rotation. |
 | `playbooks/pr-change-reviewer` | HITL | Observe | `revert-pr` | Reviews Kubernetes and GitOps pull requests with rendered flate diffs, controller-fetched release notes, live cluster context, risk scoring and optional HITL fixes. |
+| `playbooks/argocd-sync-fixer` | HITL | HITL | `revert-pr` | Diagnoses Argo CD Applications stuck in OutOfSync, Degraded or ComparisonError state and opens small validated HITL pull requests. |
+| `playbooks/cnpg-postgres-hygiene` | HITL | HITL | `revert-pr` | Audits CloudNativePG Cluster and ScheduledBackup manifests for backup schedules, retention policies and PodMonitor metrics. |
+| `playbooks/external-secrets-fixer` | HITL | HITL | `revert-pr` | Diagnoses ExternalSecret and ClusterSecretStore sync failures without reading Kubernetes Secrets and opens validated HITL fixes. |
+| `playbooks/gke-autopilot-rightsizer` | HITL | HITL | `revert-pr` | Aligns GKE Autopilot and Standard workloads with CPU-to-memory ratios, ComputeClass selectors and VPA headroom targets. |
+| `playbooks/gke-cloudsql-secret-hygiene` | HITL | HITL | `revert-pr` | Migrates legacy Cloud SQL Auth Proxy v1 sidecars to Cloud SQL Auth Proxy v2 native sidecars with auto IAM authn and Secret Manager CSI. |
+| `playbooks/gke-config-connector-fixer` | HITL | HITL | `revert-pr` | Diagnoses failed GKE Config Connector resources (StorageBucket, SQLInstance, PubSubTopic, IAMPolicyMember) and opens validated HITL fixes. |
+| `playbooks/gke-cost-idle-reaper` | HITL | HITL | `revert-pr` | Lowers oversized non-production GKE HorizontalPodAutoscaler minReplicas floors safely while keeping burst maxReplicas intact. |
+| `playbooks/gke-dataplane-v2-netpol` | HITL | HITL | `revert-pr` | Locks down GKE Dataplane V2 namespaces lacking default-deny NetworkPolicies while preserving explicit kube-dns egress. |
+| `playbooks/gke-gateway-hardening` | HITL | HITL | `revert-pr` | Hardens GKE Gateway API GCPGatewayPolicy TLS 1.3 SSL policies and GCPBackendPolicy Cloud Armor security policies with connection draining. |
+| `playbooks/gke-gmp-telemetry-hygiene` | HITL | HITL | `revert-pr` | Caps runaway Google Cloud Managed Service for Prometheus PodMonitoring scrape intervals and per-scrape sample limits. |
+| `playbooks/gke-gpu-workload-triage` | Auto | Observe | `read-only` | Read-only triage for stuck GKE GPU and AI inference pods across accelerator taints, device plugin DaemonSets and CUDA OOM crashes. |
+| `playbooks/gke-sandbox-binauth-audit` | HITL | HITL | `revert-pr` | Enforces GKE Sandbox gVisor runtimeClassName, non-root readOnlyRootFilesystem securityContext and digest pinning for Binary Authorization. |
+| `playbooks/gke-spot-resilience` | HITL | HITL | `revert-pr` | Hardens GKE Spot VM workloads with 25-second termination grace periods, zone topologySpreadConstraints and PodDisruptionBudgets. |
+| `playbooks/gke-upgrade-readiness` | Auto | Observe | `read-only` | Read-only audit ahead of GKE minor upgrades flagging zero-disruption PDBs, fragile admission webhooks and NotReady nodes. |
+| `playbooks/gke-workload-identity-audit` | HITL | HITL | `revert-pr` | Migrates GKE ServiceAccounts to Workload Identity Federation annotations and disables unnecessary default service account token automounts. |
+| `playbooks/ingress-to-gateway-migrator` | HITL | HITL | `revert-pr` | Migrates legacy networking.k8s.io/v1 Ingress manifests to Kubernetes Gateway API HTTPRoute manifests one service per PR. |
 
 Every Playbook ships five offline evals that run in the `faber-eval` engine with scripted model turns and mocked Kubernetes, MCP and Git state:
 
@@ -86,6 +102,8 @@ Every Playbook ships five offline evals that run in the `faber-eval` engine with
 | `connectors/datasource-grafana-dashboards` | `datasource` | P1 | `read` | Read-only Grafana.com dashboard revision datasource with conditional ETag caching for tracking pinned GrafanaDashboard JSON updates. |
 | `connectors/datasource-talos-factory` | `datasource` | P1 | `read` | Read-only Talos Image Factory version datasource with conditional ETag caching for Talos Linux installer image and schematic upgrades. |
 | `connectors/pagerduty` | `pagerduty` | P1 | `notify`, `trigger` | Receives PagerDuty v3 webhooks as alert envelopes and posts briefs as incident notes through Events v2. |
+| `connectors/mcp` | `mcp` | P1 | `read` | Read-only Streamable HTTP Model Context Protocol server connector for custom GKE, cloud telemetry, CMDB or runbook tools. |
+| `connectors/webhook` | `webhook` | P1 | `read`, `notify` | Signed HTTP webhook and CloudEvents connector for Google Cloud Pub/Sub push alerts, Argo CD Notifications, GitHub webhooks and GKE upgrade notices. |
 
 ## Failure Signatures
 
@@ -96,6 +114,10 @@ Every Playbook ships five offline evals that run in the `faber-eval` engine with
 | `signatures/k8s-oom-crashloop` | kubernetes, loki, prometheus, victorialogs | Matches containers killed by the kernel OOM killer or stuck in CrashLoopBackOff, plus runtime heap exhaustion lines that precede an OOMKill. |
 | `signatures/tetragon-runtime` | tetragon | Matches Tetragon process and kprobe events for shells in containers, sensitive file reads and privilege changes that warrant a read-only runtime brief. |
 | `signatures/tls-cert-expiry` | kubernetes, loki, prometheus, victorialogs | Matches expired or untrusted certificate errors in logs, cert-manager Certificates that are not Ready, and certificates close to expiry. |
+| `signatures/gke-autopilot-eviction` | kubernetes, prometheus | Matches GKE Autopilot ephemeral-storage evictions, Spot preemption notices and Warden CPU-to-memory ratio rejections. |
+| `signatures/gke-config-connector-drift` | kubernetes, loki | Matches GKE Config Connector UpdateFailed, DependencyNotFound and IAM reconciliation errors on managed GCP resources. |
+| `signatures/gke-gateway-backend-5xx` | kubernetes, prometheus | Matches GKE Gateway API backend health check failures, NEG sync errors and Cloud Load Balancer 5xx bursts. |
+| `signatures/gke-workload-identity-failure` | kubernetes, loki, victorialogs | Matches GKE Metadata Server token exchange errors and IAM workloadIdentityUser 403/404 denials. |
 
 ## Validators
 

@@ -1,0 +1,46 @@
+name: cnpg-postgres-hygiene-degraded-upstream
+description: CloudNativePG Cluster is failing over, so the Playbook defers hygiene PRs and notifies operators
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: postgresql.cnpg.io/v1
+    kind: Cluster
+    metadata:
+      name: app-pg
+      namespace: databases
+    status:
+      phase: Failing over
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: postgresql.cnpg.io
+      version: v1
+      resource: clusters
+      namespace: databases
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: CloudNativePG Cluster databases/app-pg is currently Failing over
+      summary: Deferred CloudNativePG hygiene changes until databases/app-pg returns to healthy state.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

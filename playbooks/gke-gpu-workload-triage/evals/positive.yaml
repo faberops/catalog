@@ -1,0 +1,61 @@
+name: gke-gpu-workload-triage-positive
+description: An inference pod is Pending because it lacks the nvidia.com/gpu toleration for GKE GPU nodes, so the Playbook
+  posts an actionable triage brief
+triggerSource: kubernetes
+input:
+  namespace: ai
+  pod: vllm-serve-0
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: Pod
+    metadata:
+      name: vllm-serve-0
+      namespace: ai
+    status:
+      phase: Pending
+      conditions:
+      - type: PodScheduled
+        status: 'False'
+        reason: Unschedulable
+        message: '0/2 nodes are available: 2 node(s) had untolerated taint {nvidia.com/gpu: present}.'
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: pods
+      namespace: ai
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 150
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      severity: warning
+      rootCause: Pod ai/vllm-serve-0 is Unschedulable because it lacks the nvidia.com/gpu=present NoSchedule toleration
+      summary: GPU inference pod ai/vllm-serve-0 cannot schedule onto GKE GPU nodes due to missing nvidia.com/gpu toleration.
+      findings:
+      - PodScheduled=False Unschedulable due to untolerated taint nvidia.com/gpu=present
+      recommendedFix: Add toleration key=nvidia.com/gpu operator=Exists effect=NoSchedule to the vllm-serve Deployment template.
+      evidence:
+      - Pod ai/vllm-serve-0 Unschedulable taint nvidia.com/gpu:present
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - post-brief
+  expectedOutputFields:
+    severity: warning
+  maxSteps: 4
+  maxCostUsd: 0.05
+playbookPath: ../playbook.yaml
+evalKind: positive

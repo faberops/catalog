@@ -1,0 +1,27 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: mcp
+  category: connectors
+  version: 2.0.0
+  title: Model Context Protocol (MCP) Streamable HTTP Connector
+  description: Read-only Streamable HTTP Model Context Protocol (MCP) server connector for exposing custom GKE, cloud telemetry,
+    CMDB, or runbook tools to Faber playbooks.
+  tags:
+  - mcp
+  - tools
+  - gke
+  - observability
+  - extensibility
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - connector.yaml
+  connector:
+    type: mcp
+    priority: P1
+    capabilities:
+    - read

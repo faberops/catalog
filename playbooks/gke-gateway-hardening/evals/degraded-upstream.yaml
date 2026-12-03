@@ -1,0 +1,50 @@
+name: gke-gateway-hardening-degraded-upstream
+description: The target GKE Gateway has Programmed False, so the Playbook notifies operators without opening a blind PR
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: gateway.networking.k8s.io/v1
+    kind: Gateway
+    metadata:
+      name: external-https
+      namespace: edge
+    status:
+      conditions:
+      - type: Programmed
+        status: 'False'
+        reason: SyncError
+        message: GCLB backend sync failed
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: gateway.networking.k8s.io
+      version: v1
+      resource: gateways
+      namespace: edge
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: Gateway edge/external-https has Programmed=False due to GCLB backend sync error
+      summary: Deferred Gateway hardening until edge/external-https returns to Programmed=True.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

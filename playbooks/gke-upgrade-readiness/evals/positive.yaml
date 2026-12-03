@@ -1,0 +1,59 @@
+name: gke-upgrade-readiness-positive
+description: A PodDisruptionBudget has disruptionsAllowed 0 blocking GKE node pool drain, so the Playbook posts a prioritized
+  readiness brief
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: policy/v1
+    kind: PodDisruptionBudget
+    metadata:
+      name: redis-pdb
+      namespace: cache
+    spec:
+      minAvailable: 1
+    status:
+      currentHealthy: 1
+      desiredHealthy: 1
+      disruptionsAllowed: 0
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: policy
+      version: v1
+      resource: poddisruptionbudgets
+      namespace: cache
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 150
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      severity: warning
+      summary: Found 1 GKE upgrade drain blocker in namespace cache.
+      findings:
+      - PodDisruptionBudget cache/redis-pdb has disruptionsAllowed=0 (currentHealthy=1, minAvailable=1), which will stall
+        GKE node surge drain
+      recommendedFix: Scale cache/redis to at least 2 replicas or adjust minAvailable before starting the GKE node pool upgrade.
+      evidence:
+      - PDB cache/redis-pdb disruptionsAllowed=0
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - post-brief
+  expectedOutputFields:
+    severity: warning
+  maxSteps: 4
+  maxCostUsd: 0.05
+playbookPath: ../playbook.yaml
+evalKind: positive

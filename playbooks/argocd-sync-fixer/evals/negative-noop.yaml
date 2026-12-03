@@ -1,0 +1,47 @@
+name: argocd-sync-fixer-negative-noop
+description: The Argo CD Application is already Synced and Healthy, so the Playbook returns noop
+triggerSource: kubernetes
+input:
+  namespace: argocd
+  application: orders
+mockK8s:
+  objects:
+  - apiVersion: argoproj.io/v1alpha1
+    kind: Application
+    metadata:
+      name: orders
+      namespace: argocd
+    status:
+      health:
+        status: Healthy
+      sync:
+        status: Synced
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: argoproj.io
+      version: v1alpha1
+      resource: applications
+      namespace: argocd
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: Argo CD Application argocd/orders is already Synced and Healthy.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

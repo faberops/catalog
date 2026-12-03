@@ -1,0 +1,47 @@
+name: gke-upgrade-readiness-negative-noop
+description: All PodDisruptionBudgets allow at least 1 disruption and no blockers exist, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: policy/v1
+    kind: PodDisruptionBudget
+    metadata:
+      name: redis-pdb
+      namespace: cache
+    spec:
+      minAvailable: 1
+    status:
+      currentHealthy: 3
+      desiredHealthy: 1
+      disruptionsAllowed: 2
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: policy
+      version: v1
+      resource: poddisruptionbudgets
+      namespace: cache
+- usage:
+    inputTokens: 1200
+    cachedTokens: 600
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: No GKE upgrade readiness blockers detected across PodDisruptionBudgets, webhooks, or nodes.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

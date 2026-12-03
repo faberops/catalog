@@ -1,0 +1,48 @@
+name: external-secrets-fixer-degraded-upstream
+description: The ClusterSecretStore itself is unreachable, so the Playbook notifies operators without opening a manifest PR
+triggerSource: kubernetes
+input:
+  namespace: apps
+  name: stripe-webhook
+mockK8s:
+  objects:
+  - apiVersion: external-secrets.io/v1beta1
+    kind: ClusterSecretStore
+    metadata:
+      name: gcp-secret-manager
+    status:
+      conditions:
+      - type: Ready
+        status: 'False'
+        message: provider auth failed
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: external-secrets.io
+      version: v1beta1
+      resource: clustersecretstores
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: ClusterSecretStore gcp-secret-manager is Ready=False due to provider auth failure
+      summary: Deferred ExternalSecret fix until ClusterSecretStore gcp-secret-manager authentication is restored.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

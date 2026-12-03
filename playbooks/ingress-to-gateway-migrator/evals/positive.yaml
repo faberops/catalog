@@ -1,0 +1,100 @@
+name: ingress-to-gateway-migrator-positive
+description: An app still uses a legacy Ingress while the target Gateway is Programmed True, so the Playbook opens a validated
+  HITL PR adding an HTTPRoute
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: gateway.networking.k8s.io/v1
+    kind: Gateway
+    metadata:
+      name: external-https
+      namespace: edge
+    status:
+      conditions:
+      - type: Programmed
+        status: 'True'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c1b2c3d400000301
+  files:
+    kubernetes/apps/docs/ingress.yaml: |
+      apiVersion: networking.k8s.io/v1
+      kind: Ingress
+      metadata:
+        name: docs
+        namespace: apps
+      spec:
+        rules:
+          - host: docs.example.com
+            http:
+              paths:
+                - path: /
+                  pathType: Prefix
+                  backend:
+                    service:
+                      name: docs
+                      port: {number: 80}
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: gateway.networking.k8s.io
+      version: v1
+      resource: gateways
+      namespace: edge
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 200
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/docs/httproute.yaml
+      content: |
+        apiVersion: gateway.networking.k8s.io/v1
+        kind: HTTPRoute
+        metadata:
+          name: docs
+          namespace: apps
+        spec:
+          parentRefs:
+            - name: external-https
+              namespace: edge
+          hostnames:
+            - docs.example.com
+          rules:
+            - matches:
+                - path:
+                    type: PathPrefix
+                    value: /
+              backendRefs:
+                - name: docs
+                  port: 80
+- usage:
+    inputTokens: 2200
+    cachedTokens: 1100
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'feat(gateway): add Gateway API HTTPRoute for apps/docs'
+      summary: Added gateway.networking.k8s.io/v1 HTTPRoute for apps/docs referencing edge/external-https.
+      changedFiles:
+      - kubernetes/apps/docs/httproute.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-ingress-to-gateway-migrator-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive

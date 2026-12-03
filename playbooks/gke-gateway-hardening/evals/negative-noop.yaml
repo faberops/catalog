@@ -1,0 +1,66 @@
+name: gke-gateway-hardening-negative-noop
+description: All external GKE Gateways and backends already attach SSL policies and Cloud Armor, so the Playbook returns noop
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: gateway.networking.k8s.io/v1
+    kind: Gateway
+    metadata:
+      name: external-https
+      namespace: edge
+    status:
+      conditions:
+      - type: Programmed
+        status: 'True'
+        reason: Programmed
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a1b2c3d400000202
+  files:
+    kubernetes/apps/edge/gateway/gcpbackendpolicy.yaml: |
+      apiVersion: networking.gke.io/v1
+      kind: GCPBackendPolicy
+      metadata:
+        name: api-backend-policy
+        namespace: edge
+      spec:
+        default:
+          timeoutSec: 30
+          securityPolicy: prod-edge-armor
+          connectionDraining:
+            drainingTimeoutSec: 30
+        targetRef:
+          group: ""
+          kind: Service
+          name: api-svc
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 110
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: gateway.networking.k8s.io
+      version: v1
+      resource: gateways
+      namespace: edge
+- usage:
+    inputTokens: 1300
+    cachedTokens: 650
+    outputTokens: 90
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      summary: All scanned GKE Gateway and backend policies already enforce SSL policies, Cloud Armor, and connection draining.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop

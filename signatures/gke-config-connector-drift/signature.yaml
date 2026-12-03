@@ -1,0 +1,24 @@
+apiVersion: catalog.faberops.dev/v2
+kind: FailureSignature
+metadata:
+  name: gke-config-connector-drift
+spec:
+  description: Matches GKE Config Connector (cnrm.cloud.google.com) UpdateFailed, DependencyNotFound, and IAM permission errors
+    on managed GCP infrastructure resources.
+  sources:
+  - kubernetes
+  - loki
+  logPatterns:
+  - 'Update call failed: error applying desired state.*googleapi: Error (400|403|409|412)'
+  - DependencyNotFound:.*referenced .* not found
+  - cnrm\.cloud\.google\.com.*UpdateFailed
+  samples:
+    match:
+    - 'Update call failed: error applying desired state: googleapi: Error 403: Permission denied on resource'
+    - 'Warning DependencyNotFound: referenced SQLInstance prod-db not found'
+    - cnrm.cloud.google.com/v1beta1 StorageBucket status UpdateFailed
+    noMatch:
+    - 'UpToDate: The resource is up to date'
+    - Successfully reconciled ConfigConnectorContext in namespace platform
+  queries:
+    loki: '{namespace="cnrm-system"} |= "UpdateFailed" or |= "DependencyNotFound"'

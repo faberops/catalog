@@ -1,0 +1,51 @@
+name: gke-config-connector-fixer-degraded-upstream
+description: Config Connector fails with GCP controller IAM 403 permission denied, so the Playbook notifies operators instead
+  of opening a manifest PR
+triggerSource: cron
+input:
+  scope: periodic
+mockK8s:
+  objects:
+  - apiVersion: storage.cnrm.cloud.google.com/v1beta1
+    kind: StorageBucket
+    metadata:
+      name: analytics-archive
+      namespace: platform
+    status:
+      conditions:
+      - type: Ready
+        status: 'False'
+        reason: UpdateFailed
+        message: 'googleapi: Error 403: Caller does not have storage.buckets.update'
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: storage.cnrm.cloud.google.com
+      version: v1beta1
+      resource: storagebuckets
+      namespace: platform
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 110
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      rootCause: Config Connector controller GSA lacks storage.buckets.update IAM permission on GCP project
+      summary: Notified platform owners to grant storage.buckets.update to the CNRM GSA rather than editing manifests.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

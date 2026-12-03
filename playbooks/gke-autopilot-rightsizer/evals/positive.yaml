@@ -1,0 +1,115 @@
+name: gke-autopilot-rightsizer-positive
+description: A GKE Autopilot Deployment requests 100m CPU with 4Gi memory causing silent Autopilot CPU auto-bump, so the Playbook
+  opens a validated HITL PR aligning requests cleanly
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: checkout-api
+      namespace: apps
+    spec:
+      replicas: 2
+    status:
+      readyReplicas: 2
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: b1b2c3d400000101
+  files:
+    kubernetes/apps/checkout/deployment.yaml: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: checkout-api
+        namespace: apps
+      spec:
+        replicas: 2
+        selector:
+          matchLabels: {app: checkout-api}
+        template:
+          metadata:
+            labels: {app: checkout-api}
+          spec:
+            containers:
+              - name: api
+                image: europe-docker.pkg.dev/demo/apps/checkout:2.1.0
+                resources:
+                  requests:
+                    cpu: 100m
+                    memory: 4Gi
+                  limits:
+                    cpu: 100m
+                    memory: 4Gi
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 130
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: apps
+      version: v1
+      resource: deployments
+      namespace: apps
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 200
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/checkout/deployment.yaml
+      content: |
+        apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: checkout-api
+          namespace: apps
+        spec:
+          replicas: 2
+          selector:
+            matchLabels: {app: checkout-api}
+          template:
+            metadata:
+              labels: {app: checkout-api}
+            spec:
+              nodeSelector:
+                cloud.google.com/compute-class: Balanced
+              containers:
+                - name: api
+                  image: europe-docker.pkg.dev/demo/apps/checkout:2.1.0
+                  resources:
+                    requests:
+                      cpu: 500m
+                      memory: 2Gi
+                      ephemeral-storage: 512Mi
+                    limits:
+                      cpu: 500m
+                      memory: 2Gi
+                      ephemeral-storage: 512Mi
+- usage:
+    inputTokens: 2300
+    cachedTokens: 1150
+    outputTokens: 130
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      prTitle: 'perf(gke): align apps/checkout-api with Autopilot Balanced ratio'
+      summary: Aligned apps/checkout-api to 500m CPU, 2Gi memory, and Balanced ComputeClass to eliminate Autopilot ratio waste.
+      changedFiles:
+      - kubernetes/apps/checkout/deployment.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-gke-autopilot-rightsizer-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
+playbookPath: ../playbook.yaml
+evalKind: positive
