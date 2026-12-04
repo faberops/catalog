@@ -3,9 +3,9 @@ kind: CatalogPack
 metadata:
   name: gitops-dependency-upgrader
   category: playbooks
-  version: 2.2.2
+  version: 2.3.0
   title: GitOps Dependency Upgrader
-  description: Scans Kubernetes and GitOps repositories for dependency updates at zero LLM cost, applies soak and cluster pre-flight rules, migrates breaking chart or image updates in gVisor and opens verified HITL pull requests.
+  description: Scans Kubernetes and GitOps repositories for dependency updates at zero LLM cost, applies soak and cluster pre-flight rules, migrates breaking chart or image updates in gVisor, opens verified pull requests, and merges on authorized PR approval (HITL) or cross-vendor verification (AITL).
   tags:
     - upgrades
     - dependencies
@@ -32,16 +32,16 @@ spec:
     validators:
       - gitops-flate
   safety:
-    ceiling: HITL
+    ceiling: AITL
     defaultTrust: Observe
     rollback:
       strategy: revert-pr
       verificationWindow: 30m
-      description: Every upgrade lands as a validated pull request under HITL approval. If post-merge verification fails inside the window, Faber opens a revert pull request, quarantines the offending version and demotes trust back to HITL.
+      description: Every upgrade lands as a validated pull request and merges on authorized PR approval (HITL) or cross-vendor verification (AITL). If post-merge verification fails inside the window, Faber opens a revert pull request, quarantines the offending version and demotes trust back to HITL.
     actions:
       - name: open-upgrade-pr
         kind: open_pr
-        ceiling: HITL
+        ceiling: AITL
         blastRadius:
           paths:
             - kubernetes/**

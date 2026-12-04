@@ -1,6 +1,6 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-03T22:17:18Z",
+  "generatedAt": "2026-12-04T20:11:08Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
@@ -4252,9 +4252,9 @@
       "id": "playbooks/gitops-dependency-upgrader",
       "name": "gitops-dependency-upgrader",
       "category": "playbooks",
-      "version": "2.2.2",
+      "version": "2.3.0",
       "title": "GitOps Dependency Upgrader",
-      "description": "Scans Kubernetes and GitOps repositories for dependency updates at zero LLM cost, applies soak and cluster pre-flight rules, migrates breaking chart or image updates in gVisor and opens verified HITL pull requests.",
+      "description": "Scans Kubernetes and GitOps repositories for dependency updates at zero LLM cost, applies soak and cluster pre-flight rules, migrates breaking chart or image updates in gVisor, opens verified pull requests, and merges on authorized PR approval (HITL) or cross-vendor verification (AITL).",
       "tags": [
         "upgrades",
         "dependencies",
@@ -4270,7 +4270,7 @@
       "minFaberVersion": "v2.2.0",
       "tier": "verified",
       "path": "playbooks/gitops-dependency-upgrader",
-      "digest": "sha256:e6290b6f6e0ee625d62d768dd9262a7d8d910b8e0c96e65562756532144f16bc",
+      "digest": "sha256:adfb388364fe5910ec59d13f89ef26b08ccc0fa0b02ebf30919556423add66c5",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -4296,14 +4296,14 @@
       },
       "oci": "ghcr.io/faberops/catalog/playbooks/gitops-dependency-upgrader:2",
       "safety": {
-        "ceiling": "HITL",
+        "ceiling": "AITL",
         "defaultTrust": "Observe",
         "rollbackStrategy": "revert-pr",
         "actions": [
           {
             "name": "open-upgrade-pr",
             "kind": "open_pr",
-            "ceiling": "HITL"
+            "ceiling": "AITL"
           },
           {
             "name": "notify-owners",

@@ -6,8 +6,8 @@ metadata:
   labels:
     app.kubernetes.io/part-of: faber-catalog
 spec:
-  version: 2.2.2
-  description: Scans Kubernetes and GitOps repositories for dependency updates at zero LLM cost, applies soak and cluster pre-flight rules, migrates breaking chart or image updates in gVisor and opens verified HITL pull requests.
+  version: 2.3.0
+  description: Scans Kubernetes and GitOps repositories for dependency updates at zero LLM cost, applies soak and cluster pre-flight rules, migrates breaking chart or image updates in gVisor, opens verified pull requests, and merges on authorized PR approval (HITL) or cross-vendor verification (AITL).
   source:
     oci: ghcr.io/faberops/catalog/playbooks/gitops-dependency-upgrader:2
     tier: verified
@@ -115,7 +115,8 @@ spec:
   actions:
     - name: open-upgrade-pr
       kind: open_pr
-      ceiling: HITL
+      ceiling: AITL
+      autoMerge: true
       blastRadius:
         paths:
           - kubernetes/**
