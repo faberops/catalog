@@ -32,6 +32,19 @@ jobs:
       packages: write # Push catalog OCI bundle to GHCR
       id-token: write # Request GitHub OIDC token for keyless Cosign signing
     steps:
+      - name: Require a version tag
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          case "${REF}" in
+            refs/tags/v*) ;;
+            *)
+              echo "Refusing to publish a catalog release from ${REF}. A release must run on a v* tag." >&2
+              exit 1
+              ;;
+          esac
+
       # The catalog repository is checked out into catalog/ and the faber source into faber/,
       # so the faber checkout sits outside the catalog scan root the checker walks.
       - name: Checkout catalog repository
