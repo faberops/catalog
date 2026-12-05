@@ -19,10 +19,10 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # The faber source the catalog is validated against. Pinned to a commit so a run is
+  # The faber release the catalog is validated against. Pinned to a release tag so a run is
   # reproducible; override with the FABER_REF repository variable or the workflow_dispatch
   # input when the catalog is meant to track a different faber revision.
-  FABER_REF: ${{ inputs.faber_ref || vars.FABER_REF || '2287f12161c5cd2bdb99603a4fb0830b595c799a' }}
+  FABER_REF: ${{ inputs.faber_ref || vars.FABER_REF || 'v2.4.6' }}
 
 jobs:
   validate:
