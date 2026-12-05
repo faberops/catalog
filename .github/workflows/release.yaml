@@ -54,7 +54,22 @@ jobs:
           # setup-go reads a single version file, so use the catalog checker module.
           # The checked out faber module requires the same Go version (go 1.27).
           go-version-file: catalog/hack/catalogcheck/go.mod
+          # Caching is done by the cache step below, in a namespace no pull request can write.
           cache: false
+
+      # A release must never restore a cache a pull request could have written. It therefore
+      # restores only the main branch namespace, which main pushes write, and never stores a
+      # cache of its own: actions/cache/restore downloads a cache but never saves one, so a
+      # release can neither poison what a later run restores nor publish a cache here.
+      - name: Restore Go module and build caches
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: catalog-go-main-${{ runner.os }}-${{ hashFiles('catalog/hack/catalogcheck/go.sum', 'faber/go.sum') }}
+          restore-keys: |
+            catalog-go-main-${{ runner.os }}-
 
       - name: Validate Catalog v2 packs, safety contracts, evals and index
         working-directory: catalog
