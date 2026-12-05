@@ -1,6 +1,6 @@
 # FaberOps Catalog
 
-[Catalog explorer](https://faberops.dev/catalog/) · [Post-quantum TLS guide](https://faberops.dev/pqc/) · [Faber operator](https://github.com/faberops/faber) · [Docs](https://faberops.dev/docs/)
+[Catalog explorer](https://faberops.dev/catalog/) · [Benchmarks](https://faberops.dev/benchmarks/) · [Live Proba demo](https://demo.faberops.dev) · [Post-quantum TLS guide](https://faberops.dev/pqc/) · [Faber operator](https://github.com/faberops/faber) · [Docs](https://faberops.dev/docs/)
 
 The official Apache-2.0 catalog for **Faber by FaberOps**. It holds eval-verified Playbooks plus the Connectors, Failure Signatures and Validators they build on across Core Kubernetes and GitOps, Security and Supply Chain, Observability and FinOps, Databases and Messaging, App Delivery and Edge, AWS EKS, Google Cloud GKE, Microsoft Azure AKS, Alibaba Cloud ACK, European sovereign and independent clouds, OpenShift, and Rancher Fleet.
 
@@ -373,6 +373,20 @@ Self-tests in `hack/catalogcheck` and in the script prove each of those rejectio
 - **Hard diff gate.** Every pull request passes deny paths, size caps, secret scanning and a zero-egress sandbox validation before it opens.
 - **Signed releases.** Tagged OCI bundles are keyless Cosign-signed from GitHub Actions.
 
+## Ecosystem
+
+<p>
+  <a href="https://www.nvidia.com/en-us/startups/">
+    <img src="https://raw.githubusercontent.com/faberops/.github/main/profile/nvidia-inception-program-badge.svg" alt="NVIDIA Inception Program" width="184" />
+  </a>
+</p>
+
+FaberOps is a member of **NVIDIA Inception**. Playbooks from this catalog are benchmarked across open-weights and proprietary models in our [288-run live Kubernetes ops benchmark](https://faberops.dev/benchmarks/).
+
 ## Contributing and license
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under [Apache-2.0](LICENSE).
+
+---
+
+<sub>Built in the EU. NVIDIA, the NVIDIA logo, and NVIDIA Inception are trademarks and/or registered trademarks of NVIDIA Corporation in the U.S. and other countries.</sub>
