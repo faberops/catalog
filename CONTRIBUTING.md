@@ -121,6 +121,8 @@ scripts/validate-catalog.sh --skip-evals
 
 The script builds `hack/catalogcheck`, validates every pack and every manifest against `schemas/crds`, checks `index.json` against a rebuild (ignoring `generatedAt`), runs the checker self-tests, proves a Playbook without a negative eval is rejected, checks CRD drift against `FABER_SRC` and runs every eval in `faber-eval`.
 
+CI checks out the faber revision pinned in `.github/workflows/validate.yaml` and `.github/workflows/release.yaml`. The pin lives in the `FABER_REF` environment variable of each workflow. Set the `FABER_REF` repository variable or the `faber_ref` input of a manual run to validate against another revision.
+
 ## Pull requests
 
 1. Run `scripts/validate-catalog.sh --write` and commit the updated `index.json` and `fixturesDigest`.
