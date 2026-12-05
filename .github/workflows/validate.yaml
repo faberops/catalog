@@ -5,12 +5,24 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      faber_ref:
+        description: faberops/faber ref used for the CRD drift check and the offline evals
+        required: false
+        default: ""
 
 permissions: {}
 
 concurrency:
   group: validate-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  # The faber source the catalog is validated against. Pinned to a commit so a run is
+  # reproducible; override with the FABER_REF repository variable or the workflow_dispatch
+  # input when the catalog is meant to track a different faber revision.
+  FABER_REF: ${{ inputs.faber_ref || vars.FABER_REF || '2287f12161c5cd2bdb99603a4fb0830b595c799a' }}
 
 jobs:
   validate:
@@ -19,23 +31,31 @@ jobs:
     permissions:
       contents: read
     steps:
+      # The catalog repository is checked out into catalog/ and the faber source into faber/,
+      # so both sit next to each other outside the catalog scan root. The checker walks the
+      # catalog repository only, so the faber checkout can never be scanned as catalog prose.
       - name: Checkout catalog repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          path: catalog
           persist-credentials: false
 
       - name: Checkout faber source for faber-eval and CRD drift checks
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: faberops/faber
-          path: _faber
+          ref: ${{ env.FABER_REF }}
+          path: faber
           persist-credentials: false
 
       - name: Setup Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: hack/catalogcheck/go.mod
+          # setup-go reads a single version file, so use the catalog checker module.
+          # The checked out faber module requires the same Go version (go 1.27).
+          go-version-file: catalog/hack/catalogcheck/go.mod
           cache: false
+
 
       # One script runs every gate so local runs and CI cannot drift:
       #   (a) a valid safety contract in every Playbook pack
@@ -44,7 +64,8 @@ jobs:
       #   (c) every manifest against the 7 faberops.dev/v1beta1 CRDs (OpenAPI and CEL)
       #   (d) index.json equal to a rebuild, ignoring generatedAt
       - name: Run catalog validation
+        working-directory: catalog
         env:
           CGO_ENABLED: "0"
-          FABER_SRC: ${{ github.workspace }}/_faber
+          FABER_SRC: ${{ github.workspace }}/faber
         run: scripts/validate-catalog.sh

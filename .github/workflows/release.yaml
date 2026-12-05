@@ -4,12 +4,24 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      faber_ref:
+        description: faberops/faber ref used to build faberctl
+        required: false
+        default: ""
 
 permissions: {}
 
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
+
+env:
+  # The faber source the catalog is released with. Pinned to a commit so a release is
+  # reproducible; override with the FABER_REF repository variable or the workflow_dispatch
+  # input when the release must build faberctl from another faber revision.
+  FABER_REF: ${{ inputs.faber_ref || vars.FABER_REF || '2287f12161c5cd2bdb99603a4fb0830b595c799a' }}
 
 jobs:
   release:
@@ -20,28 +32,35 @@ jobs:
       packages: write # Push catalog OCI bundle to GHCR
       id-token: write # Request GitHub OIDC token for keyless Cosign signing
     steps:
+      # The catalog repository is checked out into catalog/ and the faber source into faber/,
+      # so the faber checkout sits outside the catalog scan root the checker walks.
       - name: Checkout catalog repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          path: catalog
           persist-credentials: false
 
       - name: Checkout faber CLI source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: faberops/faber
-          path: _faber
+          ref: ${{ env.FABER_REF }}
+          path: faber
           persist-credentials: false
 
       - name: Setup Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: _faber/go.mod
+          # setup-go reads a single version file, so use the catalog checker module.
+          # The checked out faber module requires the same Go version (go 1.27).
+          go-version-file: catalog/hack/catalogcheck/go.mod
           cache: false
 
       - name: Validate Catalog v2 packs, safety contracts, evals and index
+        working-directory: catalog
         env:
           CGO_ENABLED: "0"
-          FABER_SRC: ${{ github.workspace }}/_faber
+          FABER_SRC: ${{ github.workspace }}/faber
         run: scripts/validate-catalog.sh
 
       - name: Build faberctl binary
@@ -49,13 +68,14 @@ jobs:
           CGO_ENABLED: "0"
         run: |
           set -euo pipefail
-          go -C _faber build -trimpath -o /tmp/faberctl ./cmd/faberctl
-          rm -rf _faber
+          go -C faber build -trimpath -o /tmp/faberctl ./cmd/faberctl
+          rm -rf faber
 
       # faberctl publish rebuilds index.json with its own loader. Until faber
       # understands the v2 categories it would publish an empty index, so stop
       # the release unless faberctl sees every pack in the committed index.
       - name: Guard against publishing an incomplete catalog
+        working-directory: catalog
         run: |
           set -euo pipefail
           /tmp/faberctl catalog build . --name catalog --out-index /tmp/faberctl-index.json
@@ -77,6 +97,7 @@ jobs:
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
       - name: Publish OCI catalog tags and sign pushed digest
+        working-directory: catalog
         env:
           GHCR_USERNAME: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
