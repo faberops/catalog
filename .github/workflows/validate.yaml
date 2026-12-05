@@ -54,8 +54,22 @@ jobs:
           # setup-go reads a single version file, so use the catalog checker module.
           # The checked out faber module requires the same Go version (go 1.27).
           go-version-file: catalog/hack/catalogcheck/go.mod
+          # Caching is done by the cache step below, which can key on both lockfiles and
+          # keep pull request caches out of the namespace the main branch restores.
           cache: false
 
+      - name: Restore Go module and build caches
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          # Both lockfiles matter: catalogcheck and the checked out faber are two modules.
+          # Pull request runs write the pr namespace, main runs write the main namespace,
+          # so a pull request can never poison what main restores.
+          key: catalog-go-${{ github.event_name == 'pull_request' && 'pr' || 'main' }}-${{ runner.os }}-${{ hashFiles('catalog/hack/catalogcheck/go.sum', 'faber/go.sum') }}
+          restore-keys: |
+            catalog-go-${{ github.event_name == 'pull_request' && 'pr' || 'main' }}-${{ runner.os }}-
 
       # One script runs every gate so local runs and CI cannot drift:
       #   (a) a valid safety contract in every Playbook pack
