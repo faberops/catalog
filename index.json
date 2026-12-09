@@ -1,11 +1,11 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-04T20:11:08Z",
+  "generatedAt": "2026-12-09T09:07:11Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
     "connectors": 22,
-    "playbooks": 114,
+    "playbooks": 115,
     "signatures": 35,
     "validators": 5
   },
@@ -8782,6 +8782,83 @@
         "regression_bad_diff"
       ],
       "fixturesDigest": "sha256:f1fd4d0b0fc01ad4389435e6b26aff096c643beed523efd0f4b33a841b3a773e"
+    },
+    {
+      "id": "playbooks/webhook-cert-expiry",
+      "name": "webhook-cert-expiry",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Admission Webhook Certificate Expiry",
+      "description": "Finds admission webhooks with expired, expiring or mismatched caBundle certificates, posts a brief prioritizing failurePolicy Fail webhooks, and opens a HITL pull request to add cert-manager.io/inject-ca-from where cert-manager issues the serving certificate.",
+      "tags": [
+        "admission-webhook",
+        "cert-manager",
+        "tls",
+        "expiry",
+        "kubernetes"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/webhook-cert-expiry",
+      "digest": "sha256:ab6b7d6b70a954f91b437844a87ee327fcf70014bae506bb0d2eabefade94bd7",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive-mutating.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff-other-object.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml",
+        "repository.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "signatures": [
+          "tls-cert-expiry"
+        ],
+        "validators": [
+          "base"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/webhook-cert-expiry:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-webhook-ca-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "post-brief",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "base"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:a2a27ebd233075eeba0070e9eaca8cb61dae2ff4deb9c4d063a5fb48650af4fc"
     },
     {
       "id": "signatures/alibaba-ack-rrsa-sts-denied",

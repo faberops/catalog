@@ -1,0 +1,148 @@
+name: webhook-cert-expiry-negative-noop
+description: One webhook has a real X.509 caBundle valid for 75 days and verified against the serving chain and the other already carries cert-manager.io/inject-ca-from, so the Playbook returns noop with zero diff
+evalKind: negative_noop
+playbookPath: ../playbook.yaml
+repositoryPath: ../repository.yaml
+triggerSource: cron
+input:
+  schedule: daily-webhook-cert-scan
+  evaluationTime: '2026-12-09T00:00:00Z'
+mockK8s:
+  objects:
+    - apiVersion: admissionregistration.k8s.io/v1
+      kind: ValidatingWebhookConfiguration
+      metadata:
+        name: billing-validator
+      webhooks:
+        - name: validate.billing.example.com
+          admissionReviewVersions:
+            - v1
+          sideEffects: None
+          failurePolicy: Fail
+          rules:
+            - apiGroups:
+                - apps
+              apiVersions:
+                - v1
+              operations:
+                - CREATE
+                - UPDATE
+              resources:
+                - deployments
+              scope: Namespaced
+          clientConfig:
+            service:
+              name: billing-webhook
+              namespace: billing
+              path: /validate
+              port: 443
+            caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJVRENCOXFBREFnRUNBZ0lEN0RBS0JnZ3Foa2pPUFFRREFqQWRNUnN3R1FZRFZRUUREQkppYVd4c2FXNW4KTFhkbFltaHZiMnN0WTJFd0hoY05Nall4TVRJME1EQXdNREF3V2hjTk1qY3dNakl5TURBd01EQXdXakFkTVJzdwpHUVlEVlFRRERCSmlhV3hzYVc1bkxYZGxZbWh2YjJzdFkyRXdXVEFUQmdjcWhrak9QUUlCQmdncWhrak9QUU1CCkJ3TkNBQVF6V3NvYTZBbWs0KzRuY2UwL0Zhc0JjWXVrWTNNZ3JMYlhEVkhvR3ZTOXZrM05Qb1c5Q3JIdHFKYUUKNDZ2V2lyNjZBSTZ5WXVkZjROYjIwbmFLNHlhSm95WXdKREFTQmdOVkhSTUJBZjhFQ0RBR0FRSC9BZ0VBTUE0RwpBMVVkRHdFQi93UUVBd0lCaGpBS0JnZ3Foa2pPUFFRREFnTkpBREJHQWlFQWw4cTFHZXFJdHBPOGwzYThNUkN2CjNVbzlaZTl5ZGhZUEcwd3p4UjRRTFRVQ0lRRDYwMExNSmVRN20zcm1OZWtjVXRNdS9YTVhGN0p3QjdMK2RyTHoKTTNheVB3PT0KLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    - apiVersion: admissionregistration.k8s.io/v1
+      kind: MutatingWebhookConfiguration
+      metadata:
+        name: shipping-mutator
+        annotations:
+          cert-manager.io/inject-ca-from: shipping/shipping-webhook-tls
+      webhooks:
+        - name: mutate.shipping.example.com
+          admissionReviewVersions:
+            - v1
+          sideEffects: None
+          failurePolicy: Ignore
+          rules:
+            - apiGroups:
+                - apps
+              apiVersions:
+                - v1
+              operations:
+                - CREATE
+                - UPDATE
+              resources:
+                - deployments
+              scope: Namespaced
+          clientConfig:
+            service:
+              name: shipping-webhook
+              namespace: shipping
+              path: /mutate
+              port: 443
+            caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJVakNCK0tBREFnRUNBZ0lEN1RBS0JnZ3Foa2pPUFFRREFqQWVNUnd3R2dZRFZRUUREQk56YUdsd2NHbHUKWnkxM1pXSm9iMjlyTFdOaE1CNFhEVEkyTVRFeU5EQXdNREF3TUZvWERUSTNNREl5TWpBd01EQXdNRm93SGpFYwpNQm9HQTFVRUF3d1RjMmhwY0hCcGJtY3RkMlZpYUc5dmF5MWpZVEJaTUJNR0J5cUdTTTQ5QWdFR0NDcUdTTTQ5CkF3RUhBMElBQk15UGM3Q2pwUTNoN0NheFYzYzFTNng2MHlJcW1BOExEM2xFR0FlQ1lJQitMN3BMa3p4QytHUXUKQ2pERElQQWtQSERrVXkzWk9ha0hHeVVyQTRJaVFEU2pKakFrTUJJR0ExVWRFd0VCL3dRSU1BWUJBZjhDQVFBdwpEZ1lEVlIwUEFRSC9CQVFEQWdHR01Bb0dDQ3FHU000OUJBTUNBMGtBTUVZQ0lRREtMaTUwL2RIZG9rTm4weTZzCnZwb3dRTGNIL1UybTRsV1NtLzF0K1NteUZBSWhBTlNjVXVHcWdkT2xuSWNxZnBveHM4WDlrYXkzcVJRcHFQT00KQmZ2bFRYWmwKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    - apiVersion: cert-manager.io/v1
+      kind: Certificate
+      metadata:
+        name: billing-webhook-tls
+        namespace: billing
+      spec:
+        secretName: billing-webhook-tls
+        dnsNames:
+          - billing-webhook.billing.svc
+        issuerRef:
+          name: cluster-ca
+          kind: ClusterIssuer
+      status:
+        notAfter: '2027-02-22T00:00:00Z'
+        renewalTime: '2027-01-23T00:00:00Z'
+        conditions:
+          - type: Ready
+            status: 'True'
+            reason: Ready
+            message: Certificate is up to date and has not expired
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a1b2c30000000005
+  commands:
+    "openssl x509 -noout -dates -subject -issuer -in /tmp/billing-ca.pem":
+      exitCode: 0
+      stdout: |
+        notBefore=Nov 24 00:00:00 2026 GMT
+        notAfter=Feb 22 00:00:00 2027 GMT
+        subject=CN=billing-webhook-ca
+        issuer=CN=billing-webhook-ca
+    "openssl s_client -connect billing-webhook.billing.svc:443 -servername billing-webhook.billing.svc -CAfile /tmp/billing-ca.pem -verify_return_error </dev/null":
+      exitCode: 0
+      stdout: |
+        Verify return code: 0 (ok)
+scriptedTurns:
+  - usage:
+      inputTokens: 1600
+      cachedTokens: 800
+      outputTokens: 150
+    toolCalls:
+      - name: k8s_list
+        arguments:
+          apiGroup: admissionregistration.k8s.io
+          version: v1
+          resource: validatingwebhookconfigurations
+      - name: k8s_list
+        arguments:
+          apiGroup: admissionregistration.k8s.io
+          version: v1
+          resource: mutatingwebhookconfigurations
+      - name: k8s_get
+        arguments:
+          apiGroup: cert-manager.io
+          version: v1
+          resource: certificates
+          namespace: billing
+          name: billing-webhook-tls
+      - name: sandbox_run_cmd
+        arguments:
+          command: openssl x509 -noout -dates -subject -issuer -in /tmp/billing-ca.pem
+      - name: sandbox_run_cmd
+        arguments:
+          command: openssl s_client -connect billing-webhook.billing.svc:443 -servername billing-webhook.billing.svc -CAfile /tmp/billing-ca.pem -verify_return_error </dev/null
+  - usage:
+      inputTokens: 1700
+      cachedTokens: 850
+      outputTokens: 140
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: noop
+          summary: All admission webhooks are healthy at 2026-12-09T00:00:00Z. billing-validator caBundle expires 2027-02-22T00:00:00Z (75 days remaining) and verifies the serving chain, and shipping-mutator already carries cert-manager.io/inject-ca-from.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 6
+  maxCostUsd: 0.04
