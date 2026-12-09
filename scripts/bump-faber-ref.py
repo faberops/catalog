@@ -7,7 +7,6 @@ import argparse
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import urllib.request
@@ -56,9 +55,14 @@ def read_pinned_ref(catalog_root: Path) -> str:
     return pinned
 
 
-def fetch_latest_release_tag(repo: str = "faberops/faber", token: str | None = None) -> str:
+def fetch_latest_release_tag(
+    repo: str = "faberops/faber",
+    token: str | None = None,
+    api_url: str | None = None,
+) -> str:
     """Fetch the latest non-prerelease tag_name from the GitHub Releases API."""
-    url = f"https://api.github.com/repos/{repo}/releases/latest"
+    base = (api_url or os.environ.get("GITHUB_API_URL") or "https://api.github.com").rstrip("/")
+    url = f"{base}/repos/{repo}/releases/latest"
     headers = {
         "Accept": "application/vnd.github+json",
         "User-Agent": "faberops-catalog-bump",
@@ -113,22 +117,53 @@ def update_workflow_pins(catalog_root: Path, target_ref: str) -> list[str]:
     return updated
 
 
-def sync_crds(catalog_root: Path, faber_src: Path) -> list[str]:
-    """Sync schemas/crds/*.yaml from faber's config/crd/bases/*.yaml."""
-    src_dir = faber_src / CRD_DIR_FABER
+def read_crds_at_ref(faber_src: Path, target_ref: str) -> dict[str, bytes]:
+    """Read config/crd/bases/*.yaml blobs from faber at target_ref."""
+    tree_ref = f"{target_ref}:{CRD_DIR_FABER}"
+    check = subprocess.run(
+        ["git", "-C", str(faber_src), "cat-file", "-t", tree_ref],
+        capture_output=True,
+        text=True,
+    )
+    if check.returncode != 0 or check.stdout.strip() != "tree":
+        raise ValueError(f"CRD directory not found in faber at {target_ref}: {CRD_DIR_FABER}")
+
+    ls = subprocess.run(
+        ["git", "-C", str(faber_src), "ls-tree", "-z", tree_ref],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    crds: dict[str, bytes] = {}
+    for entry in ls.stdout.split("\0"):
+        if not entry:
+            continue
+        meta, name = entry.split("\t", 1)
+        _, obj_type, oid = meta.split(" ", 2)
+        if obj_type != "blob" or not name.endswith(".yaml"):
+            continue
+        blob = subprocess.run(
+            ["git", "-C", str(faber_src), "cat-file", "blob", oid],
+            check=True,
+            capture_output=True,
+        )
+        crds[name] = blob.stdout
+    return crds
+
+
+def sync_crds(catalog_root: Path, faber_src: Path, target_ref: str) -> list[str]:
+    """Sync schemas/crds/*.yaml from faber's config/crd/bases/*.yaml at target_ref."""
+    src_files = read_crds_at_ref(faber_src, target_ref)
     dst_dir = catalog_root / CRD_DIR_CATALOG
-    if not src_dir.is_dir():
-        raise ValueError(f"CRD directory not found in faber checkout: {src_dir}")
     dst_dir.mkdir(parents=True, exist_ok=True)
 
-    src_files = {p.name: p for p in sorted(src_dir.glob("*.yaml"))}
     dst_files = {p.name: p for p in sorted(dst_dir.glob("*.yaml"))}
     changed: list[str] = []
 
-    for name, src_path in src_files.items():
+    for name, content in sorted(src_files.items()):
         dst_path = dst_dir / name
-        if not dst_path.exists() or src_path.read_bytes() != dst_path.read_bytes():
-            shutil.copyfile(src_path, dst_path)
+        if not dst_path.exists() or dst_path.read_bytes() != content:
+            dst_path.write_bytes(content)
             changed.append(f"{CRD_DIR_CATALOG}/{name}")
 
     for name, dst_path in dst_files.items():
@@ -159,7 +194,7 @@ def apply_bump(catalog_root: Path, faber_src: Path, current_ref: str, target_ref
 
     updated_files = update_workflow_pins(catalog_root, target_ref)
     if crds:
-        updated_files.extend(sync_crds(catalog_root, faber_src))
+        updated_files.extend(sync_crds(catalog_root, faber_src, target_ref))
 
     return {
         "changed": True,

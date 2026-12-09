@@ -159,6 +159,42 @@ class BumpFaberRefTest(unittest.TestCase):
             self.assertTrue((catalog / "schemas" / "crds" / "faberops.dev_new.yaml").exists())
             self.assertFalse((catalog / "schemas" / "crds" / "faberops.dev_obsolete.yaml").exists())
 
+    def test_apply_syncs_crds_from_target_tag_not_head(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            catalog = Path(tmp) / "catalog"
+            faber = Path(tmp) / "faber"
+            init_catalog(catalog)
+            init_faber_repo(faber)
+
+            crd_dir = faber / "config" / "crd" / "bases"
+            (crd_dir / "faberops.dev_playbooks.yaml").write_text(
+                "kind: CustomResourceDefinition\nversion: v2.5.0\n", encoding="utf-8"
+            )
+            (crd_dir / "faberops.dev_obsolete.yaml").unlink()
+            (crd_dir / "faberops.dev_new.yaml").write_text("kind: CustomResourceDefinition\n", encoding="utf-8")
+            run_git(faber, "add", "-A")
+            run_git(faber, "commit", "-m", "crd change for v2.5.0")
+            run_git(faber, "tag", "v2.5.0")
+
+            # Advance HEAD past v2.5.0 with unreleased CRD changes so the working tree differs from target_ref.
+            (crd_dir / "faberops.dev_playbooks.yaml").write_text(
+                "kind: CustomResourceDefinition\nversion: unreleased-head\n", encoding="utf-8"
+            )
+            (crd_dir / "faberops.dev_unreleased.yaml").write_text("kind: CustomResourceDefinition\n", encoding="utf-8")
+            run_git(faber, "add", "-A")
+            run_git(faber, "commit", "-m", "unreleased crd change on main")
+
+            report = bump.apply_bump(catalog, faber, "v2.4.6", "v2.5.0")
+            self.assertTrue(report["changed"])
+            self.assertEqual(bump.read_pinned_ref(catalog), "v2.5.0")
+            self.assertEqual(
+                (catalog / "schemas" / "crds" / "faberops.dev_playbooks.yaml").read_text(encoding="utf-8"),
+                "kind: CustomResourceDefinition\nversion: v2.5.0\n",
+            )
+            self.assertTrue((catalog / "schemas" / "crds" / "faberops.dev_new.yaml").exists())
+            self.assertFalse((catalog / "schemas" / "crds" / "faberops.dev_obsolete.yaml").exists())
+            self.assertFalse((catalog / "schemas" / "crds" / "faberops.dev_unreleased.yaml").exists())
+
     def test_render_pr_body_has_no_forbidden_punctuation(self) -> None:
         report = {
             "changed": True,
