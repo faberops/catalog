@@ -1,11 +1,11 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-04T20:11:08Z",
+  "generatedAt": "2026-12-09T08:31:02Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
     "connectors": 22,
-    "playbooks": 114,
+    "playbooks": 115,
     "signatures": 35,
     "validators": 5
   },
@@ -3479,6 +3479,77 @@
         "regression_bad_diff"
       ],
       "fixturesDigest": "sha256:129f635b27106acfb87874e3868c21d99d3611fcfcdcc49f9390f3ed718b0bb1"
+    },
+    {
+      "id": "playbooks/cpu-throttling-rightsizer",
+      "name": "cpu-throttling-rightsizer",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "CPU Throttling Rightsizer",
+      "description": "Raises CPU limits for containers throttled by CFS quotas, sized from observed usage, through a HITL pull request.",
+      "tags": [
+        "cpu",
+        "throttling",
+        "rightsizing",
+        "gitops"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/cpu-throttling-rightsizer",
+      "digest": "sha256:463cd4e903f1748850f4668d9565853c5e13a8da479ae97475f61d5422bb0d83",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "prometheus"
+        ],
+        "validators": [
+          "base"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/cpu-throttling-rightsizer:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-rightsize-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm",
+          "prometheus"
+        ],
+        "requiredValidator": "base"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:45e0a1e0c4fe8a2b1220bf79cbd6caf3c38b5da7c3d37e8fb79207be7fc43ab3"
     },
     {
       "id": "playbooks/crossplane-composition-drift-fixer",

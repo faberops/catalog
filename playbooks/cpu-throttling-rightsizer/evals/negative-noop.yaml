@@ -1,0 +1,76 @@
+name: cpu-throttling-rightsizer-negative-noop
+description: Container checkout-worker is throttled at 8 percent below the 25 percent threshold and metrics-sidecar has no CPU limit set, so the Playbook returns noop with zero diff
+evalKind: negative_noop
+playbookPath: ../playbook.yaml
+triggerSource: connector
+input:
+  connectorType: prometheus
+  namespace: shop
+  pod: checkout-worker-7c4b2-p9r1t
+  container: checkout-worker
+  workload: checkout-worker
+  workloadKind: Deployment
+mockK8s:
+  objects:
+    - apiVersion: v1
+      kind: Pod
+      metadata:
+        name: checkout-worker-7c4b2-p9r1t
+        namespace: shop
+        labels:
+          app: checkout-worker
+      spec:
+        containers:
+          - name: checkout-worker
+            image: ghcr.io/example/checkout-worker:1.8.0
+            resources:
+              requests:
+                cpu: 200m
+                memory: 128Mi
+              limits:
+                cpu: 500m
+                memory: 256Mi
+          - name: metrics-sidecar
+            image: ghcr.io/example/metrics-sidecar:1.2.0
+            resources:
+              requests:
+                cpu: 50m
+                memory: 64Mi
+      status:
+        phase: Running
+mockMcp:
+  prometheus:
+    tools:
+      execute_range_query:
+        description: Run a range PromQL query
+        response: '{"status":"success","data":{"resultType":"matrix","result":[{"metric":{"namespace":"shop","container":"checkout-worker","metric":"throttled_ratio"},"values":[[1764489600,"0.06"],[1764493200,"0.08"]]},{"metric":{"namespace":"shop","container":"checkout-worker","metric":"cpu_usage_cores"},"values":[[1764489600,"0.18"],[1764493200,"0.21"]]}]}}'
+scriptedTurns:
+  - usage:
+      inputTokens: 1600
+      cachedTokens: 800
+      outputTokens: 150
+    toolCalls:
+      - name: mcp_prometheus_execute_range_query
+        arguments:
+          query: sum by (namespace, pod, container) (rate(container_cpu_cfs_throttled_periods_total{namespace="shop",pod="checkout-worker-7c4b2-p9r1t"}[15m])) / clamp_min(sum by (namespace, pod, container) (rate(container_cpu_cfs_periods_total{namespace="shop",pod="checkout-worker-7c4b2-p9r1t"}[15m])), 1)
+      - name: k8s_list
+        arguments:
+          apiVersion: v1
+          kind: Pod
+          namespace: shop
+  - usage:
+      inputTokens: 1600
+      cachedTokens: 800
+      outputTokens: 140
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: noop
+          summary: checkout-worker throttling is 8 percent (below the 25 percent threshold) and metrics-sidecar has no CPU limit set. No change needed.
+          throttledRatio: '0.08'
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04

@@ -12,12 +12,12 @@ Categories map 1:1 to the Faber domain model and the four tabs of the catalog br
 
 | Directory | Holds | Packs |
 | :--- | :--- | :--- |
-| `playbooks/` | a `Playbook` plus a parameterized `Automation` template, a safety contract and five offline evals | 114 |
+| `playbooks/` | a `Playbook` plus a parameterized `Automation` template, a safety contract and five offline evals | 115 |
 | `connectors/` | reusable `Connector` definitions, read-only or notify by default | 22 |
 | `signatures/` | log, metric, flow and Kubernetes failure patterns with replayed samples | 35 |
 | `validators/` | zero-egress sandbox images and a `Repository` example that binds them | 5 |
 
-Total: 176 packs across four categories, backed by 570 offline evals.
+Total: 177 packs across four categories, backed by 575 offline evals.
 
 ```text
 playbooks/<name>/
@@ -41,13 +41,14 @@ index.json            generated, checked in CI
 
 Ceiling is the highest trust any action can ever reach. Faber installs every Playbook at the default trust, and only earned trust under a `TrustPolicy` moves it up toward the ceiling. Every mutating Playbook ships with universal GitOps, IaC, or App repository path globs and `repoLayout: auto` defaults so teams can install packs without editing `blastRadius.paths`.
 
-### Core Kubernetes, GitOps and Post-Quantum Security (15)
+### Core Kubernetes, GitOps and Post-Quantum Security (16)
 
 | Pack | Ceiling | Default trust | Rollback | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `playbooks/alert-triage` | Auto | Observe | `read-only` | Turns firing Alertmanager or Grafana alerts into a short evidence brief that correlates metrics, logs, events and recent changes. |
 | `playbooks/argocd-sync-fixer` | HITL | HITL | `revert-pr` | Diagnoses Argo CD Applications stuck in OutOfSync, Degraded, or ComparisonError state, validates fixes offline in a zero-egress sandbox, and opens small HITL GitOps pull requests. |
 | `playbooks/cert-secret-expiry` | Auto | Observe | `read-only` | Explains why cert-manager Certificates or External Secrets are not Ready or close to expiry, and posts a brief with the exact fix before anything expires. |
+| `playbooks/cpu-throttling-rightsizer` | HITL | HITL | `revert-pr` | Raises CPU limits for containers throttled by CFS quotas, sized from observed usage, through a HITL pull request. |
 | `playbooks/external-secrets-fixer` | HITL | HITL | `revert-pr` | Diagnoses ExternalSecret and ClusterSecretStore SecretSyncedError failures without ever reading Kubernetes Secret values, opening small HITL GitOps pull requests for broken secretStoreRef, refreshInterval, or key reference paths. |
 | `playbooks/failed-rollout-revert` | AITL | HITL | `revert-pr` | Detects Deployments that exceed their progress deadline after a Git change and opens a minimal revert pull request back to the last healthy revision. |
 | `playbooks/flux-failure-fixer` | AITL | HITL | `revert-pr` | Diagnoses Flux Kustomization and HelmRelease Ready=False failures and fixes clear manifest errors under kubernetes/apps through validated pull requests. |
