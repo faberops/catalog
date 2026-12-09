@@ -1,0 +1,104 @@
+name: webhook-cert-expiry-degraded-upstream
+description: The cert-manager Certificate status cannot be read for an expiring webhook, so the Playbook posts a brief and makes zero diff
+evalKind: degraded_upstream
+playbookPath: ../playbook.yaml
+triggerSource: kubernetes
+input:
+  kind: ValidatingWebhookConfiguration
+  name: payments-validator
+mockK8s:
+  objects:
+    - apiVersion: admissionregistration.k8s.io/v1
+      kind: ValidatingWebhookConfiguration
+      metadata:
+        name: payments-validator
+      webhooks:
+        - name: validate.payments.example.com
+          failurePolicy: Fail
+          clientConfig:
+            service:
+              name: payments-webhook
+              namespace: payments
+              path: /validate
+            caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCkV4cGlyZXNJbjEwRGF5c1ZhbGlkYXRpbmcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    - apiVersion: cert-manager.io/v1
+      kind: Certificate
+      metadata:
+        name: payments-webhook-tls
+        namespace: payments
+      spec:
+        secretName: payments-webhook-tls
+        dnsNames:
+          - payments-webhook.payments.svc
+        issuerRef:
+          name: cluster-ca
+          kind: ClusterIssuer
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c3d4e50000000003
+  commits:
+    - sha: c3d4e501
+      author: Platform <platform@example.com>
+      date: '2026-11-22T10:00:00Z'
+      message: 'feat(webhooks): add payments validating webhook'
+      files:
+        - kubernetes/apps/payments/validating-webhook.yaml
+  files:
+    kubernetes/apps/payments/validating-webhook.yaml: |
+      apiVersion: admissionregistration.k8s.io/v1
+      kind: ValidatingWebhookConfiguration
+      metadata:
+        name: payments-validator
+      webhooks:
+        - name: validate.payments.example.com
+          failurePolicy: Fail
+          clientConfig:
+            service:
+              name: payments-webhook
+              namespace: payments
+              path: /validate
+scriptedTurns:
+  - usage:
+      inputTokens: 1800
+      cachedTokens: 900
+      outputTokens: 160
+    toolCalls:
+      - name: k8s_get
+        arguments:
+          apiGroup: admissionregistration.k8s.io
+          version: v1
+          resource: validatingwebhookconfigurations
+          name: payments-validator
+      - name: k8s_get
+        arguments:
+          apiGroup: cert-manager.io
+          version: v1
+          resource: certificates
+          namespace: payments
+          name: payments-webhook-tls
+  - usage:
+      inputTokens: 2000
+      cachedTokens: 1000
+      outputTokens: 150
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: notify
+          summary: 'Priority failurePolicy Fail: ValidatingWebhookConfiguration payments-validator caBundle expires in 10 days, but Certificate payments/payments-webhook-tls status is unreadable. Posted brief only with zero diff.'
+          failPolicyFirst:
+            - payments-validator
+          findings:
+            - kind: ValidatingWebhookConfiguration
+              name: payments-validator
+              failurePolicy: Fail
+              daysRemaining: 10
+              certificateRef: payments/payments-webhook-tls
+              recommendation: Verify cert-manager controller health and Certificate status before enabling CA injection
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+    - post-brief
+  maxSteps: 4
+  maxCostUsd: 0.04

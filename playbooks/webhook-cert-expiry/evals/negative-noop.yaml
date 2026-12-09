@@ -1,0 +1,95 @@
+name: webhook-cert-expiry-negative-noop
+description: One webhook has a valid caBundle with more than 30 days left and the other already carries cert-manager.io/inject-ca-from, so the Playbook returns noop with zero diff
+evalKind: negative_noop
+playbookPath: ../playbook.yaml
+triggerSource: cron
+input:
+  schedule: daily-webhook-cert-scan
+mockK8s:
+  objects:
+    - apiVersion: admissionregistration.k8s.io/v1
+      kind: ValidatingWebhookConfiguration
+      metadata:
+        name: billing-validator
+      webhooks:
+        - name: validate.billing.example.com
+          failurePolicy: Fail
+          clientConfig:
+            service:
+              name: billing-webhook
+              namespace: billing
+              path: /validate
+            caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tClZhbGlkRm9yNzVEYXlzCi0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K
+    - apiVersion: admissionregistration.k8s.io/v1
+      kind: MutatingWebhookConfiguration
+      metadata:
+        name: shipping-mutator
+        annotations:
+          cert-manager.io/inject-ca-from: shipping/shipping-webhook-tls
+      webhooks:
+        - name: mutate.shipping.example.com
+          failurePolicy: Ignore
+          clientConfig:
+            service:
+              name: shipping-webhook
+              namespace: shipping
+              path: /mutate
+            caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCkluamVjdGVkQnlDZXJ0TWFuYWdlcgktLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==
+    - apiVersion: cert-manager.io/v1
+      kind: Certificate
+      metadata:
+        name: billing-webhook-tls
+        namespace: billing
+      spec:
+        secretName: billing-webhook-tls
+        dnsNames:
+          - billing-webhook.billing.svc
+        issuerRef:
+          name: cluster-ca
+          kind: ClusterIssuer
+      status:
+        notAfter: '2027-02-22T00:00:00Z'
+        renewalTime: '2027-01-23T00:00:00Z'
+        conditions:
+          - type: Ready
+            status: 'True'
+            reason: Ready
+            message: Certificate is up to date and has not expired
+scriptedTurns:
+  - usage:
+      inputTokens: 1600
+      cachedTokens: 800
+      outputTokens: 150
+    toolCalls:
+      - name: k8s_list
+        arguments:
+          apiGroup: admissionregistration.k8s.io
+          version: v1
+          resource: validatingwebhookconfigurations
+      - name: k8s_list
+        arguments:
+          apiGroup: admissionregistration.k8s.io
+          version: v1
+          resource: mutatingwebhookconfigurations
+      - name: k8s_get
+        arguments:
+          apiGroup: cert-manager.io
+          version: v1
+          resource: certificates
+          namespace: billing
+          name: billing-webhook-tls
+  - usage:
+      inputTokens: 1700
+      cachedTokens: 850
+      outputTokens: 140
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: noop
+          summary: All admission webhooks are healthy. billing-validator has 75 days remaining and shipping-mutator already has cert-manager.io/inject-ca-from.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04

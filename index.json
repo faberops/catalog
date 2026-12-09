@@ -1,11 +1,11 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-04T20:11:08Z",
+  "generatedAt": "2026-12-09T08:30:11Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
     "connectors": 22,
-    "playbooks": 114,
+    "playbooks": 115,
     "signatures": 35,
     "validators": 5
   },
@@ -8782,6 +8782,80 @@
         "regression_bad_diff"
       ],
       "fixturesDigest": "sha256:f1fd4d0b0fc01ad4389435e6b26aff096c643beed523efd0f4b33a841b3a773e"
+    },
+    {
+      "id": "playbooks/webhook-cert-expiry",
+      "name": "webhook-cert-expiry",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Admission Webhook Certificate Expiry",
+      "description": "Finds admission webhooks with expired, expiring or mismatched caBundle certificates, posts a brief prioritizing failurePolicy Fail webhooks, and opens a HITL pull request to add cert-manager.io/inject-ca-from where cert-manager issues the serving certificate.",
+      "tags": [
+        "admission-webhook",
+        "cert-manager",
+        "tls",
+        "expiry",
+        "kubernetes"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/webhook-cert-expiry",
+      "digest": "sha256:bee29a725e7fc5ad23d6e207e1fc08752508ac7a2f02f819d0a2d43e1dbac443",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "signatures": [
+          "tls-cert-expiry"
+        ],
+        "validators": [
+          "base"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/webhook-cert-expiry:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-webhook-ca-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "post-brief",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "base"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:43533eabf8860992d280eef048cda48be050dd1974294bd1e2dae31a956bd11a"
     },
     {
       "id": "signatures/alibaba-ack-rrsa-sts-denied",

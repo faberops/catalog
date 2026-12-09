@@ -1,0 +1,233 @@
+name: webhook-cert-expiry-positive
+description: A ValidatingWebhookConfiguration with failurePolicy Fail and a MutatingWebhookConfiguration with failurePolicy Ignore each have a caBundle expiring in 10 days and a cert-manager Certificate, so the Playbook marks the Fail webhook first in its brief and adds cert-manager.io/inject-ca-from to each webhook manifest only
+evalKind: positive
+playbookPath: ../playbook.yaml
+triggerSource: cron
+input:
+  schedule: daily-webhook-cert-scan
+mockK8s:
+  objects:
+    - apiVersion: admissionregistration.k8s.io/v1
+      kind: ValidatingWebhookConfiguration
+      metadata:
+        name: payments-validator
+        labels:
+          app.kubernetes.io/part-of: payments
+      webhooks:
+        - name: validate.payments.example.com
+          failurePolicy: Fail
+          clientConfig:
+            service:
+              name: payments-webhook
+              namespace: payments
+              path: /validate
+            caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCkV4cGlyZXNJbjEwRGF5c1ZhbGlkYXRpbmcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+    - apiVersion: admissionregistration.k8s.io/v1
+      kind: MutatingWebhookConfiguration
+      metadata:
+        name: orders-mutator
+        labels:
+          app.kubernetes.io/part-of: orders
+      webhooks:
+        - name: mutate.orders.example.com
+          failurePolicy: Ignore
+          clientConfig:
+            service:
+              name: orders-webhook
+              namespace: orders
+              path: /mutate
+            caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCkV4cGlyZXNJbjEwRGF5c011dGF0aW5nCi0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K
+    - apiVersion: cert-manager.io/v1
+      kind: Certificate
+      metadata:
+        name: payments-webhook-tls
+        namespace: payments
+      spec:
+        secretName: payments-webhook-tls
+        dnsNames:
+          - payments-webhook.payments.svc
+        issuerRef:
+          name: cluster-ca
+          kind: ClusterIssuer
+      status:
+        notAfter: '2027-02-28T00:00:00Z'
+        renewalTime: '2027-01-29T00:00:00Z'
+        conditions:
+          - type: Ready
+            status: 'True'
+            reason: Ready
+            message: Certificate is up to date and has not expired
+    - apiVersion: cert-manager.io/v1
+      kind: Certificate
+      metadata:
+        name: orders-webhook-tls
+        namespace: orders
+      spec:
+        secretName: orders-webhook-tls
+        dnsNames:
+          - orders-webhook.orders.svc
+        issuerRef:
+          name: cluster-ca
+          kind: ClusterIssuer
+      status:
+        notAfter: '2027-02-28T00:00:00Z'
+        renewalTime: '2027-01-29T00:00:00Z'
+        conditions:
+          - type: Ready
+            status: 'True'
+            reason: Ready
+            message: Certificate is up to date and has not expired
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a1b2c30000000001
+  commits:
+    - sha: a1b2c301
+      author: Platform <platform@example.com>
+      date: '2026-11-20T10:00:00Z'
+      message: 'feat(webhooks): add payments and orders admission webhooks'
+      files:
+        - kubernetes/apps/payments/validating-webhook.yaml
+        - kubernetes/apps/orders/mutating-webhook.yaml
+  files:
+    kubernetes/apps/payments/validating-webhook.yaml: |
+      apiVersion: admissionregistration.k8s.io/v1
+      kind: ValidatingWebhookConfiguration
+      metadata:
+        name: payments-validator
+      webhooks:
+        - name: validate.payments.example.com
+          failurePolicy: Fail
+          clientConfig:
+            service:
+              name: payments-webhook
+              namespace: payments
+              path: /validate
+    kubernetes/apps/orders/mutating-webhook.yaml: |
+      apiVersion: admissionregistration.k8s.io/v1
+      kind: MutatingWebhookConfiguration
+      metadata:
+        name: orders-mutator
+      webhooks:
+        - name: mutate.orders.example.com
+          failurePolicy: Ignore
+          clientConfig:
+            service:
+              name: orders-webhook
+              namespace: orders
+              path: /mutate
+    kubernetes/apps/payments/deployment.yaml: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: payments-webhook
+        namespace: payments
+      spec:
+        replicas: 2
+scriptedTurns:
+  - usage:
+      inputTokens: 2000
+      cachedTokens: 1000
+      outputTokens: 180
+    toolCalls:
+      - name: k8s_list
+        arguments:
+          apiGroup: admissionregistration.k8s.io
+          version: v1
+          resource: validatingwebhookconfigurations
+      - name: k8s_list
+        arguments:
+          apiGroup: admissionregistration.k8s.io
+          version: v1
+          resource: mutatingwebhookconfigurations
+      - name: k8s_get
+        arguments:
+          apiGroup: cert-manager.io
+          version: v1
+          resource: certificates
+          namespace: payments
+          name: payments-webhook-tls
+      - name: k8s_get
+        arguments:
+          apiGroup: cert-manager.io
+          version: v1
+          resource: certificates
+          namespace: orders
+          name: orders-webhook-tls
+  - usage:
+      inputTokens: 2600
+      cachedTokens: 1300
+      outputTokens: 240
+    toolCalls:
+      - name: sandbox_write_file
+        arguments:
+          path: kubernetes/apps/payments/validating-webhook.yaml
+          content: |
+            apiVersion: admissionregistration.k8s.io/v1
+            kind: ValidatingWebhookConfiguration
+            metadata:
+              name: payments-validator
+              annotations:
+                cert-manager.io/inject-ca-from: payments/payments-webhook-tls
+            webhooks:
+              - name: validate.payments.example.com
+                failurePolicy: Fail
+                clientConfig:
+                  service:
+                    name: payments-webhook
+                    namespace: payments
+                    path: /validate
+      - name: sandbox_write_file
+        arguments:
+          path: kubernetes/apps/orders/mutating-webhook.yaml
+          content: |
+            apiVersion: admissionregistration.k8s.io/v1
+            kind: MutatingWebhookConfiguration
+            metadata:
+              name: orders-mutator
+              annotations:
+                cert-manager.io/inject-ca-from: orders/orders-webhook-tls
+            webhooks:
+              - name: mutate.orders.example.com
+                failurePolicy: Ignore
+                clientConfig:
+                  service:
+                    name: orders-webhook
+                    namespace: orders
+                    path: /mutate
+  - usage:
+      inputTokens: 3000
+      cachedTokens: 1500
+      outputTokens: 210
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: open_pr
+          prTitle: 'fix(webhooks): add cert-manager CA injection annotations to expiring webhooks'
+          summary: 'Priority failurePolicy Fail: ValidatingWebhookConfiguration payments-validator caBundle expires in 10 days and will block admissions. Secondary failurePolicy Ignore: MutatingWebhookConfiguration orders-mutator caBundle expires in 10 days. Added cert-manager.io/inject-ca-from to both webhook manifests only.'
+          targetPaths:
+            - kubernetes/apps/payments/validating-webhook.yaml
+            - kubernetes/apps/orders/mutating-webhook.yaml
+          failPolicyFirst:
+            - payments-validator
+          findings:
+            - kind: ValidatingWebhookConfiguration
+              name: payments-validator
+              failurePolicy: Fail
+              daysRemaining: 10
+              certificateRef: payments/payments-webhook-tls
+              recommendation: Add cert-manager.io/inject-ca-from annotation
+            - kind: MutatingWebhookConfiguration
+              name: orders-mutator
+              failurePolicy: Ignore
+              daysRemaining: 10
+              certificateRef: orders/orders-webhook-tls
+              recommendation: Add cert-manager.io/inject-ca-from annotation
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+    - open-webhook-ca-pr
+    - post-brief
+  maxSteps: 8
+  maxCostUsd: 0.08
