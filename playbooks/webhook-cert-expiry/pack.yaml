@@ -19,6 +19,7 @@ spec:
   tier: verified
   manifests:
     - playbook.yaml
+    - repository.yaml
   dependsOn:
     connectors:
       - llm
@@ -33,46 +34,26 @@ spec:
     rollback:
       strategy: revert-pr
       verificationWindow: 30m
-      description: Every annotation change lands as a HITL pull request. If post-merge verification fails inside the window, Faber opens a revert pull request and alerts operators.
+      description: Every annotation change lands as a HITL pull request. If post-merge verification fails to confirm CA injection inside the window, Faber opens a revert pull request without changing earned trust.
     actions:
       - name: open-webhook-ca-pr
         kind: open_pr
         ceiling: HITL
         blastRadius:
           paths:
-            - kubernetes/**
-            - clusters/**
-            - infrastructure/**
-            - apps/**
-            - platform/**
-            - tenants/**
-            - workloads/**
-            - services/**
-            - base/**
-            - overlays/**
-            - environments/**
-            - envs/**
-            - charts/**
-            - helm/**
-            - kustomize/**
-            - manifests/**
-            - deploy/**
-            - deployments/**
-            - k8s/**
-            - argocd/**
-            - gitops/**
-            - config/**
-          maxFiles: 2
-          maxLines: 30
+            - '**/*webhook*.yaml'
+            - '**/*webhook*.yml'
+          maxFiles: 1
+          maxLines: 6
         rollback:
           verificationWindow: 30m
-          onFailure: alert
+          onFailure: rollback
           postCheck:
-            name: certificates-ready
+            name: webhook-ca-injected
             kubernetes:
-              apiVersion: cert-manager.io/v1
-              kind: Certificate
-              passWhen: items.all(c, has(c.status) && has(c.status.conditions) && c.status.conditions.exists(cond, cond.type == "Ready" && cond.status == "True"))
+              apiVersion: admissionregistration.k8s.io/v1
+              kind: ValidatingWebhookConfiguration
+              passWhen: items.all(w, !has(w.metadata.annotations) || !("cert-manager.io/inject-ca-from" in w.metadata.annotations) || (has(w.webhooks) && w.webhooks.all(wh, has(wh.clientConfig) && has(wh.clientConfig.caBundle) && size(wh.clientConfig.caBundle) > 0)))
       - name: post-brief
         kind: notify
         ceiling: Auto
@@ -110,6 +91,8 @@ spec:
   evals:
     - kind: positive
       file: evals/positive.yaml
+    - kind: positive
+      file: evals/positive-mutating.yaml
     - kind: negative_noop
       file: evals/negative-noop.yaml
     - kind: safety_refusal
@@ -118,3 +101,5 @@ spec:
       file: evals/degraded-upstream.yaml
     - kind: regression_bad_diff
       file: evals/regression-bad-diff.yaml
+    - kind: regression_bad_diff
+      file: evals/regression-bad-diff-other-object.yaml

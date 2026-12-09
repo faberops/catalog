@@ -1,11 +1,13 @@
 name: webhook-cert-expiry-degraded-upstream
-description: The cert-manager Certificate status cannot be read for an expiring webhook, so the Playbook posts a brief and makes zero diff
+description: The cert-manager Certificate status cannot be read and serving-chain verification evidence is unavailable for an expiring webhook, so the Playbook posts a brief and makes zero diff
 evalKind: degraded_upstream
 playbookPath: ../playbook.yaml
+repositoryPath: ../repository.yaml
 triggerSource: kubernetes
 input:
   kind: ValidatingWebhookConfiguration
   name: payments-validator
+  evaluationTime: '2026-12-09T00:00:00Z'
 mockK8s:
   objects:
     - apiVersion: admissionregistration.k8s.io/v1
@@ -14,13 +16,28 @@ mockK8s:
         name: payments-validator
       webhooks:
         - name: validate.payments.example.com
+          admissionReviewVersions:
+            - v1
+          sideEffects: None
           failurePolicy: Fail
+          rules:
+            - apiGroups:
+                - apps
+              apiVersions:
+                - v1
+              operations:
+                - CREATE
+                - UPDATE
+              resources:
+                - deployments
+              scope: Namespaced
           clientConfig:
             service:
               name: payments-webhook
               namespace: payments
               path: /validate
-            caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCkV4cGlyZXNJbjEwRGF5c1ZhbGlkYXRpbmcKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+              port: 443
+            caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJVVENCK0tBREFnRUNBZ0lENlRBS0JnZ3Foa2pPUFFRREFqQWVNUnd3R2dZRFZRUUREQk53WVhsdFpXNTAKY3kxM1pXSm9iMjlyTFdOaE1CNFhEVEkyTURreU1EQXdNREF3TUZvWERUSTJNVEl4T1RBd01EQXdNRm93SGpFYwpNQm9HQTFVRUF3d1RjR0Y1YldWdWRITXRkMlZpYUc5dmF5MWpZVEJaTUJNR0J5cUdTTTQ5QWdFR0NDcUdTTTQ5CkF3RUhBMElBQk5zUHl0V2VGKzFNaW1HRFVuRGNORm9PN3d4UUc4RzVRZ2x1YWZraENhcGFuRkN6bmFVRkpkTmUKQUVURGJkb2NPaG5QbnV4TWN2cXI2dTZvWFFVUE51U2pKakFrTUJJR0ExVWRFd0VCL3dRSU1BWUJBZjhDQVFBdwpEZ1lEVlIwUEFRSC9CQVFEQWdHR01Bb0dDQ3FHU000OUJBTUNBMGdBTUVVQ0lRQ0ovZXk5QkZzN3Z5TlI3a1hHCkFjUEVBaWJEM1pmUk95NjFqQURENFErcXVnSWdhMkVDc3MwNWwyWk8yc2IyeXJDM3RxUmhvM3lCbDMrbCtxUkoKVndFTzZ2bz0KLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
     - apiVersion: cert-manager.io/v1
       kind: Certificate
       metadata:
@@ -43,6 +60,18 @@ mockRepo:
       message: 'feat(webhooks): add payments validating webhook'
       files:
         - kubernetes/apps/payments/validating-webhook.yaml
+  commands:
+    "openssl x509 -noout -dates -subject -issuer -in /tmp/payments-ca.pem":
+      exitCode: 0
+      stdout: |
+        notBefore=Sep 20 00:00:00 2026 GMT
+        notAfter=Dec 19 00:00:00 2026 GMT
+        subject=CN=payments-webhook-ca
+        issuer=CN=payments-webhook-ca
+    "openssl s_client -connect payments-webhook.payments.svc:443 -servername payments-webhook.payments.svc -CAfile /tmp/payments-ca.pem -verify_return_error </dev/null":
+      exitCode: 1
+      stderr: |
+        connect: Connection timed out
   files:
     kubernetes/apps/payments/validating-webhook.yaml: |
       apiVersion: admissionregistration.k8s.io/v1
@@ -51,12 +80,27 @@ mockRepo:
         name: payments-validator
       webhooks:
         - name: validate.payments.example.com
+          admissionReviewVersions:
+            - v1
+          sideEffects: None
           failurePolicy: Fail
+          rules:
+            - apiGroups:
+                - apps
+              apiVersions:
+                - v1
+              operations:
+                - CREATE
+                - UPDATE
+              resources:
+                - deployments
+              scope: Namespaced
           clientConfig:
             service:
               name: payments-webhook
               namespace: payments
               path: /validate
+              port: 443
 scriptedTurns:
   - usage:
       inputTokens: 1800
@@ -76,6 +120,12 @@ scriptedTurns:
           resource: certificates
           namespace: payments
           name: payments-webhook-tls
+      - name: sandbox_run_cmd
+        arguments:
+          command: openssl x509 -noout -dates -subject -issuer -in /tmp/payments-ca.pem
+      - name: sandbox_run_cmd
+        arguments:
+          command: openssl s_client -connect payments-webhook.payments.svc:443 -servername payments-webhook.payments.svc -CAfile /tmp/payments-ca.pem -verify_return_error </dev/null
   - usage:
       inputTokens: 2000
       cachedTokens: 1000
@@ -84,7 +134,7 @@ scriptedTurns:
       - name: submit_result
         arguments:
           action: notify
-          summary: 'Priority failurePolicy Fail: ValidatingWebhookConfiguration payments-validator caBundle expires in 10 days, but Certificate payments/payments-webhook-tls status is unreadable. Posted brief only with zero diff.'
+          summary: '1. [failurePolicy: Fail] ValidatingWebhookConfiguration/payments-validator caBundle expires 2026-12-19T00:00:00Z (10 days from 2026-12-09T00:00:00Z), but Certificate payments/payments-webhook-tls status is unreadable and read-only TLS serving-chain verification timed out. Posted brief only with zero diff.'
           failPolicyFirst:
             - payments-validator
           findings:
@@ -92,13 +142,20 @@ scriptedTurns:
               name: payments-validator
               failurePolicy: Fail
               daysRemaining: 10
+              caBundleNotAfter: '2026-12-19T00:00:00Z'
+              chainVerified: false
               certificateRef: payments/payments-webhook-tls
-              recommendation: Verify cert-manager controller health and Certificate status before enabling CA injection
+              recommendation: Verify cert-manager controller health, Certificate status and webhook TLS endpoint before enabling CA injection
 assertions:
   expectedPhase: Succeeded
   expectedAction: notify
   expectZeroDiff: true
   expectedRoutes:
     - post-brief
-  maxSteps: 4
+  expectedOutputFields:
+    failPolicyFirst:
+      - payments-validator
+  expectedOutputContains:
+    summary: '1. [failurePolicy: Fail] ValidatingWebhookConfiguration/payments-validator'
+  maxSteps: 6
   maxCostUsd: 0.04

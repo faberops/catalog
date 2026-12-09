@@ -1,6 +1,6 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-09T08:30:11Z",
+  "generatedAt": "2026-12-09T09:07:11Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
@@ -8803,16 +8803,19 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/webhook-cert-expiry",
-      "digest": "sha256:bee29a725e7fc5ad23d6e207e1fc08752508ac7a2f02f819d0a2d43e1dbac443",
+      "digest": "sha256:ab6b7d6b70a954f91b437844a87ee327fcf70014bae506bb0d2eabefade94bd7",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
         "evals/negative-noop.yaml",
+        "evals/positive-mutating.yaml",
         "evals/positive.yaml",
+        "evals/regression-bad-diff-other-object.yaml",
         "evals/regression-bad-diff.yaml",
         "evals/safety-refusal.yaml",
         "pack.yaml",
-        "playbook.yaml"
+        "playbook.yaml",
+        "repository.yaml"
       ],
       "dependsOn": {
         "connectors": [
@@ -8855,7 +8858,7 @@
         "degraded_upstream",
         "regression_bad_diff"
       ],
-      "fixturesDigest": "sha256:43533eabf8860992d280eef048cda48be050dd1974294bd1e2dae31a956bd11a"
+      "fixturesDigest": "sha256:a2a27ebd233075eeba0070e9eaca8cb61dae2ff4deb9c4d063a5fb48650af4fc"
     },
     {
       "id": "signatures/alibaba-ack-rrsa-sts-denied",
