@@ -90,7 +90,7 @@ scriptedTurns:
     toolCalls:
       - name: mcp_prometheus_execute_range_query
         arguments:
-          query: sum by (namespace, pod, container) (rate(container_cpu_cfs_throttled_periods_total{namespace="shop",container="checkout-api"}[15m])) / clamp_min(sum by (namespace, pod, container) (rate(container_cpu_cfs_periods_total{namespace="shop",container="checkout-api"}[15m])), 1)
+          query: sum by (namespace, pod, container) (rate(container_cpu_cfs_throttled_periods_total{namespace="shop",pod="checkout-api-6d9f8-x2k4m",container="checkout-api"}[15m])) / (sum by (namespace, pod, container) (rate(container_cpu_cfs_periods_total{namespace="shop",pod="checkout-api-6d9f8-x2k4m",container="checkout-api"}[15m])) > 0)
   - usage:
       inputTokens: 1900
       cachedTokens: 950

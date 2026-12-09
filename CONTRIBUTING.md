@@ -88,7 +88,7 @@ Rules enforced by CI:
 
 ### Evals
 
-Each Playbook ships one file per eval kind under `evals/`. All five are mandatory.
+Each Playbook ships at least one file per eval kind under `evals/`. All five kinds are mandatory.
 
 | File | `evalKind` | Required shape |
 | :--- | :--- | :--- |

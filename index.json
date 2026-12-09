@@ -1,6 +1,6 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-09T08:31:02Z",
+  "generatedAt": "2026-12-09T09:03:17Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
@@ -3499,16 +3499,21 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/cpu-throttling-rightsizer",
-      "digest": "sha256:463cd4e903f1748850f4668d9565853c5e13a8da479ae97475f61d5422bb0d83",
+      "digest": "sha256:026ee8c1384383cc0490d14c22c69e9c3aac54fea176d5abef8d0dec3536ff48",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
+        "evals/negative-noop-no-limit.yaml",
         "evals/negative-noop.yaml",
+        "evals/positive-statefulset.yaml",
         "evals/positive.yaml",
+        "evals/regression-bad-diff-other-file.yaml",
         "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal-quota.yaml",
         "evals/safety-refusal.yaml",
         "pack.yaml",
-        "playbook.yaml"
+        "playbook.yaml",
+        "repository.yaml"
       ],
       "dependsOn": {
         "connectors": [
@@ -3549,7 +3554,7 @@
         "degraded_upstream",
         "regression_bad_diff"
       ],
-      "fixturesDigest": "sha256:45e0a1e0c4fe8a2b1220bf79cbd6caf3c38b5da7c3d37e8fb79207be7fc43ab3"
+      "fixturesDigest": "sha256:c29e51143fe3fca4008af9d301a26091ae0f09c57bcee4ee045454e73e5cc7d7"
     },
     {
       "id": "playbooks/crossplane-composition-drift-fixer",

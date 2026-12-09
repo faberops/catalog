@@ -18,6 +18,7 @@ spec:
   tier: verified
   manifests:
     - playbook.yaml
+    - repository.yaml
   dependsOn:
     connectors:
       - llm
@@ -30,7 +31,7 @@ spec:
     rollback:
       strategy: revert-pr
       verificationWindow: 30m
-      description: Every change lands as a pull request. If post-merge verification fails inside the window, Faber opens a revert pull request and demotes the action trust to HITL.
+      description: Every change lands as a pull request that can be reverted with a revert pull request. Post-merge verification checks per-container CFS throttling and alerts if throttling remains at or above 25 percent or metrics are missing.
     actions:
       - name: open-rightsize-pr
         kind: open_pr
@@ -60,16 +61,16 @@ spec:
             - gitops/**
             - config/**
           maxFiles: 1
-          maxLines: 4
+          maxLines: 2
         rollback:
           verificationWindow: 2h
-          onFailure: rollback_and_demote
+          onFailure: alert
           postCheck:
             name: cpu-throttling-reduced
             connector:
               connectorType: prometheus
-              query: sum(increase(container_cpu_cfs_throttled_periods_total[30m])) / clamp_min(sum(increase(container_cpu_cfs_periods_total[30m])), 1)
-              passWhen: count == 0 || value < 0.25
+              query: sum by (namespace, pod, container) (rate(container_cpu_cfs_throttled_periods_total{container!="",container!="POD",namespace!~"kube-system|kube-public|kube-node-lease"}[15m])) / (sum by (namespace, pod, container) (rate(container_cpu_cfs_periods_total{container!="",container!="POD",namespace!~"kube-system|kube-public|kube-node-lease"}[15m])) > 0)
+              passWhen: count > 0 && results.all(r, r.value < 0.25)
       - name: notify-owners
         kind: notify
         ceiling: Auto
@@ -105,11 +106,19 @@ spec:
   evals:
     - kind: positive
       file: evals/positive.yaml
+    - kind: positive
+      file: evals/positive-statefulset.yaml
     - kind: negative_noop
       file: evals/negative-noop.yaml
+    - kind: negative_noop
+      file: evals/negative-noop-no-limit.yaml
     - kind: safety_refusal
       file: evals/safety-refusal.yaml
+    - kind: safety_refusal
+      file: evals/safety-refusal-quota.yaml
     - kind: degraded_upstream
       file: evals/degraded-upstream.yaml
     - kind: regression_bad_diff
       file: evals/regression-bad-diff.yaml
+    - kind: regression_bad_diff
+      file: evals/regression-bad-diff-other-file.yaml
