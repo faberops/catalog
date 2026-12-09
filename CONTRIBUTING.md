@@ -123,6 +123,8 @@ The script builds `hack/catalogcheck`, validates every pack and every manifest a
 
 CI checks out the faber revision pinned in `.github/workflows/validate.yaml` and `.github/workflows/release.yaml`. The pin lives in the `FABER_REF` environment variable of each workflow. Set the `FABER_REF` repository variable or the `faber_ref` input of a manual run to validate against another revision.
 
+`.github/workflows/bump-faber-ref.yaml` listens for `faber-release` `repository_dispatch` events (with a daily fallback and manual `workflow_dispatch`), checks whether CRDs or evals changed in `faberops/faber`, syncs `schemas/crds/` when CRDs change, creates a GitHub-signed commit through the GraphQL API, and opens a `FABER_REF` bump pull request. Configure the `CATALOG_BUMP_TOKEN` secret with `contents`, `pull-requests`, and `workflows` write permissions so workflow pin updates succeed and trigger pull request checks.
+
 ## Pull requests
 
 1. Run `scripts/validate-catalog.sh --write` and commit the updated `index.json` and `fixturesDigest`.
