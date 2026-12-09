@@ -1,12 +1,12 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-04T20:11:08Z",
+  "generatedAt": "2026-12-09T08:32:26Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
     "connectors": 22,
-    "playbooks": 114,
-    "signatures": 35,
+    "playbooks": 115,
+    "signatures": 36,
     "validators": 5
   },
   "packs": [
@@ -3695,6 +3695,80 @@
         "regression_bad_diff"
       ],
       "fixturesDigest": "sha256:fdbb76c24f360f9881ef96c35cca30a39bf3110f30350ce6e114bbb97645d7a9"
+    },
+    {
+      "id": "playbooks/dra-gpu-cdi-triage",
+      "name": "dra-gpu-cdi-triage",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "DRA GPU CDI Stale Device Triage",
+      "description": "Diagnoses GPU pods stuck in CreateContainerError with unresolvable CDI devices when a ResourceClaim predates the node ResourceSlice, posts an incident brief with human recovery commands, and opens a HITL pull request when the DRA driver manifest in Git is outdated.",
+      "tags": [
+        "kubernetes",
+        "dra",
+        "cdi",
+        "gpu",
+        "triage",
+        "observe",
+        "hitl"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/dra-gpu-cdi-triage",
+      "digest": "sha256:09e2109aab9511548f76773ccb3bb3ed48b777ef82ade8431e9cc1ead6a11488",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml",
+        "repository.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "base"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/dra-gpu-cdi-triage:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "Observe",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-driver-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "post-brief",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "base"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:f75bda40df9bac558c8db4b03de426a3636580b6f9bf074c911de4909f7c0731"
     },
     {
       "id": "playbooks/elasticsearch-opensearch-cluster-hygiene",
@@ -9505,6 +9579,43 @@
       "signatureSources": [
         "kubernetes",
         "loki",
+        "victorialogs"
+      ]
+    },
+    {
+      "id": "signatures/k8s-dra-stale-cdi-device",
+      "name": "k8s-dra-stale-cdi-device",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "Kubernetes DRA Stale CDI Device Signature",
+      "description": "Matches GPU and accelerator pods failing in CreateContainerError with unresolvable CDI devices after a DRA kubelet plugin restart invalidates older ResourceClaims.",
+      "tags": [
+        "kubernetes",
+        "dra",
+        "cdi",
+        "gpu",
+        "amd",
+        "nvidia",
+        "intel",
+        "device-plugin"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/k8s-dra-stale-cdi-device",
+      "digest": "sha256:e39bad47c5786e4298f5f6580f608e3cb8f47212f9c9bfe8a840292ef52a4be1",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "alertmanager",
+        "kubernetes",
+        "loki",
+        "prometheus",
         "victorialogs"
       ]
     },

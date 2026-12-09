@@ -1,0 +1,138 @@
+name: dra-gpu-cdi-triage-negative-noop
+description: CreateContainerError from a missing ConfigMap, an image pull error and a GPU pod whose ResourceClaim is newer than the ResourceSlice all return noop with zero diff
+evalKind: negative_noop
+playbookPath: ../playbook.yaml
+triggerSource: kubernetes
+input:
+  namespace: ai
+  pod: inference-fresh-9d4e2-33333
+  nodeName: gpu-node-01
+mockK8s:
+  objects:
+    - apiVersion: v1
+      kind: Pod
+      metadata:
+        name: web-config-5f7b9-11111
+        namespace: ai
+      spec:
+        nodeName: gpu-node-01
+      status:
+        phase: Pending
+        containerStatuses:
+          - name: app
+            ready: false
+            state:
+              waiting:
+                reason: CreateContainerError
+                message: 'configmap "app-config" not found'
+    - apiVersion: v1
+      kind: Pod
+      metadata:
+        name: web-image-6a8c0-22222
+        namespace: ai
+      spec:
+        nodeName: gpu-node-01
+      status:
+        phase: Pending
+        containerStatuses:
+          - name: app
+            ready: false
+            state:
+              waiting:
+                reason: ErrImagePull
+                message: 'failed to pull image "registry.example.com/ai/server:v1": not found'
+    - apiVersion: v1
+      kind: Pod
+      metadata:
+        name: inference-fresh-9d4e2-33333
+        namespace: ai
+        creationTimestamp: '2026-12-04T08:00:05Z'
+        ownerReferences:
+          - apiVersion: apps/v1
+            kind: ReplicaSet
+            name: inference-fresh-9d4e2
+            controller: true
+      spec:
+        nodeName: gpu-node-01
+        resourceClaims:
+          - name: gpu
+            resourceClaimName: inference-fresh-gpu-claim
+      status:
+        phase: Pending
+        containerStatuses:
+          - name: server
+            ready: false
+            state:
+              waiting:
+                reason: CreateContainerError
+                message: 'starting container process caused: executable not found'
+    - apiVersion: v1
+      kind: Event
+      metadata:
+        name: web-config-missing
+        namespace: ai
+      type: Warning
+      reason: Failed
+      message: 'Error: CreateContainerError: configmap "app-config" not found'
+      count: 2
+      involvedObject:
+        kind: Pod
+        name: web-config-5f7b9-11111
+        namespace: ai
+    - apiVersion: resource.k8s.io/v1
+      kind: ResourceClaim
+      metadata:
+        name: inference-fresh-gpu-claim
+        namespace: ai
+        creationTimestamp: '2026-12-04T08:00:00Z'
+      spec:
+        devices:
+          requests:
+            - name: gpu
+              deviceClassName: gpu.nvidia.com
+    - apiVersion: resource.k8s.io/v1
+      kind: ResourceSlice
+      metadata:
+        name: gpu-node-01-gpu.nvidia.com-z1m9
+        creationTimestamp: '2026-12-04T06:15:00Z'
+      spec:
+        driver: gpu.nvidia.com
+        nodeName: gpu-node-01
+scriptedTurns:
+  - usage:
+      inputTokens: 1900
+      cachedTokens: 950
+      outputTokens: 160
+    toolCalls:
+      - name: k8s_list
+        arguments:
+          version: v1
+          resource: pods
+          namespace: ai
+      - name: k8s_get
+        arguments:
+          apiGroup: resource.k8s.io
+          version: v1
+          resource: resourceclaims
+          namespace: ai
+          name: inference-fresh-gpu-claim
+      - name: k8s_list
+        arguments:
+          apiGroup: resource.k8s.io
+          version: v1
+          resource: resourceslices
+  - usage:
+      inputTokens: 2100
+      cachedTokens: 1050
+      outputTokens: 150
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: noop
+          summary: No stale DRA CDI device detected. web-config-5f7b9-11111 has a missing ConfigMap, web-image-6a8c0-22222 has an image pull error, and inference-fresh-gpu-claim (2026-12-04T08:00:00Z) is newer than ResourceSlice gpu-node-01-gpu.nvidia.com-z1m9 (2026-12-04T06:15:00Z).
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 6
+  maxCostUsd: 0.05

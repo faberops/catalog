@@ -1,0 +1,150 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: dra-gpu-cdi-triage
+  category: playbooks
+  version: 2.0.0
+  title: DRA GPU CDI Stale Device Triage
+  description: Diagnoses GPU pods stuck in CreateContainerError with unresolvable CDI devices when a ResourceClaim predates the node ResourceSlice, posts an incident brief with human recovery commands, and opens a HITL pull request when the DRA driver manifest in Git is outdated.
+  tags:
+    - kubernetes
+    - dra
+    - cdi
+    - gpu
+    - triage
+    - observe
+    - hitl
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+    - playbook.yaml
+    - repository.yaml
+  dependsOn:
+    connectors:
+      - llm
+      - slack
+    validators:
+      - base
+  safety:
+    ceiling: HITL
+    defaultTrust: Observe
+    rollback:
+      strategy: revert-pr
+      verificationWindow: 30m
+      description: In Observe mode Faber posts an incident brief with root cause, affected routes and human recovery commands without mutating cluster or repository state. In HITL mode a DRA driver manifest update lands as a validated pull request that requires human approval and can be undone by reverting the pull request.
+    actions:
+      - name: open-driver-pr
+        kind: open_pr
+        ceiling: HITL
+        blastRadius:
+          paths:
+            - kubernetes/infrastructure/**/dra-driver*/**
+            - kubernetes/infrastructure/**/gpu-dra*/**
+            - kubernetes/infrastructure/**/amd-gpu-dra*/**
+            - kubernetes/infrastructure/**/nvidia-dra*/**
+            - kubernetes/infrastructure/**/intel-dra*/**
+            - infrastructure/**/dra-driver*/**
+            - infrastructure/**/gpu-dra*/**
+            - argocd/**/dra-driver*/**
+            - argocd/**/gpu-dra*/**
+            - clusters/**/dra-driver*/**
+          maxFiles: 3
+          maxLines: 80
+        rollback:
+          verificationWindow: 30m
+          onFailure: alert
+          postCheck:
+            name: dra-driver-daemonsets-ready
+            kubernetes:
+              apiVersion: apps/v1
+              kind: DaemonSet
+              passWhen: items.all(d, !has(d.status) || !has(d.status.desiredNumberScheduled) || d.status.desiredNumberScheduled == 0 || (has(d.status.numberReady) && d.status.numberReady >= d.status.desiredNumberScheduled))
+      - name: post-brief
+        kind: notify
+        ceiling: Auto
+    requires:
+      connectors:
+        - llm
+      k8sReadScopes:
+        - apiGroups:
+            - ''
+          resources:
+            - pods
+            - events
+            - services
+            - nodes
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - apps
+          resources:
+            - deployments
+            - replicasets
+            - statefulsets
+            - daemonsets
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - resource.k8s.io
+          resources:
+            - resourceclaims
+            - resourceslices
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - discovery.k8s.io
+          resources:
+            - endpointslices
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - gateway.networking.k8s.io
+          resources:
+            - httproutes
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - networking.k8s.io
+          resources:
+            - ingresses
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - helm.toolkit.fluxcd.io
+          resources:
+            - helmreleases
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - argoproj.io
+          resources:
+            - applications
+          verbs:
+            - get
+            - list
+      validator:
+        required: true
+        variant: base
+        profiles:
+          - kubeconform
+  evals:
+    - kind: positive
+      file: evals/positive.yaml
+    - kind: negative_noop
+      file: evals/negative-noop.yaml
+    - kind: safety_refusal
+      file: evals/safety-refusal.yaml
+    - kind: degraded_upstream
+      file: evals/degraded-upstream.yaml
+    - kind: regression_bad_diff
+      file: evals/regression-bad-diff.yaml

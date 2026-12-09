@@ -1,0 +1,38 @@
+apiVersion: faberops.dev/v1beta1
+kind: Repository
+metadata:
+  name: gitops
+  namespace: faber
+spec:
+  kind: gitops
+  url: https://github.com/example-org/example-gitops
+  forge:
+    provider: github
+    owner: example-org
+    repo: example-gitops
+    githubApp:
+      secretRef:
+        name: faber-github-app
+        key: privateKey
+  validator:
+    mode: image
+    image: ghcr.io/faberops/faber-sandbox:2.0.0
+    profiles:
+      - kubeconform
+    timeout: 5m
+  guardrails:
+    allowPaths:
+      - kubernetes/infrastructure/**/dra-driver*/**
+      - kubernetes/infrastructure/**/gpu-dra*/**
+      - kubernetes/infrastructure/**/amd-gpu-dra*/**
+      - kubernetes/infrastructure/**/nvidia-dra*/**
+      - kubernetes/infrastructure/**/intel-dra*/**
+      - infrastructure/**/dra-driver*/**
+      - infrastructure/**/gpu-dra*/**
+      - argocd/**/dra-driver*/**
+      - argocd/**/gpu-dra*/**
+      - clusters/**/dra-driver*/**
+    maxChangedFiles: 3
+    maxChangedLines: 80
+    secretScan: true
+    requireValidation: true

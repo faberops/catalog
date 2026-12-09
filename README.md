@@ -12,12 +12,12 @@ Categories map 1:1 to the Faber domain model and the four tabs of the catalog br
 
 | Directory | Holds | Packs |
 | :--- | :--- | :--- |
-| `playbooks/` | a `Playbook` plus a parameterized `Automation` template, a safety contract and five offline evals | 114 |
+| `playbooks/` | a `Playbook` plus a parameterized `Automation` template, a safety contract and five offline evals | 115 |
 | `connectors/` | reusable `Connector` definitions, read-only or notify by default | 22 |
-| `signatures/` | log, metric, flow and Kubernetes failure patterns with replayed samples | 35 |
+| `signatures/` | log, metric, flow and Kubernetes failure patterns with replayed samples | 36 |
 | `validators/` | zero-egress sandbox images and a `Repository` example that binds them | 5 |
 
-Total: 176 packs across four categories, backed by 570 offline evals.
+Total: 178 packs across four categories, backed by 575 offline evals.
 
 ```text
 playbooks/<name>/
@@ -122,11 +122,12 @@ Ceiling is the highest trust any action can ever reach. Faber installs every Pla
 | `playbooks/istio-ambient-mesh-hygiene` | HITL | HITL | `revert-pr` | Audits Istio Ambient Mesh namespaces for PERMISSIVE PeerAuthentication drift or missing default-deny AuthorizationPolicies, opening small HITL GitOps pull requests to enforce STRICT mTLS and least-privilege waypoint identity rules. |
 | `playbooks/k3s-talos-edge-fleet-hygiene` | HITL | HITL | `revert-pr` | Audits edge Kubernetes workloads on k3s and Talos Linux nodes for missing memory limits, missing topology spread across edge sites, and missing priorityClassName protection, opening small HITL pull requests. |
 
-### Cloud-Native Platform and AI Inference Ops (3)
+### Cloud-Native Platform and AI Inference Ops (4)
 
 | Pack | Ceiling | Default trust | Rollback | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `playbooks/crossplane-composition-drift-fixer` | HITL | HITL | `revert-pr` | Audits Crossplane Compositions and Provider packages for legacy PatchAndTransform drift, missing deletionPolicy Orphan on stateful managed resources, or unpinned provider package tags, opening small HITL GitOps pull requests. |
+| `playbooks/dra-gpu-cdi-triage` | HITL | Observe | `revert-pr` | Diagnoses GPU pods stuck in CreateContainerError with unresolvable CDI devices when a ResourceClaim predates the node ResourceSlice, posts an incident brief with human recovery commands, and opens a HITL pull request when the DRA driver manifest in Git is outdated. |
 | `playbooks/multicloud-iac-drift-and-cost-audit` | HITL | HITL | `revert-pr` | Audits cross-cloud OpenTofu and Terraform modules across AWS, GCP, Azure, Hetzner, Scaleway, and Cloudflare for unpinned provider version constraints and missing FinOps cost-center tags, opening small HITL pull requests validated in the zero-egress IaC sandbox. |
 | `playbooks/vllm-gpu-inference-rightsizer` | Auto | Observe | `read-only` | Read-only audit of vLLM GPU inference Deployments, HorizontalPodAutoscalers, and GPU pods flagging premature liveness kills during model weight loading, missing /dev/shm sizing for tensor parallelism, and suboptimal gpu-memory-utilization or replica bounds. |
 
@@ -252,7 +253,7 @@ Every Playbook ships five offline evals that run in the `faber-eval` engine with
 | `connectors/pagerduty` | `pagerduty` | P1 | `notify`, `trigger` | Receives PagerDuty v3 webhooks as alert envelopes and posts briefs as incident notes through Events v2. |
 | `connectors/webhook` | `webhook` | P1 | `read`, `notify` | Signed HTTP webhook and CloudEvents connector for Google Cloud Pub/Sub push alerts, Argo CD Notifications, GitHub webhooks, and GKE upgrade notices. |
 
-## Failure Signatures (35)
+## Failure Signatures (36)
 
 | Pack | Sources | What it matches |
 | :--- | :--- | :--- |
@@ -279,6 +280,7 @@ Every Playbook ships five offline evals that run in the `faber-eval` engine with
 | `signatures/hetzner-hccm-rate-limit-lb` | kubernetes, loki | Matches Hetzner Cloud Controller Manager (hcloud-cloud-controller-manager) API rate_limit_exceeded errors, LoadBalancer target sync failures, and private network attachment errors. |
 | `signatures/hpa-unable-to-compute-metrics` | kubernetes, prometheus | Matches Kubernetes HorizontalPodAutoscaler FailedGetResourceMetric, FailedGetExternalMetric, and missing container resource request conditions. |
 | `signatures/image-pull-signature-rejected` | kubernetes, loki, victorialogs | Matches admission controller and registry verification errors where an unsigned or untrusted container image fails Cosign, Sigstore, or Binary Authorization checks. |
+| `signatures/k8s-dra-stale-cdi-device` | alertmanager, kubernetes, loki, prometheus, victorialogs | Matches GPU and accelerator pods failing in CreateContainerError with unresolvable CDI devices after a DRA kubelet plugin restart invalidates older ResourceClaims. |
 | `signatures/k8s-oom-crashloop` | kubernetes, loki, prometheus, victorialogs | Matches containers killed by the kernel OOM killer or stuck in CrashLoopBackOff, plus runtime heap exhaustion lines that precede an OOMKill. |
 | `signatures/kyverno-admission-blocked` | kubernetes, loki | Matches Kyverno validating webhook denials blocking pods or deployments that violate Pod Security Standards, image verification, or disallow-privileged policies. |
 | `signatures/multicloud-csi-volume-attach-stuck` | kubernetes, loki, prometheus | Matches cross-cloud Kubernetes CSI FailedAttachVolume, Multi-Attach errors for ReadWriteOnce volumes, and VolumeAttachment timeout events across Hetzner, Scaleway, OVHcloud, DigitalOcean, AWS, Azure, and GCP. |

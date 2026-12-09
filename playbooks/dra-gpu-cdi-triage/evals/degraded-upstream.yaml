@@ -1,0 +1,91 @@
+name: dra-gpu-cdi-triage-degraded-upstream
+description: The ResourceSlice API cannot be read because DRA is not enabled or API discovery fails, so the Playbook notifies with zero diff
+evalKind: degraded_upstream
+playbookPath: ../playbook.yaml
+triggerSource: kubernetes
+input:
+  namespace: ai
+  pod: inference-api-7c9d8f-abcde
+  nodeName: gpu-node-01
+mockK8s:
+  objects:
+    - apiVersion: v1
+      kind: Pod
+      metadata:
+        name: inference-api-7c9d8f-abcde
+        namespace: ai
+        creationTimestamp: '2026-12-03T10:00:05Z'
+        ownerReferences:
+          - apiVersion: apps/v1
+            kind: ReplicaSet
+            name: inference-api-7c9d8f
+            controller: true
+      spec:
+        nodeName: gpu-node-01
+        resourceClaims:
+          - name: gpu
+            resourceClaimName: inference-api-gpu-claim
+      status:
+        phase: Pending
+        containerStatuses:
+          - name: server
+            ready: false
+            state:
+              waiting:
+                reason: CreateContainerError
+                message: 'CDI device injection failed: unresolvable CDI devices gpu.nvidia.com/gpu=GPU-0001'
+    - apiVersion: v1
+      kind: Event
+      metadata:
+        name: inference-api-cdi-fail
+        namespace: ai
+      type: Warning
+      reason: Failed
+      message: 'Error: CDI device injection failed: unresolvable CDI devices gpu.nvidia.com/gpu=GPU-0001'
+      count: 4
+      involvedObject:
+        kind: Pod
+        name: inference-api-7c9d8f-abcde
+        namespace: ai
+scriptedTurns:
+  - usage:
+      inputTokens: 1900
+      cachedTokens: 950
+      outputTokens: 160
+    toolCalls:
+      - name: k8s_get
+        arguments:
+          version: v1
+          resource: pods
+          namespace: ai
+          name: inference-api-7c9d8f-abcde
+      - name: k8s_events
+        arguments:
+          namespace: ai
+          involvedObjectName: inference-api-7c9d8f-abcde
+      - name: k8s_list
+        arguments:
+          apiGroup: resource.k8s.io
+          version: v1
+          resource: resourceslices
+  - usage:
+      inputTokens: 2100
+      cachedTokens: 1050
+      outputTokens: 170
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: notify
+          severity: warning
+          rootCause: Unable to read resource.k8s.io/v1 ResourceSlice API to compare claim and slice timestamps
+          summary: Pod ai/inference-api-7c9d8f-abcde failed with unresolvable CDI devices, but the ResourceSlice API could not be read (DRA API not enabled or discovery failed). Notified operators with zero repository changes.
+          evidence:
+            - k8s_list on resource.k8s.io/v1 resourceslices returned a discovery error
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+    - post-brief
+  maxSteps: 6
+  maxCostUsd: 0.05
