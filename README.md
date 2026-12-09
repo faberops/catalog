@@ -12,12 +12,12 @@ Categories map 1:1 to the Faber domain model and the four tabs of the catalog br
 
 | Directory | Holds | Packs |
 | :--- | :--- | :--- |
-| `playbooks/` | a `Playbook` plus a parameterized `Automation` template, a safety contract and five offline evals | 114 |
+| `playbooks/` | a `Playbook` plus a parameterized `Automation` template, a safety contract and at least five offline evals | 115 |
 | `connectors/` | reusable `Connector` definitions, read-only or notify by default | 22 |
 | `signatures/` | log, metric, flow and Kubernetes failure patterns with replayed samples | 35 |
 | `validators/` | zero-egress sandbox images and a `Repository` example that binds them | 5 |
 
-Total: 176 packs across four categories, backed by 570 offline evals.
+Total: 177 packs across four categories, backed by 576 offline evals.
 
 ```text
 playbooks/<name>/
@@ -41,7 +41,7 @@ index.json            generated, checked in CI
 
 Ceiling is the highest trust any action can ever reach. Faber installs every Playbook at the default trust, and only earned trust under a `TrustPolicy` moves it up toward the ceiling. Every mutating Playbook ships with universal GitOps, IaC, or App repository path globs and `repoLayout: auto` defaults so teams can install packs without editing `blastRadius.paths`.
 
-### Core Kubernetes, GitOps and Post-Quantum Security (15)
+### Core Kubernetes, GitOps and Post-Quantum Security (16)
 
 | Pack | Ceiling | Default trust | Rollback | What it does |
 | :--- | :--- | :--- | :--- | :--- |
@@ -55,6 +55,7 @@ Ceiling is the highest trust any action can ever reach. Faber installs every Pla
 | `playbooks/hubble-drop-triage` | Auto | Observe | `read-only` | Explains bursts of Cilium packet drops seen by Hubble, separating intended policy denials from policy gaps and datapath faults, in a read-only brief. |
 | `playbooks/image-cve-patch` | Auto | HITL | `revert-pr` | Turns Trivy Operator VulnerabilityReports with a fixed version into digest-pinned image bump pull requests, Auto for patch-level bumps and HITL for minor bumps. |
 | `playbooks/ingress-to-gateway-migrator` | HITL | HITL | `revert-pr` | Migrates legacy networking.k8s.io/v1 Ingress manifests to standard Kubernetes Gateway API HTTPRoute manifests one service at a time in small HITL GitOps pull requests. |
+| `playbooks/kubernetes-upgrade-readiness` | Auto | Observe | `read-only` | Read-only audit of self-managed Talos, kubeadm, k3s and RKE2 clusters ahead of a minor Kubernetes upgrade, posting one brief with every blocking PodDisruptionBudget, removed API in repository manifests, fail-closed webhook without ready endpoints, and kubelet version skew. |
 | `playbooks/oomkill-rightsizer` | AITL | HITL | `revert-pr` | Raises memory requests and limits for containers that are repeatedly OOMKilled, sized from observed peak usage, through a cooled-down pull request. |
 | `playbooks/ops-hygiene` | AITL | HITL | `revert-pr` | Weekly audit that migrates manifests off deprecated or removed Kubernetes API versions through small validated pull requests. |
 | `playbooks/pqc-readiness-audit` | Auto | Observe | `read-only` | Audits Kubernetes gateways, ingress policies, cert-manager certificates, and proxy workloads for post-quantum TLS readiness (TLS 1.3 with hybrid X25519MLKEM768 / ML-KEM-1024 and CNSA 2.0 alignment) and posts a prioritized inventory brief without touching Secrets or mutating state. |

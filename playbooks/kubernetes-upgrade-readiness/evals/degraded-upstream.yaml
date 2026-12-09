@@ -1,0 +1,58 @@
+name: kubernetes-upgrade-readiness-degraded-upstream
+description: Kubernetes API discovery fails, so the Playbook posts a critical notification with zero diff instead of guessing upgrade readiness
+triggerSource: cron
+input:
+  targetVersion: '1.32'
+  clusterDistribution: rke2
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: Event
+    metadata:
+      name: api-discovery-failed
+      namespace: kube-system
+    type: Warning
+    reason: APIDiscoveryFailed
+    message: 'unable to retrieve server API groups during discovery: Get https://10.96.0.1:443/api: dial tcp 10.96.0.1:443: i/o timeout'
+    involvedObject:
+      kind: APIService
+      name: v1.
+      namespace: kube-system
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_events
+    arguments:
+      namespace: kube-system
+      involvedObjectName: v1.
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 150
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      severity: critical
+      targetVersion: '1.32'
+      clusterDistribution: rke2
+      rootCause: Kubernetes API discovery failed with i/o timeout against kube-apiserver
+      summary: Upgrade readiness audit for target 1.32 could not be completed because Kubernetes API discovery failed.
+      recommendedFix: Restore kube-apiserver health and API discovery connectivity before running the pre-upgrade readiness audit again.
+      evidence:
+      - Event kube-system/api-discovery-failed reason=APIDiscoveryFailed
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - post-brief
+  expectedOutputFields:
+    severity: critical
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

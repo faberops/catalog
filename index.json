@@ -1,11 +1,11 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-04T20:11:08Z",
+  "generatedAt": "2026-12-09T09:45:49Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
     "connectors": 22,
-    "playbooks": 114,
+    "playbooks": 115,
     "signatures": 35,
     "validators": 5
   },
@@ -6527,6 +6527,75 @@
         "regression_bad_diff"
       ],
       "fixturesDigest": "sha256:099482ed88c23011595d91334a99bf5f6031ea5c26c8e61698c4acc34ec30836"
+    },
+    {
+      "id": "playbooks/kubernetes-upgrade-readiness",
+      "name": "kubernetes-upgrade-readiness",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Self-Managed Kubernetes Upgrade Readiness Auditor",
+      "description": "Read-only audit of self-managed Talos, kubeadm, k3s and RKE2 clusters ahead of a minor Kubernetes upgrade, posting one brief with every blocking PodDisruptionBudget, removed API in repository manifests, fail-closed webhook without ready endpoints, and kubelet version skew.",
+      "tags": [
+        "kubernetes",
+        "talos",
+        "kubeadm",
+        "k3s",
+        "rke2",
+        "upgrade",
+        "readiness",
+        "deprecations",
+        "pdb",
+        "webhooks",
+        "observe"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/kubernetes-upgrade-readiness",
+      "digest": "sha256:cced7bdb2cff0d31e9a943f6681bca5f59f611fdceeea4c9ab288ba3ced0affc",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive-kubeadm.yaml",
+        "evals/positive-talos.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/kubernetes-upgrade-readiness:2",
+      "safety": {
+        "ceiling": "Auto",
+        "defaultTrust": "Observe",
+        "rollbackStrategy": "read-only",
+        "actions": [
+          {
+            "name": "post-brief",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ]
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:008445a1d7ac926fe57a5c38d1459bd3e763a6d939a5efa1da488da7aacc6b79"
     },
     {
       "id": "playbooks/kyverno-policy-violation-fixer",

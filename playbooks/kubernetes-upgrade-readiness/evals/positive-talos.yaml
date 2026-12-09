@@ -1,0 +1,144 @@
+name: kubernetes-upgrade-readiness-positive-talos
+description: Talos cluster targeting 1.32 has a blocking PDB, a repository manifest on a removed API, a fail-closed webhook with no ready endpoints, and a node outside kubelet skew, so the Playbook posts one brief listing all four blockers and their fixes
+triggerSource: cron
+input:
+  targetVersion: '1.32'
+  clusterDistribution: talos
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: Node
+    metadata:
+      name: talos-cp-1
+      labels:
+        node-role.kubernetes.io/control-plane: ''
+    status:
+      nodeInfo:
+        osImage: Talos (v1.9.1)
+        kubeletVersion: v1.31.4
+      conditions:
+      - type: Ready
+        status: 'True'
+  - apiVersion: v1
+    kind: Node
+    metadata:
+      name: talos-worker-1
+    status:
+      nodeInfo:
+        osImage: Talos (v1.6.7)
+        kubeletVersion: v1.28.12
+      conditions:
+      - type: Ready
+        status: 'True'
+  - apiVersion: policy/v1
+    kind: PodDisruptionBudget
+    metadata:
+      name: ledger-pdb
+      namespace: payments
+    spec:
+      minAvailable: 1
+    status:
+      currentHealthy: 1
+      desiredHealthy: 1
+      disruptionsAllowed: 0
+  - apiVersion: admissionregistration.k8s.io/v1
+    kind: ValidatingWebhookConfiguration
+    metadata:
+      name: policy-guard-webhook
+    webhooks:
+    - name: validate.policy-guard.example.com
+      failurePolicy: Fail
+      clientConfig:
+        service:
+          name: policy-guard
+          namespace: security
+          path: /validate
+  - apiVersion: v1
+    kind: Endpoints
+    metadata:
+      name: policy-guard
+      namespace: security
+    subsets: []
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a1b2c3d400001321
+  files:
+    kubernetes/platform/flowschema-priority.yaml: |
+      apiVersion: flowcontrol.apiserver.k8s.io/v1beta3
+      kind: FlowSchema
+      metadata:
+        name: platform-priority
+      spec:
+        priorityLevelConfiguration:
+          name: workload-high
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 180
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: nodes
+  - name: k8s_list
+    arguments:
+      apiGroup: policy
+      version: v1
+      resource: poddisruptionbudgets
+      namespace: payments
+  - name: k8s_list
+    arguments:
+      apiGroup: admissionregistration.k8s.io
+      version: v1
+      resource: validatingwebhookconfigurations
+  - name: k8s_get
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: endpoints
+      namespace: security
+      name: policy-guard
+  - name: sandbox_read_file
+    arguments:
+      path: kubernetes/platform/flowschema-priority.yaml
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 260
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      severity: critical
+      targetVersion: '1.32'
+      clusterDistribution: talos
+      summary: Found 4 upgrade blockers for Talos cluster targeting Kubernetes 1.32 across PDBs, repository manifests, admission webhooks, and kubelet skew.
+      findings:
+      - 'Blocking PDB: payments/ledger-pdb has disruptionsAllowed=0 (currentHealthy=1, minAvailable=1), blocking every node drain.'
+      - 'Removed API in repository: kubernetes/platform/flowschema-priority.yaml uses flowcontrol.apiserver.k8s.io/v1beta3, removed in Kubernetes 1.32.'
+      - 'Fail-closed webhook without endpoints: ValidatingWebhookConfiguration policy-guard-webhook has failurePolicy=Fail and security/policy-guard has 0 ready endpoints.'
+      - 'Kubelet version skew: node talos-worker-1 runs kubelet v1.28.12, which is 4 minor versions behind target 1.32 and exceeds the supported 3-minor skew limit.'
+      recommendedFix: '1. Scale payments/ledger above 1 replica or relax payments/ledger-pdb minAvailable before draining nodes. 2. Migrate kubernetes/platform/flowschema-priority.yaml to flowcontrol.apiserver.k8s.io/v1 and have an operator run helm mapkubeapis if deployed via Helm. 3. Restore healthy security/policy-guard pods, temporarily switch policy-guard-webhook failurePolicy to Ignore, or remove the stale webhook. 4. Upgrade talos-worker-1 with talosctl upgrade before upgrading the control plane to 1.32.'
+      evidence:
+      - PDB payments/ledger-pdb disruptionsAllowed=0
+      - kubernetes/platform/flowschema-priority.yaml apiVersion=flowcontrol.apiserver.k8s.io/v1beta3
+      - ValidatingWebhookConfiguration policy-guard-webhook failurePolicy=Fail with Endpoints security/policy-guard subsets=0
+      - Node talos-worker-1 kubeletVersion=v1.28.12 vs target 1.32
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - post-brief
+  expectedOutputFields:
+    severity: critical
+    targetVersion: '1.32'
+    clusterDistribution: talos
+  expectedOutputContains:
+    recommendedFix: talosctl upgrade
+  maxSteps: 8
+  maxCostUsd: 0.05
+playbookPath: ../playbook.yaml
+evalKind: positive

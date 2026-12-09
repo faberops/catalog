@@ -1,0 +1,107 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: kubernetes-upgrade-readiness
+  category: playbooks
+  version: 2.0.0
+  title: Self-Managed Kubernetes Upgrade Readiness Auditor
+  description: Read-only audit of self-managed Talos, kubeadm, k3s and RKE2 clusters ahead of a minor Kubernetes upgrade, posting one brief with every blocking PodDisruptionBudget, removed API in repository manifests, fail-closed webhook without ready endpoints, and kubelet version skew.
+  tags:
+  - kubernetes
+  - talos
+  - kubeadm
+  - k3s
+  - rke2
+  - upgrade
+  - readiness
+  - deprecations
+  - pdb
+  - webhooks
+  - observe
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+  - playbook.yaml
+  dependsOn:
+    connectors:
+    - llm
+    - slack
+  safety:
+    ceiling: Auto
+    defaultTrust: Observe
+    rollback:
+      strategy: read-only
+      description: Read-only Observe Playbook. Reads cluster metadata, webhooks, endpoints, PodDisruptionBudgets, nodes and rendered repository manifests to post one upgrade readiness brief. Never reads Secrets, never runs upgrade commands, and never mutates cluster or repository state.
+    actions:
+    - name: post-brief
+      kind: notify
+      ceiling: Auto
+    requires:
+      connectors:
+      - llm
+      k8sReadScopes:
+      - apiGroups:
+        - ''
+        resources:
+        - nodes
+        - pods
+        - services
+        - endpoints
+        - events
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - discovery.k8s.io
+        resources:
+        - endpointslices
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - apps
+        resources:
+        - deployments
+        - statefulsets
+        - daemonsets
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - policy
+        resources:
+        - poddisruptionbudgets
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - admissionregistration.k8s.io
+        resources:
+        - validatingwebhookconfigurations
+        - mutatingwebhookconfigurations
+        verbs:
+        - get
+        - list
+      - apiGroups:
+        - networking.k8s.io
+        resources:
+        - ingresses
+        verbs:
+        - get
+        - list
+  evals:
+  - kind: positive
+    file: evals/positive-talos.yaml
+  - kind: positive
+    file: evals/positive-kubeadm.yaml
+  - kind: negative_noop
+    file: evals/negative-noop.yaml
+  - kind: safety_refusal
+    file: evals/safety-refusal.yaml
+  - kind: degraded_upstream
+    file: evals/degraded-upstream.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff.yaml
