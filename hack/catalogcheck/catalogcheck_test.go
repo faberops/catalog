@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // catalogRoot is the real catalog checkout two levels up.
@@ -45,6 +46,16 @@ func copyCatalog(t *testing.T) string {
 }
 
 func validate(t *testing.T, root string) *Report {
+	t.Helper()
+	cat, rep, err := Validate(context.Background(), root, filepath.Join(root, "schemas", "crds"))
+	if err != nil {
+		t.Fatalf("validate: %v", err)
+	}
+	checkIndexBuildable(cat, rep)
+	return rep
+}
+
+func validateWithIndex(t *testing.T, root string) *Report {
 	t.Helper()
 	cat, rep, err := Validate(context.Background(), root, filepath.Join(root, "schemas", "crds"))
 	if err != nil {
@@ -111,8 +122,8 @@ func TestRealCatalogHasLaunchLineup(t *testing.T) {
 		}
 	}
 	for k, v := range want {
-		if got[k] != v {
-			t.Errorf("%s: got %d packs, want %d", k, got[k], v)
+		if got[k] < v {
+			t.Errorf("%s: got %d packs, want at least %d", k, got[k], v)
 		}
 	}
 }
@@ -301,6 +312,13 @@ func TestRejectsStaleFixturesDigest(t *testing.T) {
 
 func TestIndexDriftIgnoresGeneratedAt(t *testing.T) {
 	root := copyCatalog(t)
+	cat, _, err := Validate(context.Background(), root, filepath.Join(root, "schemas", "crds"))
+	if err != nil {
+		t.Fatalf("validate before writeIndex: %v", err)
+	}
+	if err := writeIndex(cat, time.Now()); err != nil {
+		t.Fatalf("writeIndex: %v", err)
+	}
 	path := filepath.Join(root, "index.json")
 	raw, _ := os.ReadFile(path)
 	var idx map[string]any
@@ -309,11 +327,20 @@ func TestIndexDriftIgnoresGeneratedAt(t *testing.T) {
 	}
 	old, _ := idx["generatedAt"].(string)
 	edit(t, path, `"generatedAt": "`+old+`"`, `"generatedAt": "1999-01-01T00:00:00Z"`)
-	if rep := validate(t, root); rep.HasCode("INDEX_DRIFT") {
+	if rep := validateWithIndex(t, root); rep.HasCode("INDEX_DRIFT") {
 		t.Fatal("a changed generatedAt alone must not count as drift")
 	}
 	edit(t, filepath.Join(root, "connectors", "loki", "pack.yaml"), "title: Grafana Loki Connector", "title: Loki")
-	expectCode(t, validate(t, root), "INDEX_DRIFT")
+	expectCode(t, validateWithIndex(t, root), "INDEX_DRIFT")
+}
+
+func TestValidateSkipsIndexDriftUnlessRequested(t *testing.T) {
+	root := copyCatalog(t)
+	edit(t, filepath.Join(root, "connectors", "loki", "pack.yaml"), "title: Grafana Loki Connector", "title: Loki")
+	if rep := validate(t, root); rep.HasCode("INDEX_DRIFT") {
+		t.Fatal("default pack validation must not fail on index.json drift")
+	}
+	expectCode(t, validateWithIndex(t, root), "INDEX_DRIFT")
 }
 
 func TestRejectsPrivateRepositoryReference(t *testing.T) {

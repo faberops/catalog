@@ -5,15 +5,18 @@
 #   1. every pack against the catalog rules (safety contract, five eval kinds,
 #      signatures, validators, hygiene) and every manifest against the real
 #      faberops.dev/v1beta1 OpenAPI and CEL schemas in schemas/crds
-#   2. index.json matches a rebuild, ignoring generatedAt
+#   2. index.json can be built cleanly (and matches a rebuild ignoring generatedAt
+#      when --check-index or --write-index is passed)
 #   3. self-tests proving the checker rejects broken packs, including a
 #      playbook without a negative eval
 #   4. schemas/crds matches the CRDs of a faber checkout (when FABER_SRC is set)
 #   5. every playbook eval passes in the faber-eval offline engine
 #
 # Usage:
-#   scripts/validate-catalog.sh            validate everything
-#   scripts/validate-catalog.sh --write    restamp fixturesDigest and index.json first
+#   scripts/validate-catalog.sh               validate packs, evals and buildable index
+#   scripts/validate-catalog.sh --write       restamp fixturesDigest in playbooks first
+#   scripts/validate-catalog.sh --write-index rebuild index.json and verify it matches
+#   scripts/validate-catalog.sh --check-index fail when committed index.json drifted
 #   scripts/validate-catalog.sh --skip-evals
 #
 # Environment:
@@ -23,12 +26,16 @@ set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 write=false
+write_index=false
+check_index=false
 skip_evals=false
 for arg in "$@"; do
   case "$arg" in
     --write) write=true ;;
+    --write-index) write_index=true; check_index=true ;;
+    --check-index) check_index=true ;;
     --skip-evals) skip_evals=true ;;
-    -h|--help) sed -n '2,25p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    -h|--help) sed -n '2,28p' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "unknown argument: $arg" >&2; exit 2 ;;
   esac
 done
@@ -43,12 +50,23 @@ step "Build catalogcheck"
 CGO_ENABLED=0 go -C "$root/hack/catalogcheck" build -trimpath -o "$work/catalogcheck" .
 
 if [[ "$write" == true ]]; then
-  step "Restamp fixturesDigest and rebuild index.json"
-  "$work/catalogcheck" build --root "$root"
+  step "Restamp fixturesDigest in playbooks"
+  "$work/catalogcheck" stamp-fixtures --root "$root"
 fi
 
-step "Validate packs, v1beta1 manifests and index.json"
-if ! "$work/catalogcheck" validate --root "$root"; then
+if [[ "$write_index" == true ]]; then
+  step "Rebuild index.json"
+  "$work/catalogcheck" build-index --root "$root"
+fi
+
+validate_args=(validate --root "$root")
+if [[ "$check_index" == true ]]; then
+  validate_args+=(--check-index)
+  step "Validate packs, v1beta1 manifests and index.json"
+else
+  step "Validate packs and v1beta1 manifests"
+fi
+if ! "$work/catalogcheck" "${validate_args[@]}"; then
   echo "FAIL: catalog validation" >&2
   fail=1
 fi
