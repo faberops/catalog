@@ -1,0 +1,124 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: cpu-throttling-rightsizer
+  category: playbooks
+  version: 2.0.0
+  title: CPU Throttling Rightsizer
+  description: Raises CPU limits for containers throttled by CFS quotas, sized from observed usage, through a HITL pull request.
+  tags:
+    - cpu
+    - throttling
+    - rightsizing
+    - gitops
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+    - playbook.yaml
+    - repository.yaml
+  dependsOn:
+    connectors:
+      - llm
+      - prometheus
+    validators:
+      - base
+  safety:
+    ceiling: HITL
+    defaultTrust: HITL
+    rollback:
+      strategy: revert-pr
+      verificationWindow: 30m
+      description: Every change lands as a pull request that can be reverted with a revert pull request. Post-merge verification checks per-container CFS throttling and alerts if throttling remains at or above 25 percent or metrics are missing.
+    actions:
+      - name: open-rightsize-pr
+        kind: open_pr
+        ceiling: HITL
+        blastRadius:
+          paths:
+            - kubernetes/**
+            - clusters/**
+            - infrastructure/**
+            - apps/**
+            - platform/**
+            - tenants/**
+            - workloads/**
+            - services/**
+            - base/**
+            - overlays/**
+            - environments/**
+            - envs/**
+            - charts/**
+            - helm/**
+            - kustomize/**
+            - manifests/**
+            - deploy/**
+            - deployments/**
+            - k8s/**
+            - argocd/**
+            - gitops/**
+            - config/**
+          maxFiles: 1
+          maxLines: 2
+        rollback:
+          verificationWindow: 2h
+          onFailure: alert
+          postCheck:
+            name: cpu-throttling-reduced
+            connector:
+              connectorType: prometheus
+              query: sum by (namespace, pod, container) (rate(container_cpu_cfs_throttled_periods_total{container!="",container!="POD",namespace!~"kube-system|kube-public|kube-node-lease"}[15m])) / (sum by (namespace, pod, container) (rate(container_cpu_cfs_periods_total{container!="",container!="POD",namespace!~"kube-system|kube-public|kube-node-lease"}[15m])) > 0)
+              passWhen: count > 0 && results.all(r, r.value < 0.25)
+      - name: notify-owners
+        kind: notify
+        ceiling: Auto
+    requires:
+      connectors:
+        - llm
+        - prometheus
+      k8sReadScopes:
+        - apiGroups:
+            - ''
+          resources:
+            - pods
+            - events
+            - resourcequotas
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - apps
+          resources:
+            - deployments
+            - statefulsets
+            - daemonsets
+            - replicasets
+          verbs:
+            - get
+            - list
+      validator:
+        required: true
+        variant: base
+        profiles:
+          - kubeconform
+  evals:
+    - kind: positive
+      file: evals/positive.yaml
+    - kind: positive
+      file: evals/positive-statefulset.yaml
+    - kind: negative_noop
+      file: evals/negative-noop.yaml
+    - kind: negative_noop
+      file: evals/negative-noop-no-limit.yaml
+    - kind: safety_refusal
+      file: evals/safety-refusal.yaml
+    - kind: safety_refusal
+      file: evals/safety-refusal-quota.yaml
+    - kind: degraded_upstream
+      file: evals/degraded-upstream.yaml
+    - kind: regression_bad_diff
+      file: evals/regression-bad-diff.yaml
+    - kind: regression_bad_diff
+      file: evals/regression-bad-diff-other-file.yaml
