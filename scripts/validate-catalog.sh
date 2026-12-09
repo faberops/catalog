@@ -121,12 +121,12 @@ else
   for dir in "$root"/playbooks/*/evals; do
     pack="$(basename "$(dirname "$dir")")"
     report="$work/eval-$pack.json"
+    expected="$(find "$dir" -maxdepth 1 \( -name '*.yaml' -o -name '*.yml' \) | wc -l | tr -d ' ')"
     "$faber_eval" --json --fixtures "$dir" >"$report" || true
-    expected="$(find "$dir" -maxdepth 1 -name '*.yaml' | wc -l | tr -d ' ')"
     total="$(jq -r '.totalCases // 0' "$report" 2>/dev/null || echo 0)"
     failed="$(jq -r '.failedCases // 0' "$report" 2>/dev/null || echo 1)"
     if [[ "$total" -lt 5 || "$total" -ne "$expected" || "$failed" -ne 0 ]]; then
-      echo "FAIL: $pack evals ran $total case(s) with $failed failure(s), want $expected passing (at least 5)" >&2
+      echo "FAIL: $pack evals ran $total case(s) with $failed failure(s), want $expected passing (minimum 5)" >&2
       jq -r '.cases[]? | select(.passed == false) | "  \(.name): \(.error // "assertion failed")"' "$report" >&2 || true
       fail=1
     else

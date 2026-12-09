@@ -12,12 +12,12 @@ Categories map 1:1 to the Faber domain model and the four tabs of the catalog br
 
 | Directory | Holds | Packs |
 | :--- | :--- | :--- |
-| `playbooks/` | a `Playbook` plus a parameterized `Automation` template, a safety contract and five offline evals | 115 |
+| `playbooks/` | a `Playbook` plus a parameterized `Automation` template, a safety contract and five offline evals | 116 |
 | `connectors/` | reusable `Connector` definitions, read-only or notify by default | 22 |
 | `signatures/` | log, metric, flow and Kubernetes failure patterns with replayed samples | 36 |
 | `validators/` | zero-egress sandbox images and a `Repository` example that binds them | 5 |
 
-Total: 178 packs across four categories, backed by 575 offline evals.
+Total: 179 packs across four categories, backed by 588 offline evals.
 
 ```text
 playbooks/<name>/
@@ -41,7 +41,7 @@ index.json            generated, checked in CI
 
 Ceiling is the highest trust any action can ever reach. Faber installs every Playbook at the default trust, and only earned trust under a `TrustPolicy` moves it up toward the ceiling. Every mutating Playbook ships with universal GitOps, IaC, or App repository path globs and `repoLayout: auto` defaults so teams can install packs without editing `blastRadius.paths`.
 
-### Core Kubernetes, GitOps and Post-Quantum Security (15)
+### Core Kubernetes, GitOps and Post-Quantum Security (16)
 
 | Pack | Ceiling | Default trust | Rollback | What it does |
 | :--- | :--- | :--- | :--- | :--- |
@@ -60,6 +60,7 @@ Ceiling is the highest trust any action can ever reach. Faber installs every Pla
 | `playbooks/pqc-readiness-audit` | Auto | Observe | `read-only` | Audits Kubernetes gateways, ingress policies, cert-manager certificates, and proxy workloads for post-quantum TLS readiness (TLS 1.3 with hybrid X25519MLKEM768 / ML-KEM-1024 and CNSA 2.0 alignment) and posts a prioritized inventory brief without touching Secrets or mutating state. |
 | `playbooks/pqc-tls-migrator` | HITL | HITL | `revert-pr` | Opens small, sandbox-validated GitOps pull requests under strict HITL approval to enforce TLS 1.3 with hybrid post-quantum key exchange (X25519MLKEM768) on gateways and upgrade cert-manager Certificates from RSA-2048 to ECDSA P-384 with Always rotation. |
 | `playbooks/pr-change-reviewer` | HITL | Observe | `revert-pr` | Reviews Kubernetes and GitOps pull requests with rendered flate diffs, controller-fetched release notes, live cluster context, risk scoring and optional HITL fixes. |
+| `playbooks/webhook-cert-expiry` | HITL | HITL | `revert-pr` | Finds admission webhooks with expired, expiring or mismatched caBundle certificates, posts a brief prioritizing failurePolicy Fail webhooks, and opens a HITL pull request to add cert-manager.io/inject-ca-from where cert-manager issues the serving certificate. |
 
 ### Security, Compliance and Supply Chain (11)
 
