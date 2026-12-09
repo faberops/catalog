@@ -12,12 +12,12 @@ Categories map 1:1 to the Faber domain model and the four tabs of the catalog br
 
 | Directory | Holds | Packs |
 | :--- | :--- | :--- |
-| `playbooks/` | a `Playbook` plus a parameterized `Automation` template, a safety contract and five offline evals | 114 |
+| `playbooks/` | a `Playbook` plus a parameterized `Automation` template, a safety contract and at least five offline evals | 115 |
 | `connectors/` | reusable `Connector` definitions, read-only or notify by default | 22 |
-| `signatures/` | log, metric, flow and Kubernetes failure patterns with replayed samples | 35 |
+| `signatures/` | log, metric, flow and Kubernetes failure patterns with replayed samples | 36 |
 | `validators/` | zero-egress sandbox images and a `Repository` example that binds them | 5 |
 
-Total: 176 packs across four categories, backed by 570 offline evals.
+Total: 178 packs across four categories, backed by 577 offline evals.
 
 ```text
 playbooks/<name>/
@@ -92,12 +92,13 @@ Ceiling is the highest trust any action can ever reach. Faber installs every Pla
 | `playbooks/slo-error-budget-burn-triage` | Auto | Observe | `read-only` | Read-only SRE triage that correlates fast and slow SLO error-budget burn alerts with recent Deployment rollouts, pod restarts, and Prometheus latency or 5xx metrics. |
 | `playbooks/vpa-hpa-conflict-rightsizer` | HITL | HITL | `revert-pr` | Detects workloads targeted simultaneously by HorizontalPodAutoscaler and mutating VerticalPodAutoscaler on CPU or memory metrics, opening small HITL pull requests to eliminate autoscaling thrash. |
 
-### Databases, Messaging and Stateful Ops (11)
+### Databases, Messaging and Stateful Ops (12)
 
 | Pack | Ceiling | Default trust | Rollback | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `playbooks/clickhouse-operator-hygiene` | HITL | HITL | `revert-pr` | Audits ClickHouseInstallation manifests for unbounded query max_memory_usage, missing PodDisruptionBudgets, and unpinned image tags, opening small HITL GitOps pull requests. |
 | `playbooks/cnpg-postgres-hygiene` | HITL | HITL | `revert-pr` | Audits CloudNativePG Cluster and ScheduledBackup manifests for missing backup schedules, retention policies, monitoring PodMonitor enablement, and safe WAL archiving configuration, opening small HITL GitOps pull requests. |
+| `playbooks/db-connection-pool-fixer` | HITL | HITL | `revert-pr` | Sizes application database connection pools to fit the database connection budget with headroom when pool exhaustion errors occur, through a HITL pull request. |
 | `playbooks/elasticsearch-opensearch-cluster-hygiene` | HITL | HITL | `revert-pr` | Audits ECK Elasticsearch manifests for missing JVM heap bounds, single-node production nodeSets, and disabled HTTP TLS, opening small HITL GitOps pull requests. |
 | `playbooks/kafka-strimzi-cluster-hygiene` | HITL | HITL | `revert-pr` | Audits Strimzi Kafka clusters and KafkaTopic resources for single-replica topics lacking min.insync.replicas durability, unbounded retention.bytes risking broker disk full outages, and missing deleteClaim protection, opening small HITL GitOps pull requests. |
 | `playbooks/longhorn-rook-ceph-storage-triage` | Auto | Observe | `read-only` | Read-only storage reliability triage that inspects Rook-Ceph CephCluster health, Longhorn volume robustness, and stuck PersistentVolumeClaims, posting an actionable storage brief. |
@@ -252,7 +253,7 @@ Every Playbook ships five offline evals that run in the `faber-eval` engine with
 | `connectors/pagerduty` | `pagerduty` | P1 | `notify`, `trigger` | Receives PagerDuty v3 webhooks as alert envelopes and posts briefs as incident notes through Events v2. |
 | `connectors/webhook` | `webhook` | P1 | `read`, `notify` | Signed HTTP webhook and CloudEvents connector for Google Cloud Pub/Sub push alerts, Argo CD Notifications, GitHub webhooks, and GKE upgrade notices. |
 
-## Failure Signatures (35)
+## Failure Signatures (36)
 
 | Pack | Sources | What it matches |
 | :--- | :--- | :--- |
@@ -269,6 +270,7 @@ Every Playbook ships five offline evals that run in the `faber-eval` engine with
 | `signatures/cilium-hubble-drops` | hubble, prometheus | Matches Hubble flows with a DROPPED verdict caused by policy denials, missing routes or conntrack pressure, plus the matching Cilium drop metrics. |
 | `signatures/coredns-servfail-conntrack-full` | kubernetes, loki, prometheus | Matches CoreDNS upstream SERVFAIL and i/o timeout bursts alongside kernel nf_conntrack table full packet drops on Kubernetes nodes. |
 | `signatures/crossplane-managed-resource-sync-fail` | kubernetes, loki | Matches Crossplane Provider unhealthy package revisions, ReconcileError Synced=False managed resources, and Composition patch failures. |
+| `signatures/db-connection-pool-exhausted` | loki, prometheus, victorialogs | Matches database connection pool exhaustion and max_connections errors across HikariCP, PostgreSQL, MySQL and Go SQL or pgx pools. |
 | `signatures/envoy-gateway-upstream-reset` | kubernetes, loki, prometheus | Matches Envoy Gateway proxy access log response flags URX, UF, UO, and UH indicating upstream connection resets, circuit breaker overflows, or missing healthy endpoints. |
 | `signatures/falco-container-escape-syscall` | tetragon, loki, kubernetes | Matches Falco and Tetragon kernel runtime alerts for container namespace escapes, privileged mount attempts, and unexpected host binary execution. |
 | `signatures/flux-argocd-sync` | kubernetes, loki, victorialogs | Matches Flux Kustomization and HelmRelease reconciliation failures and Argo CD Application sync or health failures. |

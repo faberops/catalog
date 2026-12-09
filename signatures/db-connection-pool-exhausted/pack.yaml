@@ -1,0 +1,26 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: db-connection-pool-exhausted
+  category: signatures
+  version: 2.0.0
+  title: Database Connection Pool Exhausted
+  description: Matches database connection pool exhaustion and max_connections errors across HikariCP, PostgreSQL, MySQL and Go SQL or pgx pools.
+  tags:
+  - database
+  - postgres
+  - mysql
+  - hikaricp
+  - connection-pool
+  - pgx
+  maintainers:
+  - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  signature:
+    file: signature.yaml
+    sources:
+    - loki
+    - prometheus
+    - victorialogs

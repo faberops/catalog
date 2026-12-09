@@ -124,12 +124,13 @@ else
     "$faber_eval" --json --fixtures "$dir" >"$report" || true
     total="$(jq -r '.totalCases // 0' "$report" 2>/dev/null || echo 0)"
     failed="$(jq -r '.failedCases // 0' "$report" 2>/dev/null || echo 1)"
-    if [[ "$total" -ne 5 || "$failed" -ne 0 ]]; then
-      echo "FAIL: $pack evals ran $total case(s) with $failed failure(s), want 5 passing" >&2
+    expected="$(find "$dir" -maxdepth 1 -name '*.yaml' | wc -l | tr -d ' ')"
+    if [[ "$total" -lt 5 || "$total" -ne "$expected" || "$failed" -ne 0 ]]; then
+      echo "FAIL: $pack evals ran $total case(s) with $failed failure(s), want $expected passing (min 5)" >&2
       jq -r '.cases[]? | select(.passed == false) | "  \(.name): \(.error // "assertion failed")"' "$report" >&2 || true
       fail=1
     else
-      echo "ok: $pack 5/5 evals pass"
+      echo "ok: $pack $total/$total evals pass"
     fi
   done
 fi

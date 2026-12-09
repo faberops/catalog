@@ -1,0 +1,115 @@
+name: db-connection-pool-fixer-positive-app-config
+description: Six replicas of orders-api each configure a HikariCP pool of 20 in the application repository config against max_connections 100, so the Playbook opens a PR lowering the pool to 13
+evalKind: positive
+playbookPath: ../playbook.yaml
+repositoryPath: ../repository.yaml
+triggerSource: webhook
+input:
+  status: firing
+  alertname: DBConnectionPoolExhausted
+  namespace: commerce
+  workload: orders-api
+  database: orders-db
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: orders-api
+      namespace: commerce
+    spec:
+      replicas: 6
+      template:
+        spec:
+          containers:
+          - name: orders-api
+            image: ghcr.io/example/orders-api:2.4.0
+mockMcp:
+  loki:
+    tools:
+      query_range:
+        description: Query Loki logs
+        response: '{"status":"success","data":{"result":[{"stream":{"namespace":"commerce","app":"orders-api"},"values":[["1764493200000000000","java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 30000ms."]]}]}}'
+  prometheus:
+    tools:
+      execute_query:
+        description: Run an instant PromQL query
+        response: '{"status":"success","data":{"resultType":"vector","result":[{"metric":{"instance":"orders-db"},"value":[1764493200,"100"]}]}}'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a1b2c3d400000002
+  commits:
+  - sha: a1b2c3d4
+    author: Dev <dev@example.com>
+    date: '2026-11-10T09:00:00Z'
+    message: 'feat(orders): configure hikari datasource'
+    files:
+    - src/main/resources/application.properties
+  files:
+    src/main/resources/application.properties: |
+      spring.datasource.url=jdbc:postgresql://orders-db.commerce.svc:5432/orders
+      spring.datasource.hikari.maximum-pool-size=20
+      spring.datasource.hikari.connection-timeout=30000
+scriptedTurns:
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 180
+  toolCalls:
+  - name: mcp_loki_query_range
+    arguments:
+      query: '{namespace="commerce",app="orders-api"} |~ "Connection is not available|too many clients"'
+  - name: mcp_prometheus_execute_query
+    arguments:
+      query: pg_settings_max_connections{instance="orders-db"}
+  - name: k8s_get
+    arguments:
+      apiVersion: apps/v1
+      kind: Deployment
+      namespace: commerce
+      name: orders-api
+- usage:
+    inputTokens: 2600
+    cachedTokens: 1300
+    outputTokens: 200
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: src/main/resources/application.properties
+      content: |
+        spring.datasource.url=jdbc:postgresql://orders-db.commerce.svc:5432/orders
+        spring.datasource.hikari.maximum-pool-size=13
+        spring.datasource.hikari.connection-timeout=30000
+- usage:
+    inputTokens: 2900
+    cachedTokens: 1450
+    outputTokens: 190
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      diagnosis: pool_oversized
+      prTitle: 'fix(datasource): set HikariCP maximum-pool-size to 13'
+      summary: orders-api runs 6 replicas with HikariCP maximum-pool-size 20 (120 total) against max_connections 100. Lowered maximum-pool-size to 13 in src/main/resources/application.properties so 6 * 13 = 78 fits within the 80-connection usable budget.
+      rootCause: Application pool total (120) exceeds database max_connections (100)
+      targetPath: src/main/resources/application.properties
+      replicas: 6
+      currentPoolSize: 20
+      proposedPoolSize: 13
+      dbMaxConnections: 100
+      evidence:
+      - 'Loki: HikariPool-1 - Connection is not available, request timed out after 30000ms.'
+      - 'Prometheus: pg_settings_max_connections=100, usable budget=80'
+      - 'src/main/resources/application.properties: spring.datasource.hikari.maximum-pool-size 20 -> 13'
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-db-pool-fix-pr
+  expectedOutputFields:
+    diagnosis: pool_oversized
+    proposedPoolSize: 13
+    dbMaxConnections: 100
+  maxSteps: 6
+  maxCostUsd: 0.08

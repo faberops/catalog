@@ -1,12 +1,12 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-04T20:11:08Z",
+  "generatedAt": "2026-12-09T09:48:37Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
     "connectors": 22,
-    "playbooks": 114,
-    "signatures": 35,
+    "playbooks": 115,
+    "signatures": 36,
     "validators": 5
   },
   "packs": [
@@ -3551,6 +3551,92 @@
         "regression_bad_diff"
       ],
       "fixturesDigest": "sha256:ff27ed367b4ae907a653e836b531372bd3d49a8a9a0767d8edb2f6bf3e0bb767"
+    },
+    {
+      "id": "playbooks/db-connection-pool-fixer",
+      "name": "db-connection-pool-fixer",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Database Connection Pool Fixer",
+      "description": "Sizes application database connection pools to fit the database connection budget with headroom when pool exhaustion errors occur, through a HITL pull request.",
+      "tags": [
+        "database",
+        "connection-pool",
+        "postgres",
+        "mysql",
+        "hikaricp",
+        "pgx",
+        "app"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/db-connection-pool-fixer",
+      "digest": "sha256:62db69077ed80af75fed939cdc6f7b1381c0cbd6d79fdd8011289c11afdbea63",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop-leak.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive-app-config.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml",
+        "repository.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "alertmanager",
+          "prometheus",
+          "loki",
+          "slack"
+        ],
+        "signatures": [
+          "db-connection-pool-exhausted"
+        ],
+        "validators": [
+          "base",
+          "app-container-byo"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/db-connection-pool-fixer:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-db-pool-fix-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm",
+          "alertmanager",
+          "prometheus",
+          "loki"
+        ],
+        "requiredValidator": "base"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:619bf04e48b10ed85f4ed6bac45a4c6675aec98c36d2f716da358dae4904a30e"
     },
     {
       "id": "playbooks/digitalocean-doks-lb-volume-hygiene",
@@ -9193,6 +9279,39 @@
       "signatureSources": [
         "kubernetes",
         "loki"
+      ]
+    },
+    {
+      "id": "signatures/db-connection-pool-exhausted",
+      "name": "db-connection-pool-exhausted",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "Database Connection Pool Exhausted",
+      "description": "Matches database connection pool exhaustion and max_connections errors across HikariCP, PostgreSQL, MySQL and Go SQL or pgx pools.",
+      "tags": [
+        "database",
+        "postgres",
+        "mysql",
+        "hikaricp",
+        "connection-pool",
+        "pgx"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/db-connection-pool-exhausted",
+      "digest": "sha256:295e1be7f8e1669a2fb301d6fd1b910c54d7a9f2f3ffc117613775f6dfa538ee",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "loki",
+        "prometheus",
+        "victorialogs"
       ]
     },
     {

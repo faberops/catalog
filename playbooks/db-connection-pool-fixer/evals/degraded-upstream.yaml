@@ -1,0 +1,74 @@
+name: db-connection-pool-fixer-degraded-upstream
+description: Prometheus is unreachable so max_connections cannot be verified, and the Playbook notifies with zero diff instead of guessing
+evalKind: degraded_upstream
+playbookPath: ../playbook.yaml
+triggerSource: webhook
+input:
+  status: firing
+  alertname: DBConnectionPoolExhausted
+  namespace: commerce
+  workload: orders-api
+  database: orders-db
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: orders-api
+      namespace: commerce
+    spec:
+      replicas: 6
+      template:
+        spec:
+          containers:
+          - name: orders-api
+            image: ghcr.io/example/orders-api:2.4.0
+            env:
+            - name: DB_POOL_MAX_SIZE
+              value: '20'
+mockMcp:
+  loki:
+    tools:
+      query_range:
+        description: Query Loki logs
+        isError: true
+        response: 'loki: 503 Service Unavailable'
+  prometheus:
+    tools:
+      execute_query:
+        description: Run an instant PromQL query
+        isError: true
+        response: 'prometheus: 503 Service Unavailable'
+scriptedTurns:
+- usage:
+    inputTokens: 1800
+    cachedTokens: 900
+    outputTokens: 160
+  toolCalls:
+  - name: mcp_loki_query_range
+    arguments:
+      query: '{namespace="commerce",app="orders-api"} |~ "too many clients|Connection is not available"'
+  - name: mcp_prometheus_execute_query
+    arguments:
+      query: pg_settings_max_connections{instance="orders-db"}
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 150
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      diagnosis: upstream_unavailable
+      summary: Both Loki and Prometheus returned 503 Service Unavailable, so pool exhaustion logs and database max_connections cannot be verified. Not changing pool size without telemetry.
+      rootCause: Logs and metrics backends unavailable
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - notify-owners
+  expectedOutputFields:
+    diagnosis: upstream_unavailable
+  maxSteps: 4
+  maxCostUsd: 0.05
