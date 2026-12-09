@@ -59,6 +59,12 @@ if ! go -C "$root/hack/catalogcheck" test -count=1 ./...; then
   fail=1
 fi
 
+step "Self-test: catalog script unit tests"
+if ! python3 -m unittest discover -s "$root/scripts" -p 'test_*.py' -v; then
+  echo "FAIL: catalog script unit tests" >&2
+  fail=1
+fi
+
 # reject_without_eval copies the catalog, drops one eval kind from one playbook
 # and asserts the checker exits non-zero with the explicit missing-eval code.
 reject_without_eval() {
