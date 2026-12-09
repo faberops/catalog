@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import base64
 import importlib.util
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPT_PATH = Path(__file__).resolve().parent / "bump-faber-ref.py"
 SPEC = importlib.util.spec_from_file_location("bump_faber_ref", SCRIPT_PATH)
@@ -211,6 +213,163 @@ class BumpFaberRefTest(unittest.TestCase):
             self.assertIn("cmd/faber-eval/main.go", body)
             for forbidden in ("\u2014", "\u2013", ";", "..."):
                 self.assertNotIn(forbidden, body)
+
+    def test_build_file_changes_separates_additions_and_deletions(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            catalog = Path(tmp) / "catalog"
+            init_catalog(catalog)
+            (catalog / "schemas" / "crds" / "faberops.dev_obsolete.yaml").unlink()
+
+            changes = bump.build_file_changes(
+                catalog,
+                [
+                    ".github/workflows/validate.yaml",
+                    "schemas/crds/faberops.dev_playbooks.yaml",
+                    "schemas/crds/faberops.dev_obsolete.yaml",
+                ],
+            )
+            additions = {item["path"]: base64.b64decode(item["contents"]) for item in changes["additions"]}
+            self.assertEqual(
+                sorted(additions.keys()),
+                [".github/workflows/validate.yaml", "schemas/crds/faberops.dev_playbooks.yaml"],
+            )
+            self.assertEqual(
+                additions["schemas/crds/faberops.dev_playbooks.yaml"],
+                b"kind: CustomResourceDefinition\nversion: old\n",
+            )
+            self.assertEqual(changes["deletions"], [{"path": "schemas/crds/faberops.dev_obsolete.yaml"}])
+
+    def test_publish_bump_pr_dry_run_makes_no_api_calls(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            catalog = Path(tmp) / "catalog"
+            faber = Path(tmp) / "faber"
+            init_catalog(catalog)
+            init_faber_repo(faber)
+
+            (faber / "config" / "crd" / "bases" / "faberops.dev_obsolete.yaml").unlink()
+            (faber / "config" / "crd" / "bases" / "faberops.dev_new.yaml").write_text(
+                "kind: CustomResourceDefinition\n", encoding="utf-8"
+            )
+            run_git(faber, "add", "-A")
+            run_git(faber, "commit", "-m", "crd change")
+            run_git(faber, "tag", "v2.5.0")
+
+            report = bump.apply_bump(catalog, faber, "v2.4.6", "v2.5.0")
+            with mock.patch.object(bump, "github_request") as mock_req:
+                result = bump.publish_bump_pr(
+                    catalog_root=catalog,
+                    report=report,
+                    repo="faberops/catalog",
+                    base_branch="main",
+                    branch="chore/bump-faber-ref-v2.5.0",
+                    validation_status="passed",
+                    dry_run=True,
+                )
+                mock_req.assert_not_called()
+
+            self.assertEqual(result["status"], "dry_run")
+            self.assertEqual(result["title"], "chore(ci): bump FABER_REF to v2.5.0")
+            self.assertIn(".github/workflows/validate.yaml", result["additions"])
+            self.assertIn("schemas/crds/faberops.dev_new.yaml", result["additions"])
+            self.assertEqual(result["deletions"], ["schemas/crds/faberops.dev_obsolete.yaml"])
+
+    def test_publish_bump_pr_creates_signed_commit_via_graphql(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            catalog = Path(tmp) / "catalog"
+            faber = Path(tmp) / "faber"
+            init_catalog(catalog)
+            init_faber_repo(faber)
+
+            (faber / "internal" / "eval" / "runner.go").write_text("package eval\n// v2\n", encoding="utf-8")
+            run_git(faber, "add", "-A")
+            run_git(faber, "commit", "-m", "eval change")
+            run_git(faber, "tag", "v2.4.7")
+
+            report = bump.apply_bump(catalog, faber, "v2.4.6", "v2.4.7")
+            calls: list[tuple[str, str, dict | None]] = []
+
+            def fake_request(url: str, token: str, method: str = "GET", payload: dict | None = None):
+                calls.append((method, url, payload))
+                if method == "GET" and "/pulls?" in url:
+                    return 200, []
+                if method == "GET" and url.endswith("/git/ref/heads/main"):
+                    return 200, {"object": {"sha": "abc123base"}}
+                if method == "GET" and url.endswith("/git/ref/heads/chore/bump-faber-ref-v2.4.7"):
+                    return 404, {"message": "Not Found"}
+                if method == "POST" and url.endswith("/git/refs"):
+                    return 201, {"ref": "refs/heads/chore/bump-faber-ref-v2.4.7"}
+                if method == "POST" and url.endswith("/graphql"):
+                    return 200, {
+                        "data": {
+                            "createCommitOnBranch": {
+                                "commit": {
+                                    "oid": "def456signed",
+                                    "url": "https://example.com/commit/def456signed",
+                                    "signature": {"isValid": True, "state": "VALID"},
+                                }
+                            }
+                        }
+                    }
+                if method == "POST" and url.endswith("/pulls"):
+                    return 201, {"number": 42, "html_url": "https://example.com/pull/42"}
+                raise AssertionError(f"unexpected request: {method} {url}")
+
+            with mock.patch.object(bump, "github_request", side_effect=fake_request):
+                result = bump.publish_bump_pr(
+                    catalog_root=catalog,
+                    report=report,
+                    repo="faberops/catalog",
+                    base_branch="main",
+                    branch="chore/bump-faber-ref-v2.4.7",
+                    validation_status="passed",
+                    token="test-token",
+                    api_url="https://api.example.test",
+                )
+
+            self.assertEqual(result["status"], "created")
+            self.assertEqual(result["commit_oid"], "def456signed")
+            self.assertTrue(result["commit_signed"])
+            self.assertEqual(result["pr_number"], 42)
+            gql_call = [c for c in calls if c[1].endswith("/graphql")][0]
+            gql_input = gql_call[2]["variables"]["input"]
+            self.assertEqual(gql_input["expectedHeadOid"], "abc123base")
+            self.assertEqual(gql_input["branch"]["branchName"], "chore/bump-faber-ref-v2.4.7")
+            self.assertEqual(
+                [a["path"] for a in gql_input["fileChanges"]["additions"]],
+                [".github/workflows/release.yaml", ".github/workflows/validate.yaml"],
+            )
+
+    def test_publish_bump_pr_skips_when_pr_already_open(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            catalog = Path(tmp) / "catalog"
+            init_catalog(catalog)
+            report = {
+                "changed": True,
+                "current_ref": "v2.4.6",
+                "target_ref": "v2.4.7",
+                "crds": [],
+                "evals": ["internal/eval/runner.go"],
+                "updated_files": [".github/workflows/validate.yaml"],
+            }
+            with mock.patch.object(
+                bump,
+                "github_request",
+                return_value=(200, [{"number": 99, "html_url": "https://example.com/pull/99"}]),
+            ) as mock_req:
+                result = bump.publish_bump_pr(
+                    catalog_root=catalog,
+                    report=report,
+                    repo="faberops/catalog",
+                    base_branch="main",
+                    branch="chore/bump-faber-ref-v2.4.7",
+                    validation_status="passed",
+                    token="test-token",
+                    api_url="https://api.example.test",
+                )
+
+            self.assertEqual(result["status"], "already_open")
+            self.assertEqual(result["pr_number"], 99)
+            self.assertEqual(mock_req.call_count, 1)
 
 
 if __name__ == "__main__":
