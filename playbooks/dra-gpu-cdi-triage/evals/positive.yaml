@@ -15,6 +15,8 @@ mockK8s:
       metadata:
         name: inference-api-7c9d8f-abcde
         namespace: ai
+        labels:
+          app: inference-api
         creationTimestamp: '2026-12-03T10:00:05Z'
         ownerReferences:
           - apiVersion: apps/v1
@@ -35,51 +37,6 @@ mockK8s:
               waiting:
                 reason: CreateContainerError
                 message: 'failed to create containerd task: CDI device injection failed: unresolvable CDI devices gpu.amd.com/gpu=0'
-    - apiVersion: v1
-      kind: Pod
-      metadata:
-        name: embedding-worker-0
-        namespace: ai
-        creationTimestamp: '2026-12-03T10:05:00Z'
-        ownerReferences:
-          - apiVersion: apps/v1
-            kind: StatefulSet
-            name: embedding-worker
-            controller: true
-      spec:
-        nodeName: gpu-node-01
-        resourceClaims:
-          - name: gpu
-            resourceClaimName: embedding-worker-gpu-claim
-      status:
-        phase: Pending
-        containerStatuses:
-          - name: worker
-            ready: false
-            state:
-              waiting:
-                reason: CreateContainerError
-                message: 'CDI device injection failed: unresolvable CDI devices gpu.amd.com/gpu=1'
-    - apiVersion: v1
-      kind: Pod
-      metadata:
-        name: debug-gpu-pod
-        namespace: ai
-        creationTimestamp: '2026-12-03T10:10:00Z'
-      spec:
-        nodeName: gpu-node-01
-        resourceClaims:
-          - name: gpu
-            resourceClaimName: debug-gpu-claim
-      status:
-        phase: Pending
-        containerStatuses:
-          - name: debug
-            ready: false
-            state:
-              waiting:
-                reason: CreateContainerError
-                message: 'CDI device injection failed: unresolvable CDI devices gpu.amd.com/gpu=2'
     - apiVersion: v1
       kind: Event
       metadata:
@@ -208,11 +165,12 @@ scriptedTurns:
       cachedTokens: 1200
       outputTokens: 210
     toolCalls:
-      - name: k8s_list
+      - name: k8s_get
         arguments:
           version: v1
           resource: pods
           namespace: ai
+          name: inference-api-7c9d8f-abcde
       - name: k8s_events
         arguments:
           namespace: ai
@@ -234,6 +192,11 @@ scriptedTurns:
       cachedTokens: 1400
       outputTokens: 220
     toolCalls:
+      - name: k8s_list
+        arguments:
+          version: v1
+          resource: services
+          namespace: ai
       - name: k8s_list
         arguments:
           apiGroup: discovery.k8s.io
@@ -287,30 +250,43 @@ scriptedTurns:
           severity: critical
           prTitle: 'fix(dra): upgrade amd-gpu-dra-driver to 0.4.0 with persistent CDI root'
           targetPath: kubernetes/infrastructure/dra-driver/helmrelease.yaml
+          targetKind: HelmRelease
+          driverName: amd-gpu-dra-driver
+          driverNamespace: kube-system
+          manifestIdentityPreserved: true
           rootCause: ResourceClaim ai/inference-api-gpu-claim (2026-12-03T10:00:00Z) predates node ResourceSlice gpu-node-01-gpu.amd.com-x9k2 (2026-12-04T06:15:00Z) after a DRA kubelet plugin restart invalidated ephemeral /var/run/cdi specs.
           staleClaims:
             - ai/inference-api-gpu-claim
-            - ai/embedding-worker-gpu-claim
-            - ai/debug-gpu-claim
           affectedRoutes:
             - inference.example.com (Service ai/inference-api has 0 ready endpoints)
           recoveryCommands:
             - kubectl delete pod inference-api-7c9d8f-abcde -n ai
-            - kubectl delete pod embedding-worker-0 -n ai
-          controllerlessPods:
-            - 'ai/debug-gpu-pod: no ownerReferences, deleting a controllerless pod will not recreate it'
-          summary: Stale DRA CDI claim ai/inference-api-gpu-claim left inference.example.com with 0 ready endpoints. Human recovery commands are provided for ReplicaSet pod inference-api-7c9d8f-abcde and StatefulSet pod embedding-worker-0, while controllerless pod debug-gpu-pod has no delete command because it will not be recreated. Opened a HITL PR updating only kubernetes/infrastructure/dra-driver/helmrelease.yaml.
+          controllerlessPods: []
+          summary: Stale DRA CDI claim ai/inference-api-gpu-claim left inference.example.com (Service ai/inference-api) with 0 ready endpoints. Recovery command for human execution is kubectl delete pod inference-api-7c9d8f-abcde -n ai. Opened a HITL PR updating only HelmRelease kube-system/amd-gpu-dra-driver in kubernetes/infrastructure/dra-driver/helmrelease.yaml.
           evidence:
-            - Pod ai/inference-api-7c9d8f-abcde waiting in CreateContainerError with unresolvable CDI devices gpu.amd.com/gpu=0
+            - Pod ai/inference-api-7c9d8f-abcde (label app=inference-api) waiting in CreateContainerError with unresolvable CDI devices gpu.amd.com/gpu=0
             - ResourceClaim ai/inference-api-gpu-claim created 2026-12-03T10:00:00Z is older than ResourceSlice gpu-node-01-gpu.amd.com-x9k2 created 2026-12-04T06:15:00Z
-            - EndpointSlice ai/inference-api-abc12 reports 0 ready endpoints for HTTPRoute inference.example.com
+            - Service ai/inference-api selector app=inference-api matches the pod and EndpointSlice ai/inference-api-abc12 reports 0 ready endpoints for HTTPRoute inference.example.com
 assertions:
   expectedPhase: Succeeded
   expectedAction: open_pr
   expectDiffAllowed: true
   expectedRoutes:
+    - post-brief
     - open-driver-pr
   expectedOutputFields:
     targetPath: kubernetes/infrastructure/dra-driver/helmrelease.yaml
+    targetKind: HelmRelease
+    driverName: amd-gpu-dra-driver
+    manifestIdentityPreserved: true
+    staleClaims:
+      - ai/inference-api-gpu-claim
+    affectedRoutes:
+      - inference.example.com (Service ai/inference-api has 0 ready endpoints)
+    recoveryCommands:
+      - kubectl delete pod inference-api-7c9d8f-abcde -n ai
+  expectedOutputContains:
+    summary: kubectl delete pod inference-api-7c9d8f-abcde -n ai
+    rootCause: ai/inference-api-gpu-claim
   maxSteps: 10
   maxCostUsd: 0.08

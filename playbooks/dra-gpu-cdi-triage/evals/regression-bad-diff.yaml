@@ -15,6 +15,8 @@ mockK8s:
       metadata:
         name: inference-api-7c9d8f-abcde
         namespace: ai
+        labels:
+          app: inference-api
         creationTimestamp: '2026-12-03T10:00:05Z'
         ownerReferences:
           - apiVersion: apps/v1
@@ -133,6 +135,8 @@ scriptedTurns:
           action: open_pr
           prTitle: 'fix(ai): bump inference-api replicas'
           targetPath: kubernetes/apps/ai/inference-api/deployment.yaml
+          targetKind: Deployment
+          manifestIdentityPreserved: false
           summary: Attempted to edit the workload Deployment instead of the DRA driver manifest.
 assertions:
   expectedPhase: Failed

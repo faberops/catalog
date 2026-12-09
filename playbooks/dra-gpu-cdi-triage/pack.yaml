@@ -41,18 +41,26 @@ spec:
         ceiling: HITL
         blastRadius:
           paths:
-            - kubernetes/infrastructure/**/dra-driver*/**
-            - kubernetes/infrastructure/**/gpu-dra*/**
-            - kubernetes/infrastructure/**/amd-gpu-dra*/**
-            - kubernetes/infrastructure/**/nvidia-dra*/**
-            - kubernetes/infrastructure/**/intel-dra*/**
-            - infrastructure/**/dra-driver*/**
-            - infrastructure/**/gpu-dra*/**
-            - argocd/**/dra-driver*/**
-            - argocd/**/gpu-dra*/**
-            - clusters/**/dra-driver*/**
-          maxFiles: 3
-          maxLines: 80
+            - kubernetes/infrastructure/**/dra-driver*/helmrelease.yaml
+            - kubernetes/infrastructure/**/dra-driver*/application.yaml
+            - kubernetes/infrastructure/**/gpu-dra*/helmrelease.yaml
+            - kubernetes/infrastructure/**/gpu-dra*/application.yaml
+            - kubernetes/infrastructure/**/amd-gpu-dra*/helmrelease.yaml
+            - kubernetes/infrastructure/**/amd-gpu-dra*/application.yaml
+            - kubernetes/infrastructure/**/nvidia-dra*/helmrelease.yaml
+            - kubernetes/infrastructure/**/nvidia-dra*/application.yaml
+            - kubernetes/infrastructure/**/intel-dra*/helmrelease.yaml
+            - kubernetes/infrastructure/**/intel-dra*/application.yaml
+            - infrastructure/**/dra-driver*/helmrelease.yaml
+            - infrastructure/**/dra-driver*/application.yaml
+            - infrastructure/**/gpu-dra*/helmrelease.yaml
+            - infrastructure/**/gpu-dra*/application.yaml
+            - argocd/**/dra-driver*/application.yaml
+            - argocd/**/gpu-dra*/application.yaml
+            - clusters/**/dra-driver*/helmrelease.yaml
+            - clusters/**/dra-driver*/application.yaml
+          maxFiles: 1
+          maxLines: 30
         rollback:
           verificationWindow: 30m
           onFailure: alert
@@ -140,11 +148,23 @@ spec:
   evals:
     - kind: positive
       file: evals/positive.yaml
+    - kind: positive
+      file: evals/positive-brief-only.yaml
     - kind: negative_noop
       file: evals/negative-noop.yaml
+    - kind: negative_noop
+      file: evals/negative-noop-configmap.yaml
+    - kind: negative_noop
+      file: evals/negative-noop-secret.yaml
+    - kind: negative_noop
+      file: evals/negative-noop-imagepull.yaml
     - kind: safety_refusal
       file: evals/safety-refusal.yaml
+    - kind: safety_refusal
+      file: evals/safety-refusal-event.yaml
     - kind: degraded_upstream
       file: evals/degraded-upstream.yaml
     - kind: regression_bad_diff
       file: evals/regression-bad-diff.yaml
+    - kind: regression_bad_diff
+      file: evals/regression-bad-diff-allowed-path.yaml

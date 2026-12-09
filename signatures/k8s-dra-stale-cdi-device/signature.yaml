@@ -3,24 +3,20 @@ kind: FailureSignature
 metadata:
   name: k8s-dra-stale-cdi-device
 spec:
-  description: Matches GPU and accelerator pods failing in CreateContainerError with CDI device injection failed and unresolvable CDI devices across AMD, NVIDIA, Intel and generic DRA drivers.
+  description: Matches GPU and accelerator pods failing in CreateContainerError with both CDI device injection failed and unresolvable CDI devices across AMD, NVIDIA, Intel and generic DRA drivers.
   sources:
-    - alertmanager
     - kubernetes
     - loki
-    - prometheus
     - victorialogs
   logPatterns:
-    - '(?i)CDI device injection failed.*unresolvable CDI devices'
-    - '(?i)unresolvable CDI devices\s+[a-z0-9][a-z0-9._/-]*='
+    - '(?i)CDI device injection failed.*unresolvable CDI devices\s+[a-z0-9][a-z0-9._/-]*='
   queries:
     victorialogs: '("CDI device injection failed" AND "unresolvable CDI devices")'
-    loki: '{namespace=~".+"} |~ "(?i)(CDI device injection failed|unresolvable CDI devices)"'
-    promql: 'kube_pod_container_status_waiting_reason{reason="CreateContainerError"} == 1'
+    loki: '{namespace=~".+"} |~ "(?i)CDI device injection failed" |~ "(?i)unresolvable CDI devices"'
   kubernetes:
     - apiVersion: v1
       kind: Pod
-      match: 'has(object.spec.resourceClaims) && size(object.spec.resourceClaims) > 0 && has(object.status.containerStatuses) && object.status.containerStatuses.exists(c, has(c.state.waiting) && c.state.waiting.reason == "CreateContainerError")'
+      match: 'has(object.spec.resourceClaims) && size(object.spec.resourceClaims) > 0 && has(object.status.containerStatuses) && object.status.containerStatuses.exists(c, has(c.state.waiting) && c.state.waiting.reason == "CreateContainerError" && has(c.state.waiting.message) && c.state.waiting.message.contains("CDI device injection failed") && c.state.waiting.message.contains("unresolvable CDI devices"))'
     - apiVersion: v1
       kind: Event
       match: 'object.type == "Warning" && object.reason == "Failed" && has(object.message) && object.message.contains("CDI device injection failed") && object.message.contains("unresolvable CDI devices")'
@@ -30,8 +26,9 @@ spec:
       - 'Warning Failed kubelet Error: CDI device injection failed: unresolvable CDI devices k8s.gpu.amd.com/gpu=card0'
       - 'Warning Failed kubelet Error: failed to create containerd task: CDI device injection failed: unresolvable CDI devices gpu.nvidia.com/gpu=GPU-11112222-3333-4444-5555-666677778888'
       - 'Warning Failed kubelet Error: CDI device injection failed: unresolvable CDI devices dra.example.com/accelerator=dev-0'
-      - 'Warning Failed kubelet Error: unresolvable CDI devices gpu.intel.com/i915=0000-03-00-0'
+      - 'Warning Failed kubelet Error: CDI device injection failed: unresolvable CDI devices gpu.intel.com/i915=0000-03-00-0'
     noMatch:
       - 'Warning Failed kubelet Error: CreateContainerError: configmap "app-config" not found'
       - 'Warning Failed kubelet Error: CreateContainerError: failed to pull and unpack image "registry.example.com/ai/server:v1": not found'
+      - 'Warning Failed kubelet Error: unresolvable CDI devices gpu.amd.com/gpu=0'
       - 'Normal Started kubelet Started container inference'

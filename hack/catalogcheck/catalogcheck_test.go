@@ -106,8 +106,8 @@ func TestRealCatalogHasLaunchLineup(t *testing.T) {
 	got := map[string]int{}
 	for _, p := range cat.Packs {
 		got[p.Category]++
-		if p.Category == "playbooks" && len(p.Pack.Spec.Evals) != len(requiredEvalKinds) {
-			t.Errorf("%s ships %d evals, want %d", p.ID, len(p.Pack.Spec.Evals), len(requiredEvalKinds))
+		if p.Category == "playbooks" && len(p.Pack.Spec.Evals) < len(requiredEvalKinds) {
+			t.Errorf("%s ships %d evals, want at least %d", p.ID, len(p.Pack.Spec.Evals), len(requiredEvalKinds))
 		}
 	}
 	for k, v := range want {

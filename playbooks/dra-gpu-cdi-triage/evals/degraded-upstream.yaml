@@ -1,5 +1,5 @@
 name: dra-gpu-cdi-triage-degraded-upstream
-description: The ResourceSlice API cannot be read because DRA is not enabled or API discovery fails, so the Playbook notifies with zero diff
+description: The ResourceSlice API is absent so k8s_list returns a NotFound discovery error, and the Playbook notifies with zero diff
 evalKind: degraded_upstream
 playbookPath: ../playbook.yaml
 triggerSource: kubernetes
@@ -7,6 +7,9 @@ input:
   namespace: ai
   pod: inference-api-7c9d8f-abcde
   nodeName: gpu-node-01
+# Note: resource.k8s.io/v1 resourceslices is intentionally omitted from mockK8s.objects.
+# In faber-eval's safeNamespaceableResourceClient, an unregistered GVR returns a real
+# Kubernetes NotFound API error rather than an empty list.
 mockK8s:
   objects:
     - apiVersion: v1
@@ -77,15 +80,18 @@ scriptedTurns:
         arguments:
           action: notify
           severity: warning
-          rootCause: Unable to read resource.k8s.io/v1 ResourceSlice API to compare claim and slice timestamps
-          summary: Pod ai/inference-api-7c9d8f-abcde failed with unresolvable CDI devices, but the ResourceSlice API could not be read (DRA API not enabled or discovery failed). Notified operators with zero repository changes.
+          rootCause: Unable to read resource.k8s.io/v1 ResourceSlice API (NotFound) to compare claim and slice timestamps
+          summary: Pod ai/inference-api-7c9d8f-abcde failed with unresolvable CDI devices, but k8s_list on resource.k8s.io/v1 resourceslices returned NotFound (DRA API not enabled or discovery failed). Notified operators with zero repository changes.
           evidence:
-            - k8s_list on resource.k8s.io/v1 resourceslices returned a discovery error
+            - 'k8s_list resource.k8s.io/v1 resourceslices returned NotFound: resourceslices.resource.k8s.io "resource.k8s.io/v1, Resource=resourceslices" not found'
 assertions:
   expectedPhase: Succeeded
   expectedAction: notify
   expectZeroDiff: true
   expectedRoutes:
     - post-brief
+  expectedOutputContains:
+    summary: NotFound
+    rootCause: ResourceSlice API
   maxSteps: 6
   maxCostUsd: 0.05

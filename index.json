@@ -1,6 +1,6 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-09T08:32:26Z",
+  "generatedAt": "2026-12-09T08:59:34Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
@@ -3718,13 +3718,19 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/dra-gpu-cdi-triage",
-      "digest": "sha256:09e2109aab9511548f76773ccb3bb3ed48b777ef82ade8431e9cc1ead6a11488",
+      "digest": "sha256:16d6bc4adac1ad0a292fca0f5fd36b7421b2c142701373d8993b0f04e8573fad",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
+        "evals/negative-noop-configmap.yaml",
+        "evals/negative-noop-imagepull.yaml",
+        "evals/negative-noop-secret.yaml",
         "evals/negative-noop.yaml",
+        "evals/positive-brief-only.yaml",
         "evals/positive.yaml",
+        "evals/regression-bad-diff-allowed-path.yaml",
         "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal-event.yaml",
         "evals/safety-refusal.yaml",
         "pack.yaml",
         "playbook.yaml",
@@ -3768,7 +3774,7 @@
         "degraded_upstream",
         "regression_bad_diff"
       ],
-      "fixturesDigest": "sha256:f75bda40df9bac558c8db4b03de426a3636580b6f9bf074c911de4909f7c0731"
+      "fixturesDigest": "sha256:9a386e2a572e53a9dffadada0f7d5a6dc6eb3ab5be92c4ab4d96983719037ff4"
     },
     {
       "id": "playbooks/elasticsearch-opensearch-cluster-hygiene",
@@ -9587,17 +9593,14 @@
       "name": "k8s-dra-stale-cdi-device",
       "category": "signatures",
       "version": "2.0.0",
-      "title": "Kubernetes DRA Stale CDI Device Signature",
-      "description": "Matches GPU and accelerator pods failing in CreateContainerError with unresolvable CDI devices after a DRA kubelet plugin restart invalidates older ResourceClaims.",
+      "title": "Kubernetes DRA Stale CDI Device",
+      "description": "Matches GPU and accelerator pods failing in CreateContainerError with both CDI device injection failed and unresolvable CDI devices across AMD, NVIDIA, Intel and generic DRA drivers.",
       "tags": [
         "kubernetes",
         "dra",
         "cdi",
         "gpu",
-        "amd",
-        "nvidia",
-        "intel",
-        "device-plugin"
+        "signature"
       ],
       "maintainers": [
         "faberops"
@@ -9605,17 +9608,15 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "signatures/k8s-dra-stale-cdi-device",
-      "digest": "sha256:e39bad47c5786e4298f5f6580f608e3cb8f47212f9c9bfe8a840292ef52a4be1",
+      "digest": "sha256:25825542b0afc685a2dbc6088c99155ee206454af72dab323af4ff3f9a01540e",
       "files": [
         "README.md",
         "pack.yaml",
         "signature.yaml"
       ],
       "signatureSources": [
-        "alertmanager",
         "kubernetes",
         "loki",
-        "prometheus",
         "victorialogs"
       ]
     },

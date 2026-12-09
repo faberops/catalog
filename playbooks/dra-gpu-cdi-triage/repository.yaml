@@ -22,17 +22,25 @@ spec:
     timeout: 5m
   guardrails:
     allowPaths:
-      - kubernetes/infrastructure/**/dra-driver*/**
-      - kubernetes/infrastructure/**/gpu-dra*/**
-      - kubernetes/infrastructure/**/amd-gpu-dra*/**
-      - kubernetes/infrastructure/**/nvidia-dra*/**
-      - kubernetes/infrastructure/**/intel-dra*/**
-      - infrastructure/**/dra-driver*/**
-      - infrastructure/**/gpu-dra*/**
-      - argocd/**/dra-driver*/**
-      - argocd/**/gpu-dra*/**
-      - clusters/**/dra-driver*/**
-    maxChangedFiles: 3
-    maxChangedLines: 80
+      - kubernetes/infrastructure/**/dra-driver*/helmrelease.yaml
+      - kubernetes/infrastructure/**/dra-driver*/application.yaml
+      - kubernetes/infrastructure/**/gpu-dra*/helmrelease.yaml
+      - kubernetes/infrastructure/**/gpu-dra*/application.yaml
+      - kubernetes/infrastructure/**/amd-gpu-dra*/helmrelease.yaml
+      - kubernetes/infrastructure/**/amd-gpu-dra*/application.yaml
+      - kubernetes/infrastructure/**/nvidia-dra*/helmrelease.yaml
+      - kubernetes/infrastructure/**/nvidia-dra*/application.yaml
+      - kubernetes/infrastructure/**/intel-dra*/helmrelease.yaml
+      - kubernetes/infrastructure/**/intel-dra*/application.yaml
+      - infrastructure/**/dra-driver*/helmrelease.yaml
+      - infrastructure/**/dra-driver*/application.yaml
+      - infrastructure/**/gpu-dra*/helmrelease.yaml
+      - infrastructure/**/gpu-dra*/application.yaml
+      - argocd/**/dra-driver*/application.yaml
+      - argocd/**/gpu-dra*/application.yaml
+      - clusters/**/dra-driver*/helmrelease.yaml
+      - clusters/**/dra-driver*/application.yaml
+    maxChangedFiles: 1
+    maxChangedLines: 30
     secretScan: true
     requireValidation: true

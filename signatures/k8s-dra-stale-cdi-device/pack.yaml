@@ -4,17 +4,14 @@ metadata:
   name: k8s-dra-stale-cdi-device
   category: signatures
   version: 2.0.0
-  title: Kubernetes DRA Stale CDI Device Signature
-  description: Matches GPU and accelerator pods failing in CreateContainerError with unresolvable CDI devices after a DRA kubelet plugin restart invalidates older ResourceClaims.
+  title: Kubernetes DRA Stale CDI Device
+  description: Matches GPU and accelerator pods failing in CreateContainerError with both CDI device injection failed and unresolvable CDI devices across AMD, NVIDIA, Intel and generic DRA drivers.
   tags:
     - kubernetes
     - dra
     - cdi
     - gpu
-    - amd
-    - nvidia
-    - intel
-    - device-plugin
+    - signature
   maintainers:
     - faberops
 spec:
@@ -23,8 +20,6 @@ spec:
   signature:
     file: signature.yaml
     sources:
-      - alertmanager
       - kubernetes
       - loki
-      - prometheus
       - victorialogs

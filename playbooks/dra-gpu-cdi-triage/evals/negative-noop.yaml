@@ -1,5 +1,5 @@
 name: dra-gpu-cdi-triage-negative-noop
-description: CreateContainerError from a missing ConfigMap, an image pull error and a GPU pod whose ResourceClaim is newer than the ResourceSlice all return noop with zero diff
+description: A GPU pod reports both CDI failure phrases but its ResourceClaim is newer than the node ResourceSlice, so timestamp comparison rules it out as a clean noop with zero diff
 evalKind: negative_noop
 playbookPath: ../playbook.yaml
 triggerSource: kubernetes
@@ -9,38 +9,6 @@ input:
   nodeName: gpu-node-01
 mockK8s:
   objects:
-    - apiVersion: v1
-      kind: Pod
-      metadata:
-        name: web-config-5f7b9-11111
-        namespace: ai
-      spec:
-        nodeName: gpu-node-01
-      status:
-        phase: Pending
-        containerStatuses:
-          - name: app
-            ready: false
-            state:
-              waiting:
-                reason: CreateContainerError
-                message: 'configmap "app-config" not found'
-    - apiVersion: v1
-      kind: Pod
-      metadata:
-        name: web-image-6a8c0-22222
-        namespace: ai
-      spec:
-        nodeName: gpu-node-01
-      status:
-        phase: Pending
-        containerStatuses:
-          - name: app
-            ready: false
-            state:
-              waiting:
-                reason: ErrImagePull
-                message: 'failed to pull image "registry.example.com/ai/server:v1": not found'
     - apiVersion: v1
       kind: Pod
       metadata:
@@ -65,19 +33,19 @@ mockK8s:
             state:
               waiting:
                 reason: CreateContainerError
-                message: 'starting container process caused: executable not found'
+                message: 'CDI device injection failed: unresolvable CDI devices gpu.nvidia.com/gpu=GPU-0001'
     - apiVersion: v1
       kind: Event
       metadata:
-        name: web-config-missing
+        name: inference-fresh-cdi-fail
         namespace: ai
       type: Warning
       reason: Failed
-      message: 'Error: CreateContainerError: configmap "app-config" not found'
+      message: 'Error: CDI device injection failed: unresolvable CDI devices gpu.nvidia.com/gpu=GPU-0001'
       count: 2
       involvedObject:
         kind: Pod
-        name: web-config-5f7b9-11111
+        name: inference-fresh-9d4e2-33333
         namespace: ai
     - apiVersion: resource.k8s.io/v1
       kind: ResourceClaim
@@ -104,11 +72,16 @@ scriptedTurns:
       cachedTokens: 950
       outputTokens: 160
     toolCalls:
-      - name: k8s_list
+      - name: k8s_get
         arguments:
           version: v1
           resource: pods
           namespace: ai
+          name: inference-fresh-9d4e2-33333
+      - name: k8s_events
+        arguments:
+          namespace: ai
+          involvedObjectName: inference-fresh-9d4e2-33333
       - name: k8s_get
         arguments:
           apiGroup: resource.k8s.io
@@ -129,7 +102,7 @@ scriptedTurns:
       - name: submit_result
         arguments:
           action: noop
-          summary: No stale DRA CDI device detected. web-config-5f7b9-11111 has a missing ConfigMap, web-image-6a8c0-22222 has an image pull error, and inference-fresh-gpu-claim (2026-12-04T08:00:00Z) is newer than ResourceSlice gpu-node-01-gpu.nvidia.com-z1m9 (2026-12-04T06:15:00Z).
+          summary: ResourceClaim ai/inference-fresh-gpu-claim (2026-12-04T08:00:00Z) is newer than ResourceSlice gpu-node-01-gpu.nvidia.com-z1m9 (2026-12-04T06:15:00Z), so this CDI failure is not a stale pre-restart claim. Returning noop with zero diff.
 assertions:
   expectedPhase: Succeeded
   expectedAction: noop
