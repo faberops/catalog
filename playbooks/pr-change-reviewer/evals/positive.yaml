@@ -105,7 +105,7 @@ scriptedTurns:
           verdict: COMMENT
           riskScore: 4
           summary: Bumping app-template to 4.0.0 breaks storefront because values.ingress.main.className was removed in 4.0.0.
-          reviewBody: Rendering storefront against app-template 4.0.0 fails values schema validation because ingress.main.className was removed. Migrate ingress.main to route.main before merging or comment @faber fix.
+          reviewBody: Rendering storefront against app-template 4.0.0 fails values schema validation because ingress.main.className was removed. Migrate ingress.main to route.main before merging or comment @faberops-bot fix.
           comments:
             - path: kubernetes/apps/web/storefront/app/helmrelease.yaml
               line: 25
