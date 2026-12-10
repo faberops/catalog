@@ -22,7 +22,7 @@ env:
   # The faber release the catalog is validated against. Pinned to a release tag so a run is
   # reproducible; override with the FABER_REF repository variable or the workflow_dispatch
   # input when the catalog is meant to track a different faber revision.
-  FABER_REF: ${{ inputs.faber_ref || vars.FABER_REF || 'v2.4.6' }}
+  FABER_REF: ${{ inputs.faber_ref || vars.FABER_REF || 'v2.5.0' }}
 
 jobs:
   copylint:

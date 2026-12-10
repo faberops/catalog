@@ -21,7 +21,7 @@ env:
   # The faber release the catalog is released with. Pinned to a release tag so a release is
   # reproducible; override with the FABER_REF repository variable or the workflow_dispatch
   # input when the release must build faberctl from another faber revision.
-  FABER_REF: ${{ inputs.faber_ref || vars.FABER_REF || 'v2.4.6' }}
+  FABER_REF: ${{ inputs.faber_ref || vars.FABER_REF || 'v2.5.0' }}
 
 jobs:
   release:
