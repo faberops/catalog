@@ -37,6 +37,10 @@ mockMcp:
         response: '{"status":"success","data":{"resultType":"vector","result":[{"metric":{"instance":"orders-db"},"value":[1764493200,"100"]}]}}'
 mockRepo:
   defaultBranch: main
+  commands:
+    'mvn test -Dtest=DatasourceConfigTest':
+      exitCode: 0
+      stdout: 'Tests run: 4, Failures: 0, Errors: 0'
   baseCommitSha: a1b2c3d400000002
   commits:
   - sha: a1b2c3d4

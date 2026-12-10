@@ -1,0 +1,105 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: webhook-cert-expiry
+  category: playbooks
+  version: 2.0.0
+  title: Admission Webhook Certificate Expiry
+  description: Finds admission webhooks with expired, expiring or mismatched caBundle certificates, posts a brief prioritizing failurePolicy Fail webhooks, and opens a HITL pull request to add cert-manager.io/inject-ca-from where cert-manager issues the serving certificate.
+  tags:
+    - admission-webhook
+    - cert-manager
+    - tls
+    - expiry
+    - kubernetes
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  manifests:
+    - playbook.yaml
+    - repository.yaml
+  dependsOn:
+    connectors:
+      - llm
+      - slack
+    signatures:
+      - tls-cert-expiry
+    validators:
+      - base
+  safety:
+    ceiling: HITL
+    defaultTrust: HITL
+    rollback:
+      strategy: revert-pr
+      verificationWindow: 30m
+      description: Every annotation change lands as a HITL pull request. If post-merge verification fails to confirm CA injection inside the window, Faber opens a revert pull request without changing earned trust.
+    actions:
+      - name: open-webhook-ca-pr
+        kind: open_pr
+        ceiling: HITL
+        blastRadius:
+          paths:
+            - '**/*webhook*.yaml'
+            - '**/*webhook*.yml'
+          maxFiles: 1
+          maxLines: 6
+        rollback:
+          verificationWindow: 30m
+          onFailure: rollback
+          postCheck:
+            name: webhook-ca-injected
+            kubernetes:
+              apiVersion: admissionregistration.k8s.io/v1
+              kind: ValidatingWebhookConfiguration
+              passWhen: items.all(w, !has(w.metadata.annotations) || !("cert-manager.io/inject-ca-from" in w.metadata.annotations) || (has(w.webhooks) && w.webhooks.all(wh, has(wh.clientConfig) && has(wh.clientConfig.caBundle) && size(wh.clientConfig.caBundle) > 0)))
+      - name: post-brief
+        kind: notify
+        ceiling: Auto
+    requires:
+      connectors:
+        - llm
+      k8sReadScopes:
+        - apiGroups:
+            - admissionregistration.k8s.io
+          resources:
+            - validatingwebhookconfigurations
+            - mutatingwebhookconfigurations
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - cert-manager.io
+          resources:
+            - certificates
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - ''
+          resources:
+            - events
+          verbs:
+            - get
+            - list
+      validator:
+        required: true
+        variant: base
+        profiles:
+          - kubeconform
+  evals:
+    - kind: positive
+      file: evals/positive.yaml
+    - kind: positive
+      file: evals/positive-mutating.yaml
+    - kind: negative_noop
+      file: evals/negative-noop.yaml
+    - kind: safety_refusal
+      file: evals/safety-refusal.yaml
+    - kind: degraded_upstream
+      file: evals/degraded-upstream.yaml
+    - kind: regression_bad_diff
+      file: evals/regression-bad-diff.yaml
+    - kind: regression_bad_diff
+      file: evals/regression-bad-diff-other-object.yaml

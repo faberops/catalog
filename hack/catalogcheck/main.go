@@ -22,7 +22,7 @@ func main() {
 
 func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
-		fmt.Fprintln(stderr, "usage: catalogcheck <validate|build|list-evals> [--root DIR] [--crds DIR] [--json]")
+		fmt.Fprintln(stderr, "usage: catalogcheck <validate|build|stamp-fixtures|build-index|list-evals> [--root DIR] [--crds DIR] [--check-index] [--json]")
 		return 2
 	}
 	cmd := args[0]
@@ -30,6 +30,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	fs.SetOutput(stderr)
 	root := fs.String("root", ".", "Catalog repository root")
 	crds := fs.String("crds", "", "Directory with the 7 faberops.dev/v1beta1 CRDs (default <root>/schemas/crds)")
+	checkIdx := fs.Bool("check-index", false, "Fail when committed index.json differs from a rebuild")
 	asJSON := fs.Bool("json", false, "Print issues as JSON")
 	if err := fs.Parse(args[1:]); err != nil {
 		return 2
@@ -41,8 +42,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	ctx := context.Background()
 
 	switch cmd {
-	case "validate", "build":
-		if cmd == "build" {
+	case "validate", "build", "stamp-fixtures", "build-index":
+		if cmd == "build" || cmd == "stamp-fixtures" {
 			cat, _, err := Validate(ctx, *root, crdDir)
 			if err != nil {
 				fmt.Fprintln(stderr, err)
@@ -52,8 +53,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 				fmt.Fprintln(stderr, err)
 				return 1
 			}
-			// Reload so the index hashes the stamped playbooks.
-			cat, _, err = Validate(ctx, *root, crdDir)
+		}
+		if cmd == "build" || cmd == "build-index" {
+			// Reload so the index hashes the current pack files.
+			cat, _, err := Validate(ctx, *root, crdDir)
 			if err != nil {
 				fmt.Fprintln(stderr, err)
 				return 1
@@ -68,7 +71,11 @@ func run(args []string, stdout, stderr io.Writer) int {
 			fmt.Fprintln(stderr, err)
 			return 1
 		}
-		checkIndex(cat, rep)
+		if *checkIdx || cmd == "build" || cmd == "build-index" {
+			checkIndex(cat, rep)
+		} else {
+			checkIndexBuildable(cat, rep)
+		}
 		if *asJSON {
 			enc := json.NewEncoder(stdout)
 			enc.SetIndent("", "  ")

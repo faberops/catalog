@@ -17,12 +17,12 @@ spec:
       path: /hooks/alertmanager
       connectorRef:
         name: alertmanager
-      match: has(event.status) && event.status == "firing"
+      match: has(event.status) && event.status == "firing" && has(event.alertname) && event.alertname.matches("(?i)(db.*pool|connection.*pool|too.?many.?clients|too.?many.?connections|hikari)")
   prompt: |
     You fix application database connection pool exhaustion by sizing the application pool so that replicas times pool size fits inside the database connection budget with headroom.
     1. Confirm active connection pool exhaustion errors from logs (Loki or pod logs) matching HikariCP, PostgreSQL, MySQL or Go pool acquire timeouts. If no pool exhaustion errors are present, return action noop with diagnosis healthy.
     2. Query Prometheus for the database max_connections and current connection usage, and inspect the target workload replicas in Kubernetes. If logs or metrics are unreachable, return action notify with diagnosis upstream_unavailable and zero diff. Never guess max_connections.
-    3. Compute the usable connection budget by reserving at least 20 percent of max_connections as headroom for superuser sessions, migrations, monitoring and rolling-update surge: usable = floor(max_connections * 0.80).
+    3. Compute the steady-state usable connection budget by reserving at least 20 percent of max_connections as headroom for superuser sessions, migrations and monitoring: usable = floor(max_connections * 0.80). When the Deployment specifies maxSurge, note rollout overlap in the PR summary so reviewers confirm surge headroom.
     4. Compare replicas * currentPoolSize against usable:
        - If replicas * currentPoolSize <= usable while pool errors are occurring, the application is likely leaking connections rather than oversizing its pool. Return action noop with diagnosis connection_leak, zero diff, and a clear brief explaining the leak finding.
        - If floor(usable / replicas) < 2, shrinking the application pool cannot fix the issue without starving the service. The right fix requires raising database max_connections, scaling database resources or adding a connection pooler. Return action notify with diagnosis db_capacity_limit, zero diff, and a concrete humanProposal in the brief.
@@ -97,8 +97,8 @@ spec:
       - internal/**
       - pkg/**
       - app/**
-      maxFiles: 2
-      maxLines: 20
+      maxFiles: 1
+      maxLines: 6
     rollback:
       verificationWindow: 30m
       onFailure: rollback_and_demote
@@ -106,8 +106,8 @@ spec:
         name: db-connections-within-budget
         connector:
           connectorType: prometheus
-          query: max(pg_stat_activity_count / pg_settings_max_connections)
-          passWhen: count == 0 || value < 0.85
+          query: max(pg_stat_activity_count{datname="{{ .input.database }}"} / pg_settings_max_connections{instance=~".*{{ .input.database }}.*"} or mysql_global_status_threads_connected{instance=~".*{{ .input.database }}.*"} / mysql_global_variables_max_connections{instance=~".*{{ .input.database }}.*"})
+          passWhen: count > 0 && value < 0.85
     labels:
     - faber
     - database
@@ -153,7 +153,7 @@ spec:
       variant: base
       profiles:
       - kubeconform
-  fixturesDigest: "sha256:619bf04e48b10ed85f4ed6bac45a4c6675aec98c36d2f716da358dae4904a30e"
+  fixturesDigest: "sha256:fdf9d97c49887b05ef1603f60746c3b641714b96ed23b51a62eeb67ff76c0621"
   limits:
     maxSteps: 40
     maxCostUsd: '0.15'
@@ -169,6 +169,7 @@ spec:
     oci: ghcr.io/faberops/catalog/playbooks/db-connection-pool-fixer:2
   repositoryRefs:
   - name: gitops
+  - name: app
   connectorRefs:
   - name: llm
   - name: alertmanager

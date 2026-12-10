@@ -1,0 +1,146 @@
+name: Bump FABER_REF
+
+on:
+  repository_dispatch:
+    types:
+      - faber-release
+  workflow_dispatch:
+    inputs:
+      faber_ref:
+        description: faberops/faber release tag to check (defaults to latest release)
+        required: false
+        default: ""
+      dry_run:
+        description: Preview the bump and pull request payload without creating a branch or pull request
+        required: false
+        type: boolean
+        default: false
+  schedule:
+    # Daily fallback in case a faber-release repository_dispatch was missed.
+    - cron: "17 6 * * *"
+
+permissions: {}
+
+concurrency:
+  group: bump-faber-ref
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    name: Check Faber release and open FABER_REF bump pull request
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # Create bump branch and signed commit through the GitHub API
+      pull-requests: write # Open the FABER_REF bump pull request
+    steps:
+      - name: Checkout catalog repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: catalog
+          persist-credentials: false
+
+      - name: Resolve current and target Faber release
+        id: resolve
+        env:
+          TARGET_REF: ${{ github.event.client_payload.tag_name || inputs.faber_ref || '' }}
+          GH_TOKEN: ${{ secrets.CATALOG_BUMP_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 catalog/scripts/bump-faber-ref.py resolve \
+            --catalog-root catalog \
+            --target-ref "${TARGET_REF}" \
+            --github-output "${GITHUB_OUTPUT}"
+
+      - name: Checkout faber at target release
+        if: steps.resolve.outputs.should_check == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: faberops/faber
+          ref: ${{ steps.resolve.outputs.target_ref }}
+          path: faber
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Fetch pinned faber tag for diff
+        if: steps.resolve.outputs.should_check == 'true'
+        env:
+          CURRENT_REF: ${{ steps.resolve.outputs.current_ref }}
+        run: |
+          set -euo pipefail
+          git -C faber fetch --depth=1 --no-tags origin "refs/tags/${CURRENT_REF}:refs/tags/${CURRENT_REF}"
+
+      - name: Apply FABER_REF bump when CRDs or evals changed
+        id: apply
+        if: steps.resolve.outputs.should_check == 'true'
+        env:
+          CURRENT_REF: ${{ steps.resolve.outputs.current_ref }}
+          TARGET_REF: ${{ steps.resolve.outputs.target_ref }}
+          REPORT_PATH: ${{ runner.temp }}/bump-report.json
+        run: |
+          set -euo pipefail
+          python3 catalog/scripts/bump-faber-ref.py apply \
+            --catalog-root catalog \
+            --faber-src faber \
+            --current-ref "${CURRENT_REF}" \
+            --target-ref "${TARGET_REF}" \
+            --report-out "${REPORT_PATH}" \
+            --github-output "${GITHUB_OUTPUT}"
+
+      - name: Setup Go
+        if: steps.apply.outputs.changed == 'true'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: catalog/hack/catalogcheck/go.mod
+          cache: false
+
+      - name: Restore Go module and build caches
+        if: steps.apply.outputs.changed == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: catalog-go-main-${{ runner.os }}-${{ hashFiles('catalog/hack/catalogcheck/go.sum', 'faber/go.sum') }}
+          restore-keys: |
+            catalog-go-main-${{ runner.os }}-
+
+      - name: Validate catalog against target Faber release
+        id: validate
+        if: steps.apply.outputs.changed == 'true'
+        working-directory: catalog
+        env:
+          CGO_ENABLED: "0"
+          FABER_SRC: ${{ github.workspace }}/faber
+        run: |
+          set -euo pipefail
+          if scripts/validate-catalog.sh; then
+            echo "status=passed" >> "${GITHUB_OUTPUT}"
+          else
+            echo "status=failed" >> "${GITHUB_OUTPUT}"
+          fi
+
+      # Commits are created through the GitHub GraphQL createCommitOnBranch mutation so they
+      # are signed and verified by GitHub. Configure CATALOG_BUMP_TOKEN with contents,
+      # pull-requests, and workflows write permissions so workflow pin updates succeed and
+      # trigger pull request validation checks.
+      - name: Create signed commit and open bump pull request
+        if: steps.apply.outputs.changed == 'true'
+        env:
+          BRANCH: ${{ steps.resolve.outputs.branch }}
+          DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+          GH_TOKEN: ${{ secrets.CATALOG_BUMP_TOKEN || secrets.GITHUB_TOKEN }}
+          REPORT_PATH: ${{ runner.temp }}/bump-report.json
+          VALIDATION_STATUS: ${{ steps.validate.outputs.status }}
+        run: |
+          set -euo pipefail
+          args=(
+            --catalog-root catalog
+            --report "${REPORT_PATH}"
+            --branch "${BRANCH}"
+            --validation-status "${VALIDATION_STATUS}"
+          )
+          if [ "${DRY_RUN}" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          python3 catalog/scripts/bump-faber-ref.py publish-pr "${args[@]}"

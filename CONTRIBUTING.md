@@ -88,7 +88,7 @@ Rules enforced by CI:
 
 ### Evals
 
-Each Playbook ships one file per eval kind under `evals/`. All five are mandatory.
+Each Playbook ships at least one file per eval kind under `evals/`. All five kinds are mandatory.
 
 | File | `evalKind` | Required shape |
 | :--- | :--- | :--- |
@@ -109,24 +109,35 @@ Each case uses `playbookPath: ../playbook.yaml`, a name prefixed with the pack n
 ## Local validation
 
 ```bash
-# Everything CI runs. FABER_SRC points at a faberops/faber checkout.
+# Everything CI runs on pull requests. FABER_SRC points at a faberops/faber checkout.
 FABER_SRC=../faber scripts/validate-catalog.sh
 
-# After editing evals or packs, restamp fixturesDigest and index.json first
+# After editing evals or packs, restamp fixturesDigest in your pack and validate
 FABER_SRC=../faber scripts/validate-catalog.sh --write
+
+# Rebuild and verify index.json locally (automated on main after merge)
+FABER_SRC=../faber scripts/validate-catalog.sh --write-index
+
+# Enforce that committed index.json matches a rebuild (used by release.yaml)
+FABER_SRC=../faber scripts/validate-catalog.sh --check-index
 
 # Checker only, without faber-eval
 scripts/validate-catalog.sh --skip-evals
 ```
 
-The script builds `hack/catalogcheck`, validates every pack and every manifest against `schemas/crds`, checks `index.json` against a rebuild (ignoring `generatedAt`), runs the checker self-tests, proves a Playbook without a negative eval is rejected, checks CRD drift against `FABER_SRC` and runs every eval in `faber-eval`.
+The script builds `hack/catalogcheck`, validates every pack and every manifest against `schemas/crds`, checks that `index.json` can be built cleanly (and matches a rebuild ignoring `generatedAt` when `--check-index` or `--write-index` is passed), runs the checker and script self-tests, proves a Playbook without a negative eval is rejected, checks CRD drift against `FABER_SRC` and runs every eval in `faber-eval`.
 
 CI checks out the faber revision pinned in `.github/workflows/validate.yaml` and `.github/workflows/release.yaml`. The pin lives in the `FABER_REF` environment variable of each workflow. Set the `FABER_REF` repository variable or the `faber_ref` input of a manual run to validate against another revision.
 
+`.github/workflows/bump-faber-ref.yaml` listens for `faber-release` `repository_dispatch` events (with a daily fallback and manual `workflow_dispatch`), checks whether CRDs or evals changed in `faberops/faber`, syncs `schemas/crds/` when CRDs change, creates a GitHub-signed commit through the GraphQL API, and opens a `FABER_REF` bump pull request. Configure the `CATALOG_BUMP_TOKEN` secret with `contents`, `pull-requests`, and `workflows` write permissions so workflow pin updates succeed and trigger pull request checks.
+
+`.github/workflows/restamp-index.yaml` runs on pushes to `main` that change pack directories, rebuilds `index.json`, and commits it through the GitHub GraphQL API as a signed `chore(catalog): restamp index` commit.
+
 ## Pull requests
 
-1. Run `scripts/validate-catalog.sh --write` and commit the updated `index.json` and `fixturesDigest`.
-2. Keep prose free of em dashes, en dashes, ellipses and semicolons. CI checks this.
-3. Never reference private repositories, personal domains or real credentials.
+1. Commit only files under your pack directory (`<category>/<name>/`), including the updated `fixturesDigest` stamped by `scripts/validate-catalog.sh --write`.
+2. Leave `index.json` and `README.md` alone in pack pull requests so concurrent pack pull requests merge without conflicts. `.github/workflows/restamp-index.yaml` restamps `index.json` on `main` after merge.
+3. Keep prose free of em dashes, en dashes, ellipses and semicolons. CI checks this.
+4. Never reference private repositories, personal domains or real credentials.
 
 All contributions are licensed under [Apache-2.0](LICENSE).

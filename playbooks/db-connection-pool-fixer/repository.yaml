@@ -47,7 +47,7 @@ spec:
     - talos/**
     - .github/workflows/**
     - flux/**
-    maxChangedFiles: 2
-    maxChangedLines: 20
+    maxChangedFiles: 1
+    maxChangedLines: 6
     secretScan: true
     requireValidation: true

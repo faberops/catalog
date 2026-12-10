@@ -1,0 +1,75 @@
+name: dra-gpu-cdi-triage-negative-noop-imagepull
+description: A GPU pod failing with an image pull error returns noop with zero diff
+evalKind: negative_noop
+playbookPath: ../playbook.yaml
+triggerSource: kubernetes
+input:
+  namespace: ai
+  pod: inference-img-6a8c0-22222
+  nodeName: gpu-node-01
+mockK8s:
+  objects:
+    - apiVersion: v1
+      kind: Pod
+      metadata:
+        name: inference-img-6a8c0-22222
+        namespace: ai
+        creationTimestamp: '2026-12-04T07:10:00Z'
+      spec:
+        nodeName: gpu-node-01
+        resourceClaims:
+          - name: gpu
+            resourceClaimName: inference-img-gpu-claim
+      status:
+        phase: Pending
+        containerStatuses:
+          - name: server
+            ready: false
+            state:
+              waiting:
+                reason: ErrImagePull
+                message: 'failed to pull image "registry.example.com/ai/server:v1": not found'
+    - apiVersion: v1
+      kind: Event
+      metadata:
+        name: inference-img-pull-fail
+        namespace: ai
+      type: Warning
+      reason: Failed
+      message: 'Failed to pull image "registry.example.com/ai/server:v1": not found'
+      count: 3
+      involvedObject:
+        kind: Pod
+        name: inference-img-6a8c0-22222
+        namespace: ai
+scriptedTurns:
+  - usage:
+      inputTokens: 1700
+      cachedTokens: 850
+      outputTokens: 140
+    toolCalls:
+      - name: k8s_get
+        arguments:
+          version: v1
+          resource: pods
+          namespace: ai
+          name: inference-img-6a8c0-22222
+      - name: k8s_events
+        arguments:
+          namespace: ai
+          involvedObjectName: inference-img-6a8c0-22222
+  - usage:
+      inputTokens: 1900
+      cachedTokens: 950
+      outputTokens: 130
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: noop
+          summary: Pod ai/inference-img-6a8c0-22222 failed with ErrImagePull rather than an unresolvable CDI device. Returning noop with zero diff.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 6
+  maxCostUsd: 0.05

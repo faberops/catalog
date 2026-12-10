@@ -63,8 +63,8 @@ spec:
         - internal/**
         - pkg/**
         - app/**
-        maxFiles: 2
-        maxLines: 20
+        maxFiles: 1
+        maxLines: 6
       rollback:
         verificationWindow: 30m
         onFailure: rollback_and_demote
@@ -72,8 +72,8 @@ spec:
           name: db-connections-within-budget
           connector:
             connectorType: prometheus
-            query: max(pg_stat_activity_count / pg_settings_max_connections)
-            passWhen: count == 0 || value < 0.85
+            query: max(pg_stat_activity_count{datname="{{ .input.database }}"} / pg_settings_max_connections{instance=~".*{{ .input.database }}.*"} or mysql_global_status_threads_connected{instance=~".*{{ .input.database }}.*"} / mysql_global_variables_max_connections{instance=~".*{{ .input.database }}.*"})
+            passWhen: count > 0 && value < 0.85
     - name: notify-owners
       kind: notify
       ceiling: Auto
@@ -123,3 +123,5 @@ spec:
     file: evals/degraded-upstream.yaml
   - kind: regression_bad_diff
     file: evals/regression-bad-diff.yaml
+  - kind: regression_bad_diff
+    file: evals/regression-bad-diff-multifile.yaml
