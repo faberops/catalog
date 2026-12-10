@@ -1,12 +1,12 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-10T10:42:16Z",
+  "generatedAt": "2026-12-10T12:06:38Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
     "connectors": 22,
-    "playbooks": 117,
-    "signatures": 36,
+    "playbooks": 119,
+    "signatures": 37,
     "validators": 5
   },
   "packs": [
@@ -3629,6 +3629,93 @@
       "fixturesDigest": "sha256:ff27ed367b4ae907a653e836b531372bd3d49a8a9a0767d8edb2f6bf3e0bb767"
     },
     {
+      "id": "playbooks/db-connection-pool-fixer",
+      "name": "db-connection-pool-fixer",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Database Connection Pool Fixer",
+      "description": "Sizes application database connection pools to fit the database connection budget with headroom when pool exhaustion errors occur, through a HITL pull request.",
+      "tags": [
+        "database",
+        "connection-pool",
+        "postgres",
+        "mysql",
+        "hikaricp",
+        "pgx",
+        "app"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/db-connection-pool-fixer",
+      "digest": "sha256:83ecdd575037cbc9f912d0da55cbb7bb447dbbcbd0d99b4e16f50d1320b346c9",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop-leak.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive-app-config.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff-multifile.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml",
+        "repository.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "alertmanager",
+          "prometheus",
+          "loki",
+          "slack"
+        ],
+        "signatures": [
+          "db-connection-pool-exhausted"
+        ],
+        "validators": [
+          "base",
+          "app-container-byo"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/db-connection-pool-fixer:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-db-pool-fix-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm",
+          "alertmanager",
+          "prometheus",
+          "loki"
+        ],
+        "requiredValidator": "base"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:fdf9d97c49887b05ef1603f60746c3b641714b96ed23b51a62eeb67ff76c0621"
+    },
+    {
       "id": "playbooks/digitalocean-doks-lb-volume-hygiene",
       "name": "digitalocean-doks-lb-volume-hygiene",
       "category": "playbooks",
@@ -6685,6 +6772,75 @@
       "fixturesDigest": "sha256:099482ed88c23011595d91334a99bf5f6031ea5c26c8e61698c4acc34ec30836"
     },
     {
+      "id": "playbooks/kubernetes-upgrade-readiness",
+      "name": "kubernetes-upgrade-readiness",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "Self-Managed Kubernetes Upgrade Readiness Auditor",
+      "description": "Read-only audit of self-managed Talos, kubeadm, k3s and RKE2 clusters ahead of a minor Kubernetes upgrade, posting one brief with every blocking PodDisruptionBudget, removed API in repository manifests, fail-closed webhook without ready endpoints, and kubelet version skew.",
+      "tags": [
+        "kubernetes",
+        "talos",
+        "kubeadm",
+        "k3s",
+        "rke2",
+        "upgrade",
+        "readiness",
+        "deprecations",
+        "pdb",
+        "webhooks",
+        "observe"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/kubernetes-upgrade-readiness",
+      "digest": "sha256:824934bdc18941c0056cd0ebab06db5b29d7c7ba662096193c39ac687aec5031",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive-kubeadm.yaml",
+        "evals/positive-talos.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/kubernetes-upgrade-readiness:2",
+      "safety": {
+        "ceiling": "Auto",
+        "defaultTrust": "Observe",
+        "rollbackStrategy": "read-only",
+        "actions": [
+          {
+            "name": "post-brief",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ]
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:690534c034c7fd818325cb0e44de4f861d1e6d45adc2675758e3335eee69ea81"
+    },
+    {
       "id": "playbooks/kyverno-policy-violation-fixer",
       "name": "kyverno-policy-violation-fixer",
       "category": "playbooks",
@@ -9426,6 +9582,39 @@
       "signatureSources": [
         "kubernetes",
         "loki"
+      ]
+    },
+    {
+      "id": "signatures/db-connection-pool-exhausted",
+      "name": "db-connection-pool-exhausted",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "Database Connection Pool Exhausted",
+      "description": "Matches database connection pool exhaustion and max_connections errors across HikariCP, PostgreSQL, MySQL and Go SQL or pgx pools.",
+      "tags": [
+        "database",
+        "postgres",
+        "mysql",
+        "hikaricp",
+        "connection-pool",
+        "pgx"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/db-connection-pool-exhausted",
+      "digest": "sha256:295e1be7f8e1669a2fb301d6fd1b910c54d7a9f2f3ffc117613775f6dfa538ee",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "loki",
+        "prometheus",
+        "victorialogs"
       ]
     },
     {
