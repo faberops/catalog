@@ -1,12 +1,11 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-10T19:48:33Z",
+  "generatedAt": "2026-12-10T21:10:10Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
     "connectors": 22,
     "playbooks": 124,
-    "signatures": 37,
     "validators": 5
   },
   "packs": [
@@ -725,7 +724,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/alert-triage",
-      "digest": "sha256:d23b3c39bc844614fc242bd486057a20498fd7789e5e350c6430ebdef5422331",
+      "digest": "sha256:600879a76160ed443c01c46400749405d4d0c81553e94aec3207d2b7cfb3d1c2",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -743,9 +742,6 @@
           "prometheus",
           "victorialogs",
           "slack"
-        ],
-        "signatures": [
-          "k8s-oom-crashloop"
         ]
       },
       "oci": "ghcr.io/faberops/catalog/playbooks/alert-triage:2",
@@ -2944,7 +2940,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/cert-secret-expiry",
-      "digest": "sha256:33deb1efcdc2e1cae98bdca154b264df2ad59f34c7a96ddaa7be0d99279abf4c",
+      "digest": "sha256:3db35c4d279e82a4de23fccbe9ca542265455dcf5d4cb429b3e5366cd14e0a62",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -2960,9 +2956,6 @@
           "llm",
           "prometheus",
           "slack"
-        ],
-        "signatures": [
-          "tls-cert-expiry"
         ]
       },
       "oci": "ghcr.io/faberops/catalog/playbooks/cert-secret-expiry:2",
@@ -3801,7 +3794,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/db-connection-pool-fixer",
-      "digest": "sha256:83ecdd575037cbc9f912d0da55cbb7bb447dbbcbd0d99b4e16f50d1320b346c9",
+      "digest": "sha256:f321057a634733a8185e14b41af631916de73c47347b1e6650e9d1a40d89a82b",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -3823,9 +3816,6 @@
           "prometheus",
           "loki",
           "slack"
-        ],
-        "signatures": [
-          "db-connection-pool-exhausted"
         ],
         "validators": [
           "base",
@@ -4324,7 +4314,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/failed-rollout-revert",
-      "digest": "sha256:afbfc1075223ff7540881bd7cc07b705bfeb56567521227960f88ef763af022a",
+      "digest": "sha256:1dfd9e6a8f7f753def2321c8255f006512216e70e961605dd702f571d2a6cbbe",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -4339,9 +4329,6 @@
         "connectors": [
           "llm",
           "victorialogs"
-        ],
-        "signatures": [
-          "k8s-oom-crashloop"
         ],
         "validators": [
           "base"
@@ -4463,7 +4450,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/flux-failure-fixer",
-      "digest": "sha256:aac5a9d29a28b7b11550fdd02673d86cc1596771fbc0a42a6080bc612c1343fc",
+      "digest": "sha256:a3d55beede43f2f52dee144d00d37f682b7ab30b95f5d053e429cc1e2fec26dd",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -4478,9 +4465,6 @@
         "connectors": [
           "llm",
           "victorialogs"
-        ],
-        "signatures": [
-          "flux-argocd-sync"
         ],
         "validators": [
           "base"
@@ -6163,7 +6147,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/hubble-drop-triage",
-      "digest": "sha256:257e835ea0a3b3ce3a0d3460044c6d80c0194d2937c9491b9bb178949d2e77a1",
+      "digest": "sha256:ce55f9eba5e0f73bccfeff9ff04d3d3e26e3d857ae173ab204e32fdfc8192bab",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -6180,9 +6164,6 @@
           "hubble",
           "prometheus",
           "slack"
-        ],
-        "signatures": [
-          "cilium-hubble-drops"
         ]
       },
       "oci": "ghcr.io/faberops/catalog/playbooks/hubble-drop-triage:2",
@@ -7783,7 +7764,7 @@
       "minFaberVersion": "v2.0.0",
       "tier": "verified",
       "path": "playbooks/oomkill-rightsizer",
-      "digest": "sha256:783e6d573f4792b45733ab6b252c70db0b3bf5cf8ba88c9aae5195a913c1de88",
+      "digest": "sha256:dc8a3814f9eb8ce68c6ba56cb94add6c2e3a55de65251d9708e5d40e7beeff21",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -7798,9 +7779,6 @@
         "connectors": [
           "llm",
           "prometheus"
-        ],
-        "signatures": [
-          "k8s-oom-crashloop"
         ],
         "validators": [
           "base"
@@ -9470,7 +9448,7 @@
       "minFaberVersion": "v2.5.0",
       "tier": "verified",
       "path": "playbooks/webhook-cert-expiry",
-      "digest": "sha256:64a290885ad7133c936b3b646af4b810febdd53e714c210c1060547c0d36d3d5",
+      "digest": "sha256:044818db706b738ad6e642166bd2026ff149a5e150200e9c3d7c1eb3bb1a2353",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -9489,9 +9467,6 @@
         "connectors": [
           "llm",
           "slack"
-        ],
-        "signatures": [
-          "tls-cert-expiry"
         ],
         "validators": [
           "base"
@@ -9527,1173 +9502,6 @@
         "regression_bad_diff"
       ],
       "fixturesDigest": "sha256:16bb5dda96040a2e603ff4f18b1acc4398a84b9f02ec57dbe9428e171d7bf5ad"
-    },
-    {
-      "id": "signatures/alibaba-ack-rrsa-sts-denied",
-      "name": "alibaba-ack-rrsa-sts-denied",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "Alibaba Cloud ACK RRSA OIDC STS Token Denials",
-      "description": "Matches Alibaba Cloud RAM Roles for Service Accounts (RRSA) AssumeRoleWithOIDC 403 denials, OIDC issuer mismatch errors, and missing projected service account token mounts.",
-      "tags": [
-        "alibaba",
-        "ack",
-        "rrsa",
-        "ram",
-        "oidc",
-        "iam"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/alibaba-ack-rrsa-sts-denied",
-      "digest": "sha256:03233319f14a37bbb86cdd11151bea2f0d05e9de95644c4652db9c411eec0eec",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki",
-        "victorialogs"
-      ]
-    },
-    {
-      "id": "signatures/alibaba-ack-terway-eni-exhausted",
-      "name": "alibaba-ack-terway-eni-exhausted",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "Alibaba Cloud ACK Terway ENI and vSwitch IP Exhaustion",
-      "description": "Matches Alibaba Cloud ACK Terway ENI IP allocation failures, vSwitch InsufficientIPCount errors, and trunk ENI attachment quota errors.",
-      "tags": [
-        "alibaba",
-        "ack",
-        "terway",
-        "eni",
-        "networking"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/alibaba-ack-terway-eni-exhausted",
-      "digest": "sha256:dc50a4bdacfcdda1e22e6913fe8f5011ecf901e4ba892a294a1c7fecca4efc36",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki",
-        "prometheus"
-      ]
-    },
-    {
-      "id": "signatures/argo-rollouts-canary-aborted",
-      "name": "argo-rollouts-canary-aborted",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "Argo Rollouts Canary Analysis Failed and Aborted",
-      "description": "Matches Argo Rollouts AnalysisRun metric failures, RolloutDegraded status conditions, and automated canary abort events.",
-      "tags": [
-        "argo-rollouts",
-        "canary",
-        "progressive-delivery",
-        "cd"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/argo-rollouts-canary-aborted",
-      "digest": "sha256:1136fef3ca8bfe7c041faacd9a60a517a80c4a16e39143b661c0687061336bc4",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki",
-        "prometheus"
-      ]
-    },
-    {
-      "id": "signatures/aws-alb-target-health-5xx",
-      "name": "aws-alb-target-health-5xx",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "AWS Load Balancer Controller Target Health and 5xx Failures",
-      "description": "Matches AWS Load Balancer Controller TargetGroupBinding reconciliation errors, unhealthy ALB target groups, WAF attachment errors, and HTTP 502/503/504 spikes on Amazon EKS.",
-      "tags": [
-        "aws",
-        "eks",
-        "alb",
-        "ingress",
-        "load-balancer"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/aws-alb-target-health-5xx",
-      "digest": "sha256:d2a72914208c570bb44741b0481898d7e0de128d64a564fc5043bfdfd1b69acd",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "prometheus",
-        "loki"
-      ]
-    },
-    {
-      "id": "signatures/aws-eks-vpc-cni-ip-starvation",
-      "name": "aws-eks-vpc-cni-ip-starvation",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "AWS EKS VPC CNI IP and ENI Starvation",
-      "description": "Matches AWS VPC CNI aws-node ipamd ENI attachment failures, subnet InsufficientFreeAddressesInSubnet errors, and pod sandbox IP assignment timeouts on Amazon EKS.",
-      "tags": [
-        "aws",
-        "eks",
-        "vpc-cni",
-        "networking",
-        "ipam"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/aws-eks-vpc-cni-ip-starvation",
-      "digest": "sha256:17de200cff51b8d048dbb2b15da2eb796123fe67fe205acb7ba6a451de393557",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki",
-        "prometheus"
-      ]
-    },
-    {
-      "id": "signatures/aws-karpenter-provisioning-blocked",
-      "name": "aws-karpenter-provisioning-blocked",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "AWS Karpenter NodeClaim Provisioning Failures",
-      "description": "Matches Karpenter NodePool limit exhaustion, EC2NodeClass subnet or security group discovery errors, and EC2 InsufficientInstanceCapacity launch failures on Amazon EKS.",
-      "tags": [
-        "aws",
-        "eks",
-        "karpenter",
-        "autoscaling",
-        "compute"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/aws-karpenter-provisioning-blocked",
-      "digest": "sha256:46f586d5d0d7d27683a282092596b67d9ca42d1dd1c3cc0abaffe1040fa0a8a0",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki",
-        "prometheus"
-      ]
-    },
-    {
-      "id": "signatures/azure-aks-cni-subnet-exhausted",
-      "name": "azure-aks-cni-subnet-exhausted",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "Azure AKS CNI Subnet IP Exhaustion",
-      "description": "Matches Azure CNI and Azure CNI Overlay pod IP allocation failures, CNS No available IPs in pool errors, and AKS virtual network subnet exhaustion events.",
-      "tags": [
-        "azure",
-        "aks",
-        "cni",
-        "networking",
-        "ipam"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/azure-aks-cni-subnet-exhausted",
-      "digest": "sha256:4efa27a0e94c75079fc9991e235a00e9a06dbfaba3e891495e7aa535bb896476",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki",
-        "prometheus"
-      ]
-    },
-    {
-      "id": "signatures/azure-aks-workload-identity-token-fail",
-      "name": "azure-aks-workload-identity-token-fail",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "Azure AKS Workload Identity Federation Token Failures",
-      "description": "Matches Microsoft Entra ID federated identity credential mismatch errors, AADSTS70021 token exchange rejections, and missing azure.workload.identity/client-id annotations on Azure Kubernetes Service.",
-      "tags": [
-        "azure",
-        "aks",
-        "workload-identity",
-        "entra-id",
-        "iam"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/azure-aks-workload-identity-token-fail",
-      "digest": "sha256:938e7179a8909beec0424426e0d2ed2b2c03e2e534db837f40cc983cc81dc784",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki",
-        "victorialogs"
-      ]
-    },
-    {
-      "id": "signatures/azure-aso-reconcile-error",
-      "name": "azure-aso-reconcile-error",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "Azure Service Operator v2 Reconciliation Failures",
-      "description": "Matches Azure Service Operator v2 Ready=False reconciliation errors, AuthorizationFailed RBAC denials, and ARM quota or owner reference failures on managed Azure resources.",
-      "tags": [
-        "azure",
-        "aks",
-        "aso",
-        "operator",
-        "drift"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/azure-aso-reconcile-error",
-      "digest": "sha256:f0fdc2ed4113c04b3758a96b33259579454402529a7137e72534d5be39639434",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki"
-      ]
-    },
-    {
-      "id": "signatures/ceph-osd-nearfull-degraded",
-      "name": "ceph-osd-nearfull-degraded",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "Rook-Ceph OSD Nearfull and Degraded Placement Groups",
-      "description": "Matches Rook-Ceph HEALTH_WARN and HEALTH_ERR conditions for OSD_NEARFULL, OSD_FULL, PG_DEGRADED, and mon quorum loss.",
-      "tags": [
-        "storage",
-        "ceph",
-        "rook",
-        "osd",
-        "stateful"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/ceph-osd-nearfull-degraded",
-      "digest": "sha256:eb3cad49223c3e8889cf2f32f764d10280be83a23f2745ff70420959f70303e9",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "prometheus",
-        "loki"
-      ]
-    },
-    {
-      "id": "signatures/cilium-hubble-drops",
-      "name": "cilium-hubble-drops",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "Cilium Hubble Packet Drop Signature",
-      "description": "Matches Hubble flows with a DROPPED verdict caused by policy denials, missing routes or conntrack pressure, plus the matching Cilium drop metrics.",
-      "tags": [
-        "cilium",
-        "hubble",
-        "ebpf",
-        "network",
-        "drops"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/cilium-hubble-drops",
-      "digest": "sha256:0c22f4d1240c6bee06779b0f35809f83e0da826ba0a548762ee51689038e5dc3",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "hubble",
-        "prometheus"
-      ]
-    },
-    {
-      "id": "signatures/coredns-servfail-conntrack-full",
-      "name": "coredns-servfail-conntrack-full",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "CoreDNS SERVFAIL and Node Conntrack Table Exhaustion",
-      "description": "Matches CoreDNS upstream SERVFAIL and i/o timeout bursts alongside kernel nf_conntrack table full packet drops on Kubernetes nodes.",
-      "tags": [
-        "dns",
-        "coredns",
-        "conntrack",
-        "networking",
-        "latency"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/coredns-servfail-conntrack-full",
-      "digest": "sha256:a67cb372175970899db4b483b1a2e00d79d3185824f4452820c032cd2ab2698c",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki",
-        "prometheus"
-      ]
-    },
-    {
-      "id": "signatures/crossplane-managed-resource-sync-fail",
-      "name": "crossplane-managed-resource-sync-fail",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "Crossplane Managed Resource and Provider Sync Failures",
-      "description": "Matches Crossplane Provider unhealthy package revisions, ReconcileError Synced=False managed resources, and Composition patch failures.",
-      "tags": [
-        "crossplane",
-        "platform",
-        "gitops",
-        "drift"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/crossplane-managed-resource-sync-fail",
-      "digest": "sha256:42041e902fb0c87f89ffd5b8732b69a44f41db409ef63281fd804e9c433a8f82",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki"
-      ]
-    },
-    {
-      "id": "signatures/db-connection-pool-exhausted",
-      "name": "db-connection-pool-exhausted",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "Database Connection Pool Exhausted",
-      "description": "Matches database connection pool exhaustion and max_connections errors across HikariCP, PostgreSQL, MySQL and Go SQL or pgx pools.",
-      "tags": [
-        "database",
-        "postgres",
-        "mysql",
-        "hikaricp",
-        "connection-pool",
-        "pgx"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/db-connection-pool-exhausted",
-      "digest": "sha256:295e1be7f8e1669a2fb301d6fd1b910c54d7a9f2f3ffc117613775f6dfa538ee",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "loki",
-        "prometheus",
-        "victorialogs"
-      ]
-    },
-    {
-      "id": "signatures/envoy-gateway-upstream-reset",
-      "name": "envoy-gateway-upstream-reset",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "Envoy Gateway Upstream Reset and 503 Overflow",
-      "description": "Matches Envoy Gateway proxy access log response flags URX, UF, UO, and UH indicating upstream connection resets, circuit breaker overflows, or missing healthy endpoints.",
-      "tags": [
-        "envoy-gateway",
-        "gateway-api",
-        "networking",
-        "503",
-        "edge"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/envoy-gateway-upstream-reset",
-      "digest": "sha256:d2257707c81c02807096ec37ad0e74fd7252908618d3a0f68d717415fb97e2e6",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki",
-        "prometheus"
-      ]
-    },
-    {
-      "id": "signatures/falco-container-escape-syscall",
-      "name": "falco-container-escape-syscall",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "Falco and Tetragon Container Escape Syscall Alert",
-      "description": "Matches Falco and Tetragon kernel runtime alerts for container namespace escapes, privileged mount attempts, and unexpected host binary execution.",
-      "tags": [
-        "security",
-        "runtime",
-        "falco",
-        "tetragon",
-        "ebpf"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/falco-container-escape-syscall",
-      "digest": "sha256:6738bf5a782bbdc1624129589925bddfd97ed60541f8c4952af6ae9c9a0ec007",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "tetragon",
-        "loki",
-        "kubernetes"
-      ]
-    },
-    {
-      "id": "signatures/flux-argocd-sync",
-      "name": "flux-argocd-sync",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "Flux and Argo CD Sync Failure Signature",
-      "description": "Matches Flux Kustomization and HelmRelease reconciliation failures and Argo CD Application sync or health failures.",
-      "tags": [
-        "flux",
-        "argocd",
-        "gitops",
-        "sync"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/flux-argocd-sync",
-      "digest": "sha256:f6db86750bdc6935146b0f2452c7ef4d2ae125c8d7e81aae34f187b780ad6fd3",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki",
-        "victorialogs"
-      ]
-    },
-    {
-      "id": "signatures/gke-autopilot-eviction",
-      "name": "gke-autopilot-eviction",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "GKE Autopilot Eviction and Resource Ratio Failures",
-      "description": "Matches GKE Autopilot pod eviction events, ephemeral storage exhaustion, Spot preemption notices, and Autopilot CPU-to-memory ratio rejection messages.",
-      "tags": [
-        "gke",
-        "autopilot",
-        "eviction",
-        "spot",
-        "resources"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/gke-autopilot-eviction",
-      "digest": "sha256:946fec3686ad463442dcdf03eafe2edfe74fc9c291d4efbe2fcf9d6b01bff553",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "prometheus"
-      ]
-    },
-    {
-      "id": "signatures/gke-config-connector-drift",
-      "name": "gke-config-connector-drift",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "GKE Config Connector Reconciliation Failures",
-      "description": "Matches GKE Config Connector (cnrm.cloud.google.com) UpdateFailed, DependencyNotFound, and IAM permission errors on managed GCP infrastructure resources.",
-      "tags": [
-        "gke",
-        "config-connector",
-        "cnrm",
-        "gcp",
-        "drift"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/gke-config-connector-drift",
-      "digest": "sha256:7d937dec37d005f3882cf3404e87c6528374cd499c889182432be77273a245c6",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki"
-      ]
-    },
-    {
-      "id": "signatures/gke-gateway-backend-5xx",
-      "name": "gke-gateway-backend-5xx",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "GKE Gateway API and Cloud Load Balancer 5xx Failures",
-      "description": "Matches GKE Gateway API backend health check failures, NEG attachment errors, Cloud Armor blocks, and 502/503/504 backend timeout surges.",
-      "tags": [
-        "gke",
-        "gateway-api",
-        "cloud-armor",
-        "load-balancer",
-        "networking"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/gke-gateway-backend-5xx",
-      "digest": "sha256:d089a7b7ff3e4cae94bcaea0868db2da180953e67de60bbabf7c64130e610d22",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "prometheus"
-      ]
-    },
-    {
-      "id": "signatures/gke-workload-identity-failure",
-      "name": "gke-workload-identity-failure",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "GKE Workload Identity Federation Token Errors",
-      "description": "Matches GKE Metadata Server token exchange errors, missing iam.gke.io/gcp-service-account annotations, and IAM workloadIdentityUser binding mismatches.",
-      "tags": [
-        "gke",
-        "workload-identity",
-        "iam",
-        "security"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/gke-workload-identity-failure",
-      "digest": "sha256:6972da34a3a7f617ae4f312d9a8d14279421f6910e85fbd79c832bbb2f4cd8a8",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki",
-        "victorialogs"
-      ]
-    },
-    {
-      "id": "signatures/hetzner-hccm-rate-limit-lb",
-      "name": "hetzner-hccm-rate-limit-lb",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "Hetzner Cloud Controller Manager Rate Limit and LB Sync Errors",
-      "description": "Matches Hetzner Cloud Controller Manager (hcloud-cloud-controller-manager) API rate_limit_exceeded errors, LoadBalancer target sync failures, and private network attachment errors.",
-      "tags": [
-        "hetzner",
-        "hcloud",
-        "hccm",
-        "load-balancer",
-        "rate-limit"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/hetzner-hccm-rate-limit-lb",
-      "digest": "sha256:f762c895da58a622a6f1de3e5abcded6015fa416ec3f24e4f08052466df1f83c",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki"
-      ]
-    },
-    {
-      "id": "signatures/hpa-unable-to-compute-metrics",
-      "name": "hpa-unable-to-compute-metrics",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "HorizontalPodAutoscaler Unable to Compute Metrics",
-      "description": "Matches Kubernetes HorizontalPodAutoscaler FailedGetResourceMetric, FailedGetExternalMetric, and missing container resource request conditions.",
-      "tags": [
-        "autoscaling",
-        "hpa",
-        "metrics",
-        "sre",
-        "kubernetes"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/hpa-unable-to-compute-metrics",
-      "digest": "sha256:84c8e6ffffddcb1c7f9ce371a64b5c1d2dd240e32fb08861756d99c2ddbf4e1a",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "prometheus"
-      ]
-    },
-    {
-      "id": "signatures/image-pull-signature-rejected",
-      "name": "image-pull-signature-rejected",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "Container Image Cosign Signature Verification Rejected",
-      "description": "Matches admission controller and registry verification errors where an unsigned or untrusted container image fails Cosign, Sigstore, or Binary Authorization checks.",
-      "tags": [
-        "security",
-        "supply-chain",
-        "cosign",
-        "sigstore",
-        "admission"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/image-pull-signature-rejected",
-      "digest": "sha256:34cad64920b7949e6b046976876f793f164efd35c775e3e3a3c96443f7b073f3",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki",
-        "victorialogs"
-      ]
-    },
-    {
-      "id": "signatures/k8s-dra-stale-cdi-device",
-      "name": "k8s-dra-stale-cdi-device",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "Kubernetes DRA Stale CDI Device",
-      "description": "Matches GPU and accelerator pods failing in CreateContainerError with both CDI device injection failed and unresolvable CDI devices across AMD, NVIDIA, Intel and generic DRA drivers.",
-      "tags": [
-        "kubernetes",
-        "dra",
-        "cdi",
-        "gpu",
-        "signature"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/k8s-dra-stale-cdi-device",
-      "digest": "sha256:25825542b0afc685a2dbc6088c99155ee206454af72dab323af4ff3f9a01540e",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki",
-        "victorialogs"
-      ]
-    },
-    {
-      "id": "signatures/k8s-oom-crashloop",
-      "name": "k8s-oom-crashloop",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "Kubernetes OOMKill and CrashLoop Signature",
-      "description": "Matches containers killed by the kernel OOM killer or stuck in CrashLoopBackOff, plus runtime heap exhaustion lines that precede an OOMKill.",
-      "tags": [
-        "kubernetes",
-        "oom",
-        "crashloop",
-        "memory"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/k8s-oom-crashloop",
-      "digest": "sha256:7be74c17c953802b63fef47378c73d81ddd968eafe9f24aaea2b44810d886566",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki",
-        "prometheus",
-        "victorialogs"
-      ]
-    },
-    {
-      "id": "signatures/kyverno-admission-blocked",
-      "name": "kyverno-admission-blocked",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "Kyverno Admission Policy Blocked Workload",
-      "description": "Matches Kyverno validating webhook denials blocking pods or deployments that violate Pod Security Standards, image verification, or disallow-privileged policies.",
-      "tags": [
-        "security",
-        "kyverno",
-        "admission",
-        "policy",
-        "compliance"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/kyverno-admission-blocked",
-      "digest": "sha256:44e3316352f289a2e4ee79b024b7ad2e364a7e30a37c147b410c87beb0d412a3",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki"
-      ]
-    },
-    {
-      "id": "signatures/multicloud-csi-volume-attach-stuck",
-      "name": "multicloud-csi-volume-attach-stuck",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "Multi-Cloud CSI Volume Attachment and Multi-Attach Stuck Errors",
-      "description": "Matches cross-cloud Kubernetes CSI FailedAttachVolume, Multi-Attach errors for ReadWriteOnce volumes, and VolumeAttachment timeout events across Hetzner, Scaleway, OVHcloud, DigitalOcean, AWS, Azure, and GCP.",
-      "tags": [
-        "csi",
-        "storage",
-        "multicloud",
-        "volumes",
-        "reliability"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/multicloud-csi-volume-attach-stuck",
-      "digest": "sha256:ff523e6e010590ee5ee4753b0158a4b622fd91855d81b3126dfedf39922b2cd9",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki",
-        "prometheus"
-      ]
-    },
-    {
-      "id": "signatures/openshift-scc-admission-denied",
-      "name": "openshift-scc-admission-denied",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "OpenShift SecurityContextConstraints Admission Denied",
-      "description": "Matches OpenShift SCC admission denials where pods specify hardcoded root UIDs, disallowed capabilities, or hostPath mounts rejected by restricted-v2.",
-      "tags": [
-        "openshift",
-        "ocp",
-        "scc",
-        "security",
-        "admission"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/openshift-scc-admission-denied",
-      "digest": "sha256:3912c293de18f3b716fda005c86611b19e4de65c643b69f76694287d5b5c6c59",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki"
-      ]
-    },
-    {
-      "id": "signatures/otel-collector-queue-dropped",
-      "name": "otel-collector-queue-dropped",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "OpenTelemetry Collector Queue Full and Dropped Telemetry",
-      "description": "Matches OpenTelemetry Collector sending_queue full rejections, memory_limiter refused data points, and exporter timeout drops.",
-      "tags": [
-        "observability",
-        "opentelemetry",
-        "otel",
-        "telemetry",
-        "backpressure"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/otel-collector-queue-dropped",
-      "digest": "sha256:2bfdef182c06d30cb0f90297a2e17a09ec791f3542c29c3ccda2150085c1185d",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "prometheus",
-        "loki"
-      ]
-    },
-    {
-      "id": "signatures/postgres-cnpg-wal-disk-full",
-      "name": "postgres-cnpg-wal-disk-full",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "CloudNativePG PostgreSQL WAL Disk Exhaustion",
-      "description": "Matches PostgreSQL and CloudNativePG WAL archive failures, pg_wal disk full panics, and barman-cloud backup backlog alerts.",
-      "tags": [
-        "postgres",
-        "cnpg",
-        "wal",
-        "database",
-        "storage"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/postgres-cnpg-wal-disk-full",
-      "digest": "sha256:4edfdf9576ce2e3384e3d1eebed2572f3f72bdbdcf3a03841b420980e8c563a0",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki",
-        "prometheus"
-      ]
-    },
-    {
-      "id": "signatures/prometheus-tsdb-oom-cardinality",
-      "name": "prometheus-tsdb-oom-cardinality",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "Prometheus TSDB OOM and High-Cardinality Sample Limit Failure",
-      "description": "Matches Prometheus scrape sample_limit rejections, head series explosion warnings, and TSDB WAL compaction OOMKill failures.",
-      "tags": [
-        "observability",
-        "prometheus",
-        "cardinality",
-        "tsdb",
-        "oom"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/prometheus-tsdb-oom-cardinality",
-      "digest": "sha256:81f15587c56ca359e90d7ba70290d9adc423901563a24c381527523454d383fc",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "prometheus",
-        "loki"
-      ]
-    },
-    {
-      "id": "signatures/rabbitmq-memory-alarm-blocked",
-      "name": "rabbitmq-memory-alarm-blocked",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "RabbitMQ Memory and Disk Resource Alarm Blocking Publishers",
-      "description": "Matches RabbitMQ vm_memory_high_watermark and disk_free_limit alarms that throttle or block AMQP message publishers.",
-      "tags": [
-        "rabbitmq",
-        "messaging",
-        "memory",
-        "alarm",
-        "amqp"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/rabbitmq-memory-alarm-blocked",
-      "digest": "sha256:2fd902aa63976c707e22dacd42544d3c19db9690ab4e45f77039458ba8ba7a13",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki",
-        "prometheus"
-      ]
-    },
-    {
-      "id": "signatures/rancher-fleet-bundle-err",
-      "name": "rancher-fleet-bundle-err",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "Rancher Fleet GitRepo and Bundle Sync Error",
-      "description": "Matches Rancher Fleet GitRepo Ready=False conditions, BundleDeployment Modified or ErrApplied errors, and Helm template failures across downstream RKE2 clusters.",
-      "tags": [
-        "rancher",
-        "rke2",
-        "fleet",
-        "gitops",
-        "multi-cluster"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/rancher-fleet-bundle-err",
-      "digest": "sha256:8692a8b0df005ba6d3068448f718db7bf5c73df0394cc71ac064e17daf01a4ae",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki"
-      ]
-    },
-    {
-      "id": "signatures/strimzi-kafka-under-replicated",
-      "name": "strimzi-kafka-under-replicated",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "Strimzi Kafka Under-Replicated Partitions and ISR Shrink",
-      "description": "Matches Strimzi Kafka broker UnderReplicatedPartitions spikes, NotEnoughReplicasException producer failures, and KafkaTopic reconciliation errors.",
-      "tags": [
-        "kafka",
-        "strimzi",
-        "streaming",
-        "reliability"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/strimzi-kafka-under-replicated",
-      "digest": "sha256:c8235bb907e197ecb72077ad54352539d937984706a267ca8269eba59f2fc720",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki",
-        "prometheus"
-      ]
-    },
-    {
-      "id": "signatures/tetragon-runtime",
-      "name": "tetragon-runtime",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "Tetragon Runtime Security Signature",
-      "description": "Matches Tetragon process and kprobe events for shells in containers, sensitive file reads and privilege changes that warrant a read-only runtime brief.",
-      "tags": [
-        "cilium",
-        "tetragon",
-        "ebpf",
-        "runtime-security"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/tetragon-runtime",
-      "digest": "sha256:02f93e2a633af6e1b03d9f4d5fd3859396b28d16d08989811fd79a5a93a3f628",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "tetragon"
-      ]
-    },
-    {
-      "id": "signatures/tls-cert-expiry",
-      "name": "tls-cert-expiry",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "TLS Certificate Expiry Signature",
-      "description": "Matches expired or untrusted certificate errors in logs, cert-manager Certificates that are not Ready, and certificates close to expiry.",
-      "tags": [
-        "tls",
-        "cert-manager",
-        "x509",
-        "expiry"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/tls-cert-expiry",
-      "digest": "sha256:52af2c973289a78bfde7ec0c238086b3ca7d7153dd4ca4a11055be795fa02bae",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki",
-        "prometheus",
-        "victorialogs"
-      ]
     },
     {
       "id": "validators/app-container-byo",
