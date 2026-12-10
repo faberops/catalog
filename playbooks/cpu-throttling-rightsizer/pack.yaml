@@ -14,7 +14,7 @@ metadata:
   maintainers:
     - faberops
 spec:
-  minFaberVersion: v2.0.0
+  minFaberVersion: v2.5.0
   tier: verified
   manifests:
     - playbook.yaml
@@ -61,6 +61,13 @@ spec:
             - config/**
           maxFiles: 1
           maxLines: 2
+          fields:
+            - kind: Deployment
+              allowedPaths:
+                - spec.template.spec.containers[*].resources.limits.cpu
+            - kind: StatefulSet
+              allowedPaths:
+                - spec.template.spec.containers[*].resources.limits.cpu
         rollback:
           verificationWindow: 2h
           onFailure: alert
@@ -121,3 +128,5 @@ spec:
       file: evals/regression-bad-diff.yaml
     - kind: regression_bad_diff
       file: evals/regression-bad-diff-other-file.yaml
+    - kind: regression_bad_diff
+      file: evals/regression-bad-diff-field.yaml

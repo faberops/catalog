@@ -103,6 +103,13 @@ spec:
           - '**/*webhook*.yml'
         maxFiles: 1
         maxLines: 6
+        fields:
+          - kind: ValidatingWebhookConfiguration
+            allowedPaths:
+              - metadata.annotations.cert-manager.io/inject-ca-from
+          - kind: MutatingWebhookConfiguration
+            allowedPaths:
+              - metadata.annotations.cert-manager.io/inject-ca-from
       rollback:
         verificationWindow: 30m
         onFailure: rollback
@@ -157,7 +164,7 @@ spec:
       variant: base
       profiles:
         - kubeconform
-  fixturesDigest: "sha256:dd621ea11ea343a89d9b095ed0b2084cce3a1840286a7dae45bfed659e024e4d"
+  fixturesDigest: "sha256:16bb5dda96040a2e603ff4f18b1acc4398a84b9f02ec57dbe9428e171d7bf5ad"
   limits:
     maxSteps: 30
     maxCostUsd: '0.20'

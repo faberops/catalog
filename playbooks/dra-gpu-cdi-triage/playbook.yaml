@@ -117,6 +117,15 @@ spec:
           - clusters/**/dra-driver*/application.yaml
         maxFiles: 1
         maxLines: 30
+        fields:
+          - kind: HelmRelease
+            allowedPaths:
+              - spec.chart.spec.version
+              - spec.values
+          - kind: Application
+            allowedPaths:
+              - spec.source.targetRevision
+              - spec.source.helm
       rollback:
         verificationWindow: 30m
         onFailure: alert
@@ -212,7 +221,7 @@ spec:
       variant: base
       profiles:
         - kubeconform
-  fixturesDigest: "sha256:4366b776d6a7e40381ba8c380891423734fa3bcc765cc3ab93a76581831f81e7"
+  fixturesDigest: "sha256:ad88b4b3f1cb32f9b924c2b2987ef2278696cca8daa2c36d4eb089045c8a4d84"
   limits:
     maxSteps: 30
     maxCostUsd: '0.15'
