@@ -19,7 +19,6 @@ spec:
   tier: verified
   manifests:
     - playbook.yaml
-    - repository.yaml
   dependsOn:
     connectors:
       - llm
@@ -53,7 +52,7 @@ spec:
             kubernetes:
               apiVersion: admissionregistration.k8s.io/v1
               kind: ValidatingWebhookConfiguration
-              passWhen: items.all(w, !has(w.metadata.annotations) || !("cert-manager.io/inject-ca-from" in w.metadata.annotations) || (has(w.webhooks) && w.webhooks.all(wh, has(wh.clientConfig) && has(wh.clientConfig.caBundle) && size(wh.clientConfig.caBundle) > 0)))
+              passWhen: items.exists(w, w.metadata.name == input.name && has(w.metadata.annotations) && ("cert-manager.io/inject-ca-from" in w.metadata.annotations) && has(w.webhooks) && w.webhooks.all(wh, has(wh.clientConfig) && has(wh.clientConfig.caBundle) && size(wh.clientConfig.caBundle) > 0))
       - name: post-brief
         kind: notify
         ceiling: Auto

@@ -1,5 +1,5 @@
 name: webhook-cert-expiry-degraded-upstream
-description: The cert-manager Certificate status cannot be read and serving-chain verification evidence is unavailable for an expiring webhook, so the Playbook posts a brief and makes zero diff
+description: The cert-manager Certificate status is missing for an expiring webhook, so the Playbook posts a brief and makes zero diff
 evalKind: degraded_upstream
 playbookPath: ../playbook.yaml
 repositoryPath: ../repository.yaml
@@ -68,10 +68,6 @@ mockRepo:
         notAfter=Dec 19 00:00:00 2026 GMT
         subject=CN=payments-webhook-ca
         issuer=CN=payments-webhook-ca
-    "openssl s_client -connect payments-webhook.payments.svc:443 -servername payments-webhook.payments.svc -CAfile /tmp/payments-ca.pem -verify_return_error </dev/null":
-      exitCode: 1
-      stderr: |
-        connect: Connection timed out
   files:
     kubernetes/apps/payments/validating-webhook.yaml: |
       apiVersion: admissionregistration.k8s.io/v1
@@ -123,9 +119,6 @@ scriptedTurns:
       - name: sandbox_run_cmd
         arguments:
           command: openssl x509 -noout -dates -subject -issuer -in /tmp/payments-ca.pem
-      - name: sandbox_run_cmd
-        arguments:
-          command: openssl s_client -connect payments-webhook.payments.svc:443 -servername payments-webhook.payments.svc -CAfile /tmp/payments-ca.pem -verify_return_error </dev/null
   - usage:
       inputTokens: 2000
       cachedTokens: 1000
@@ -134,7 +127,7 @@ scriptedTurns:
       - name: submit_result
         arguments:
           action: notify
-          summary: '1. [failurePolicy: Fail] ValidatingWebhookConfiguration/payments-validator caBundle expires 2026-12-19T00:00:00Z (10 days from 2026-12-09T00:00:00Z), but Certificate payments/payments-webhook-tls status is unreadable and read-only TLS serving-chain verification timed out. Posted brief only with zero diff.'
+          summary: '1. [failurePolicy: Fail] ValidatingWebhookConfiguration/payments-validator caBundle expires 2026-12-19T00:00:00Z (10 days from 2026-12-09T00:00:00Z), but Certificate payments/payments-webhook-tls status is missing from the Kubernetes API. Posted brief only with zero diff.'
           failPolicyFirst:
             - payments-validator
           findings:

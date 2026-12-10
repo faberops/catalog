@@ -107,7 +107,7 @@ spec:
           name: cpu-throttling-reduced
           connector:
             connectorType: prometheus
-            query: sum by (namespace, pod, container) (rate(container_cpu_cfs_throttled_periods_total{container!="",container!="POD",namespace!~"kube-system|kube-public|kube-node-lease"}[15m])) / (sum by (namespace, pod, container) (rate(container_cpu_cfs_periods_total{container!="",container!="POD",namespace!~"kube-system|kube-public|kube-node-lease"}[15m])) > 0)
+            query: sum by (namespace, pod, container) (rate(container_cpu_cfs_throttled_periods_total{namespace="{{ .input.namespace }}",pod=~"{{ .input.workload }}.*",container="{{ .input.container }}"}[15m])) / (sum by (namespace, pod, container) (rate(container_cpu_cfs_periods_total{namespace="{{ .input.namespace }}",pod=~"{{ .input.workload }}.*",container="{{ .input.container }}"}[15m])) > 0)
             passWhen: count > 0 && results.all(r, r.value < 0.25)
       labels:
         - faber
