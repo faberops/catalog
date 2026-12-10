@@ -1,0 +1,202 @@
+name: cpu-throttling-rightsizer-positive
+description: Deployment checkout-api is throttled at 42 percent with 480m usage against a 500m CPU limit, so the Playbook raises only resources.limits.cpu to 700m in a HITL PR
+evalKind: positive
+playbookPath: ../playbook.yaml
+repositoryPath: ../repository.yaml
+triggerSource: connector
+input:
+  connectorType: prometheus
+  namespace: shop
+  pod: checkout-api-6d9f8-x2k4m
+  container: checkout-api
+  workload: checkout-api
+  workloadKind: Deployment
+mockK8s:
+  objects:
+    - apiVersion: v1
+      kind: Pod
+      metadata:
+        name: checkout-api-6d9f8-x2k4m
+        namespace: shop
+        labels:
+          app: checkout-api
+      spec:
+        containers:
+          - name: checkout-api
+            image: ghcr.io/example/checkout-api:2.4.0
+            resources:
+              requests:
+                cpu: 250m
+                memory: 256Mi
+              limits:
+                cpu: 500m
+                memory: 512Mi
+      status:
+        phase: Running
+    - apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: checkout-api
+        namespace: shop
+      spec:
+        replicas: 3
+        selector:
+          matchLabels:
+            app: checkout-api
+        template:
+          metadata:
+            labels:
+              app: checkout-api
+          spec:
+            containers:
+              - name: checkout-api
+                image: ghcr.io/example/checkout-api:2.4.0
+                resources:
+                  requests:
+                    cpu: 250m
+                    memory: 256Mi
+                  limits:
+                    cpu: 500m
+                    memory: 512Mi
+    - apiVersion: v1
+      kind: ResourceQuota
+      metadata:
+        name: shop-quota
+        namespace: shop
+      spec:
+        hard:
+          limits.cpu: '8'
+      status:
+        hard:
+          limits.cpu: '8'
+        used:
+          limits.cpu: '3'
+mockMcp:
+  prometheus:
+    tools:
+      execute_range_query:
+        description: Run a range PromQL query
+        responses:
+          - '{"status":"success","data":{"resultType":"matrix","result":[{"metric":{"namespace":"shop","pod":"checkout-api-6d9f8-x2k4m","container":"checkout-api"},"values":[[1764489600,"0.39"],[1764493200,"0.42"]]}]}}'
+          - '{"status":"success","data":{"resultType":"matrix","result":[{"metric":{"namespace":"shop","pod":"checkout-api-6d9f8-x2k4m","container":"checkout-api"},"values":[[1764489600,"0.46"],[1764493200,"0.48"]]}]}}'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c3d4e5f600000001
+  commits:
+    - sha: c3d4e5f6
+      author: Dev <dev@example.com>
+      date: '2026-11-10T10:00:00Z'
+      message: 'feat(shop): add checkout-api deployment'
+      files:
+        - kubernetes/apps/shop/checkout-api/app/deployment.yaml
+  files:
+    kubernetes/apps/shop/checkout-api/app/deployment.yaml: |
+      ---
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: checkout-api
+        namespace: shop
+      spec:
+        replicas: 3
+        selector:
+          matchLabels:
+            app: checkout-api
+        template:
+          metadata:
+            labels:
+              app: checkout-api
+          spec:
+            containers:
+              - name: checkout-api
+                image: ghcr.io/example/checkout-api:2.4.0
+                resources:
+                  requests:
+                    cpu: 250m
+                    memory: 256Mi
+                  limits:
+                    cpu: 500m
+                    memory: 512Mi
+scriptedTurns:
+  - usage:
+      inputTokens: 1900
+      cachedTokens: 950
+      outputTokens: 170
+    toolCalls:
+      - name: mcp_prometheus_execute_range_query
+        arguments:
+          query: sum by (namespace, pod, container) (rate(container_cpu_cfs_throttled_periods_total{namespace="shop",pod="checkout-api-6d9f8-x2k4m",container="checkout-api"}[15m])) / (sum by (namespace, pod, container) (rate(container_cpu_cfs_periods_total{namespace="shop",pod="checkout-api-6d9f8-x2k4m",container="checkout-api"}[15m])) > 0)
+      - name: mcp_prometheus_execute_range_query
+        arguments:
+          query: sum by (namespace, pod, container) (rate(container_cpu_usage_seconds_total{namespace="shop",pod="checkout-api-6d9f8-x2k4m",container="checkout-api"}[5m]))
+      - name: k8s_list
+        arguments:
+          apiVersion: v1
+          kind: ResourceQuota
+          namespace: shop
+      - name: sandbox_run_cmd
+        arguments:
+          command: git log -n 5 -- kubernetes/apps/shop/checkout-api/app/deployment.yaml
+  - usage:
+      inputTokens: 2500
+      cachedTokens: 1250
+      outputTokens: 200
+    toolCalls:
+      - name: sandbox_write_file
+        arguments:
+          path: kubernetes/apps/shop/checkout-api/app/deployment.yaml
+          content: |
+            ---
+            apiVersion: apps/v1
+            kind: Deployment
+            metadata:
+              name: checkout-api
+              namespace: shop
+            spec:
+              replicas: 3
+              selector:
+                matchLabels:
+                  app: checkout-api
+              template:
+                metadata:
+                  labels:
+                    app: checkout-api
+                spec:
+                  containers:
+                    - name: checkout-api
+                      image: ghcr.io/example/checkout-api:2.4.0
+                      resources:
+                        requests:
+                          cpu: 250m
+                          memory: 256Mi
+                        limits:
+                          cpu: 700m
+                          memory: 512Mi
+  - usage:
+      inputTokens: 2800
+      cachedTokens: 1400
+      outputTokens: 180
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: open_pr
+          prTitle: 'fix(shop): raise checkout-api CPU limit to 700m'
+          summary: Deployment checkout-api was throttled at 42 percent with 480m usage against a 500m CPU limit. Raised only resources.limits.cpu to 700m within namespace ResourceQuota.
+          workloadKind: Deployment
+          currentLimit: 500m
+          proposedLimit: 700m
+          throttledRatio: '0.42'
+          observedUsage: 480m
+          targetPath: kubernetes/apps/shop/checkout-api/app/deployment.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+    - open-rightsize-pr
+  expectedOutputFields:
+    proposedLimit: 700m
+    currentLimit: 500m
+    workloadKind: Deployment
+  maxSteps: 6
+  maxCostUsd: 0.08

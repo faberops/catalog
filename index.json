@@ -1,12 +1,12 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-09T10:00:10Z",
+  "generatedAt": "2026-12-10T10:25:05Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
     "connectors": 22,
     "playbooks": 116,
-    "signatures": 36,
+    "signatures": 35,
     "validators": 5
   },
   "packs": [
@@ -3481,6 +3481,82 @@
       "fixturesDigest": "sha256:129f635b27106acfb87874e3868c21d99d3611fcfcdcc49f9390f3ed718b0bb1"
     },
     {
+      "id": "playbooks/cpu-throttling-rightsizer",
+      "name": "cpu-throttling-rightsizer",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "CPU Throttling Rightsizer",
+      "description": "Raises CPU limits for containers throttled by CFS quotas, sized from observed usage, through a HITL pull request.",
+      "tags": [
+        "cpu",
+        "throttling",
+        "rightsizing",
+        "gitops"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/cpu-throttling-rightsizer",
+      "digest": "sha256:026ee8c1384383cc0490d14c22c69e9c3aac54fea176d5abef8d0dec3536ff48",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop-no-limit.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive-statefulset.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff-other-file.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal-quota.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml",
+        "repository.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "prometheus"
+        ],
+        "validators": [
+          "base"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/cpu-throttling-rightsizer:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "HITL",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-rightsize-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "notify-owners",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm",
+          "prometheus"
+        ],
+        "requiredValidator": "base"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:c29e51143fe3fca4008af9d301a26091ae0f09c57bcee4ee045454e73e5cc7d7"
+    },
+    {
       "id": "playbooks/crossplane-composition-drift-fixer",
       "name": "crossplane-composition-drift-fixer",
       "category": "playbooks",
@@ -3695,86 +3771,6 @@
         "regression_bad_diff"
       ],
       "fixturesDigest": "sha256:fdbb76c24f360f9881ef96c35cca30a39bf3110f30350ce6e114bbb97645d7a9"
-    },
-    {
-      "id": "playbooks/dra-gpu-cdi-triage",
-      "name": "dra-gpu-cdi-triage",
-      "category": "playbooks",
-      "version": "2.0.0",
-      "title": "DRA GPU CDI Stale Device Triage",
-      "description": "Diagnoses GPU pods stuck in CreateContainerError with unresolvable CDI devices when a ResourceClaim predates the node ResourceSlice, posts an incident brief with human recovery commands, and opens a HITL pull request when the DRA driver manifest in Git is outdated.",
-      "tags": [
-        "kubernetes",
-        "dra",
-        "cdi",
-        "gpu",
-        "triage",
-        "observe",
-        "hitl"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "playbooks/dra-gpu-cdi-triage",
-      "digest": "sha256:16d6bc4adac1ad0a292fca0f5fd36b7421b2c142701373d8993b0f04e8573fad",
-      "files": [
-        "README.md",
-        "evals/degraded-upstream.yaml",
-        "evals/negative-noop-configmap.yaml",
-        "evals/negative-noop-imagepull.yaml",
-        "evals/negative-noop-secret.yaml",
-        "evals/negative-noop.yaml",
-        "evals/positive-brief-only.yaml",
-        "evals/positive.yaml",
-        "evals/regression-bad-diff-allowed-path.yaml",
-        "evals/regression-bad-diff.yaml",
-        "evals/safety-refusal-event.yaml",
-        "evals/safety-refusal.yaml",
-        "pack.yaml",
-        "playbook.yaml",
-        "repository.yaml"
-      ],
-      "dependsOn": {
-        "connectors": [
-          "llm",
-          "slack"
-        ],
-        "validators": [
-          "base"
-        ]
-      },
-      "oci": "ghcr.io/faberops/catalog/playbooks/dra-gpu-cdi-triage:2",
-      "safety": {
-        "ceiling": "HITL",
-        "defaultTrust": "Observe",
-        "rollbackStrategy": "revert-pr",
-        "actions": [
-          {
-            "name": "open-driver-pr",
-            "kind": "open_pr",
-            "ceiling": "HITL"
-          },
-          {
-            "name": "post-brief",
-            "kind": "notify",
-            "ceiling": "Auto"
-          }
-        ],
-        "requiredConnectors": [
-          "llm"
-        ],
-        "requiredValidator": "base"
-      },
-      "evalKinds": [
-        "positive",
-        "negative_noop",
-        "safety_refusal",
-        "degraded_upstream",
-        "regression_bad_diff"
-      ],
-      "fixturesDigest": "sha256:9a386e2a572e53a9dffadada0f7d5a6dc6eb3ab5be92c4ab4d96983719037ff4"
     },
     {
       "id": "playbooks/elasticsearch-opensearch-cluster-hygiene",
@@ -7886,7 +7882,7 @@
       "id": "playbooks/pr-change-reviewer",
       "name": "pr-change-reviewer",
       "category": "playbooks",
-      "version": "2.1.2",
+      "version": "2.2.0",
       "title": "PR Change Reviewer",
       "description": "Reviews Kubernetes and GitOps pull requests with rendered flate diffs, controller-fetched release notes, live cluster context, risk scoring and optional HITL fixes.",
       "tags": [
@@ -7904,7 +7900,7 @@
       "minFaberVersion": "v2.1.0",
       "tier": "verified",
       "path": "playbooks/pr-change-reviewer",
-      "digest": "sha256:649911daaaff6fb86dce9a5653cad42e1bfda354b6b93e0c6ada7ace8af54b97",
+      "digest": "sha256:8d669305afb26bbcadb0434440739ca9fc39c0ce6fc0574e10371d2ef0947ad0",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -7957,7 +7953,7 @@
         "degraded_upstream",
         "regression_bad_diff"
       ],
-      "fixturesDigest": "sha256:7f817916928c360c14e9a8d6465e7f929c6926655d5457cab3b011f7b0a4e186"
+      "fixturesDigest": "sha256:f78f16f82955fe159dd5361b99da0d2f339641163cca0b400485a6cc1e3eb8c7"
     },
     {
       "id": "playbooks/prometheus-cardinality-bomb-fixer",
@@ -9654,38 +9650,6 @@
       "tier": "verified",
       "path": "signatures/image-pull-signature-rejected",
       "digest": "sha256:34cad64920b7949e6b046976876f793f164efd35c775e3e3a3c96443f7b073f3",
-      "files": [
-        "README.md",
-        "pack.yaml",
-        "signature.yaml"
-      ],
-      "signatureSources": [
-        "kubernetes",
-        "loki",
-        "victorialogs"
-      ]
-    },
-    {
-      "id": "signatures/k8s-dra-stale-cdi-device",
-      "name": "k8s-dra-stale-cdi-device",
-      "category": "signatures",
-      "version": "2.0.0",
-      "title": "Kubernetes DRA Stale CDI Device",
-      "description": "Matches GPU and accelerator pods failing in CreateContainerError with both CDI device injection failed and unresolvable CDI devices across AMD, NVIDIA, Intel and generic DRA drivers.",
-      "tags": [
-        "kubernetes",
-        "dra",
-        "cdi",
-        "gpu",
-        "signature"
-      ],
-      "maintainers": [
-        "faberops"
-      ],
-      "minFaberVersion": "v2.0.0",
-      "tier": "verified",
-      "path": "signatures/k8s-dra-stale-cdi-device",
-      "digest": "sha256:25825542b0afc685a2dbc6088c99155ee206454af72dab323af4ff3f9a01540e",
       "files": [
         "README.md",
         "pack.yaml",

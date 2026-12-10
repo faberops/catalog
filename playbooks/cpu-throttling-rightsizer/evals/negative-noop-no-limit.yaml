@@ -1,0 +1,66 @@
+name: cpu-throttling-rightsizer-negative-noop-no-limit
+description: Target container metrics-sidecar has no resources.limits.cpu set, so the Playbook returns noop with zero diff
+evalKind: negative_noop
+playbookPath: ../playbook.yaml
+triggerSource: connector
+input:
+  connectorType: prometheus
+  namespace: shop
+  pod: checkout-worker-7c4b2-p9r1t
+  container: metrics-sidecar
+  workload: checkout-worker
+  workloadKind: Deployment
+mockK8s:
+  objects:
+    - apiVersion: v1
+      kind: Pod
+      metadata:
+        name: checkout-worker-7c4b2-p9r1t
+        namespace: shop
+        labels:
+          app: checkout-worker
+      spec:
+        containers:
+          - name: checkout-worker
+            image: ghcr.io/example/checkout-worker:1.8.0
+            resources:
+              requests:
+                cpu: 200m
+                memory: 128Mi
+              limits:
+                cpu: 500m
+                memory: 256Mi
+          - name: metrics-sidecar
+            image: ghcr.io/example/metrics-sidecar:1.2.0
+            resources:
+              requests:
+                cpu: 50m
+                memory: 64Mi
+      status:
+        phase: Running
+scriptedTurns:
+  - usage:
+      inputTokens: 1500
+      cachedTokens: 750
+      outputTokens: 130
+    toolCalls:
+      - name: k8s_list
+        arguments:
+          apiVersion: v1
+          kind: Pod
+          namespace: shop
+  - usage:
+      inputTokens: 1500
+      cachedTokens: 750
+      outputTokens: 120
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: noop
+          summary: Target container metrics-sidecar has no resources.limits.cpu configured. No change needed.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.04

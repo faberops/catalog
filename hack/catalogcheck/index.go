@@ -182,6 +182,20 @@ func marshalIndex(idx *Index) ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
+// checkIndexBuildable proves BuildIndex succeeds for the loaded packs without
+// requiring the committed index.json to match. Pack pull requests use this so
+// concurrent pack additions do not conflict on index.json.
+func checkIndexBuildable(cat *Catalog, rep *Report) {
+	rebuilt, err := BuildIndex(cat, "1970-01-01T00:00:00Z")
+	if err != nil {
+		rep.add("INDEX_INVALID", "index.json", "rebuild failed: %v", err)
+		return
+	}
+	if _, err := marshalIndex(rebuilt); err != nil {
+		rep.add("INDEX_INVALID", "index.json", "encode failed: %v", err)
+	}
+}
+
 // checkIndex compares the committed index.json with a rebuild, ignoring generatedAt.
 func checkIndex(cat *Catalog, rep *Report) {
 	raw, err := os.ReadFile(filepath.Join(cat.Root, "index.json")) // #nosec G304 -- catalog content
@@ -201,7 +215,7 @@ func checkIndex(cat *Catalog, rep *Report) {
 	}
 	want, _ := marshalIndex(rebuilt)
 	if !bytes.Equal(want, raw) {
-		rep.add("INDEX_DRIFT", "index.json", "index.json does not match the rebuilt index (ignoring generatedAt), run scripts/validate-catalog.sh --write")
+		rep.add("INDEX_DRIFT", "index.json", "index.json does not match the rebuilt index (ignoring generatedAt), run scripts/validate-catalog.sh --write-index")
 	}
 }
 
