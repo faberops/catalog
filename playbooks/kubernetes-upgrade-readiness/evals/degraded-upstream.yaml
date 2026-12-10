@@ -1,0 +1,50 @@
+name: kubernetes-upgrade-readiness-degraded-upstream
+description: Kubernetes API discovery fails with an error, so the Playbook posts a critical notification with zero diff instead of guessing upgrade readiness
+triggerSource: cron
+input:
+  targetVersion: '1.32'
+  clusterDistribution: rke2
+mockK8s:
+  objects: []
+scriptedTurns:
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 120
+  toolCalls:
+  - name: k8s_get
+    arguments:
+      apiGroup: apiregistration.k8s.io
+      version: v1
+      resource: apiservices
+      name: v1.
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 150
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      severity: critical
+      targetVersion: '1.32'
+      clusterDistribution: rke2
+      rootCause: Kubernetes API discovery failed when querying apiregistration.k8s.io/v1 apiservices
+      summary: Upgrade readiness audit for target 1.32 could not be completed because Kubernetes API discovery failed.
+      recommendedFix: Restore kube-apiserver health and API discovery connectivity before running the pre-upgrade readiness audit again.
+      evidence:
+      - k8s_get apiregistration.k8s.io/v1 apiservices/v1. failed during discovery
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - post-brief
+  expectedOutputFields:
+    severity: critical
+  expectedOutputContains:
+    summary: API discovery failed
+  maxSteps: 4
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: degraded_upstream

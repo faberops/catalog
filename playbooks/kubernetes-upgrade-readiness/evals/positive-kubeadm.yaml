@@ -1,0 +1,189 @@
+name: kubernetes-upgrade-readiness-positive-kubeadm
+description: Kubeadm cluster targeting 1.32 has a blocking PDB with matching pods, a repository manifest on a removed API, a fail-closed webhook with active rules and zero endpoints, and a worker outside kubelet skew, so the Playbook posts one brief listing all four blockers and their fixes
+triggerSource: cron
+input:
+  targetVersion: '1.32'
+  clusterDistribution: kubeadm
+  manifestPaths: kubernetes/**
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: Node
+    metadata:
+      name: kubeadm-cp-1
+      labels:
+        node-role.kubernetes.io/control-plane: ''
+    status:
+      nodeInfo:
+        osImage: Ubuntu 24.04.1 LTS
+        kubeletVersion: v1.31.4
+      conditions:
+      - type: Ready
+        status: 'True'
+  - apiVersion: v1
+    kind: Node
+    metadata:
+      name: kubeadm-worker-2
+    status:
+      nodeInfo:
+        osImage: Ubuntu 24.04.1 LTS
+        kubeletVersion: v1.28.9
+      conditions:
+      - type: Ready
+        status: 'True'
+  - apiVersion: v1
+    kind: Pod
+    metadata:
+      name: envoy-7d9f8c-a1b2c
+      namespace: ingress
+      labels:
+        app: envoy
+    spec:
+      nodeName: kubeadm-worker-2
+    status:
+      phase: Running
+      conditions:
+      - type: Ready
+        status: 'True'
+  - apiVersion: policy/v1
+    kind: PodDisruptionBudget
+    metadata:
+      name: envoy-pdb
+      namespace: ingress
+    spec:
+      maxUnavailable: 0
+      selector:
+        matchLabels:
+          app: envoy
+    status:
+      currentHealthy: 2
+      desiredHealthy: 2
+      disruptionsAllowed: 0
+  - apiVersion: admissionregistration.k8s.io/v1
+    kind: MutatingWebhookConfiguration
+    metadata:
+      name: sidecar-injector-webhook
+    webhooks:
+    - name: mutate.sidecar.example.com
+      admissionReviewVersions:
+      - v1
+      sideEffects: None
+      failurePolicy: Fail
+      rules:
+      - apiGroups:
+        - ''
+        apiVersions:
+        - v1
+        operations:
+        - CREATE
+        resources:
+        - pods
+      clientConfig:
+        service:
+          name: sidecar-injector
+          namespace: mesh
+          path: /mutate
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: sidecar-injector
+      namespace: mesh
+    spec:
+      ports:
+      - port: 443
+        targetPort: 8443
+  - apiVersion: v1
+    kind: Endpoints
+    metadata:
+      name: sidecar-injector
+      namespace: mesh
+    subsets: []
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a1b2c3d400001322
+  files:
+    kubernetes/charts/rendered/flowcontrol-prioritylevel.yaml: |
+      apiVersion: flowcontrol.apiserver.k8s.io/v1beta3
+      kind: PriorityLevelConfiguration
+      metadata:
+        name: batch-priority
+      spec:
+        type: Limited
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 180
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: nodes
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: pods
+      namespace: ingress
+  - name: k8s_list
+    arguments:
+      apiGroup: policy
+      version: v1
+      resource: poddisruptionbudgets
+      namespace: ingress
+  - name: k8s_list
+    arguments:
+      apiGroup: admissionregistration.k8s.io
+      version: v1
+      resource: mutatingwebhookconfigurations
+  - name: k8s_get
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: endpoints
+      namespace: mesh
+      name: sidecar-injector
+  - name: sandbox_read_file
+    arguments:
+      path: kubernetes/charts/rendered/flowcontrol-prioritylevel.yaml
+- usage:
+    inputTokens: 2100
+    cachedTokens: 1050
+    outputTokens: 260
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: notify
+      severity: critical
+      targetVersion: '1.32'
+      clusterDistribution: kubeadm
+      summary: 'Found 4 upgrade blockers for kubeadm cluster targeting Kubernetes 1.32: ingress/envoy-pdb blocking kubeadm-worker-2 drain, flowcontrol.apiserver.k8s.io/v1beta3 in kubernetes/charts/rendered/flowcontrol-prioritylevel.yaml, fail-closed sidecar-injector-webhook with 0 endpoints, and kubeadm-worker-2 kubelet v1.28.9 skew.'
+      findings:
+      - 'Blocking PDB: ingress/envoy-pdb (selector app=envoy) matches Running pod ingress/envoy-7d9f8c-a1b2c on kubeadm-worker-2 with maxUnavailable=0 (disruptionsAllowed=0), blocking drain of kubeadm-worker-2.'
+      - 'Removed API in repository: kubernetes/charts/rendered/flowcontrol-prioritylevel.yaml uses flowcontrol.apiserver.k8s.io/v1beta3, removed in Kubernetes 1.32.'
+      - 'Fail-closed webhook without endpoints: MutatingWebhookConfiguration sidecar-injector-webhook (failurePolicy=Fail on pods CREATE) targets Service mesh/sidecar-injector with 0 ready endpoints.'
+      - 'Kubelet version skew: node kubeadm-worker-2 runs kubelet v1.28.9, which is 4 minor versions behind target 1.32 and exceeds the supported 3-minor skew limit.'
+      recommendedFix: '1. Set ingress/envoy-pdb maxUnavailable to at least 1 before draining kubeadm-worker-2. 2. Migrate kubernetes/charts/rendered/flowcontrol-prioritylevel.yaml to flowcontrol.apiserver.k8s.io/v1 and run helm mapkubeapis for any Helm release storing removed APIs. 3. Restore healthy mesh/sidecar-injector pods, temporarily switch sidecar-injector-webhook failurePolicy to Ignore, or remove the stale webhook. 4. Drain kubeadm-worker-2, upgrade kubeadm, kubelet and kubectl packages stepwise to v1.30+, run kubeadm upgrade node, restart kubelet, uncordon, and verify kubeletVersion with kubectl get nodes -o wide before upgrading kubeadm-cp-1 to 1.32.'
+      evidence:
+      - PDB ingress/envoy-pdb selector app=envoy matches pod ingress/envoy-7d9f8c-a1b2c on kubeadm-worker-2 (disruptionsAllowed=0)
+      - kubernetes/charts/rendered/flowcontrol-prioritylevel.yaml apiVersion=flowcontrol.apiserver.k8s.io/v1beta3
+      - MutatingWebhookConfiguration sidecar-injector-webhook failurePolicy=Fail on pods with Service/Endpoints mesh/sidecar-injector subsets=0
+      - Node kubeadm-worker-2 kubeletVersion=v1.28.9 vs target 1.32
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+  - post-brief
+  expectedOutputFields:
+    severity: critical
+    targetVersion: '1.32'
+    clusterDistribution: kubeadm
+  expectedOutputContains:
+    summary: sidecar-injector-webhook
+    recommendedFix: restart kubelet
+  maxSteps: 8
+  maxCostUsd: 0.05
+playbookPath: ../playbook.yaml
+evalKind: positive

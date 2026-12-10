@@ -1,0 +1,128 @@
+name: kubernetes-upgrade-readiness-negative-noop
+description: Cluster nodes are within kubelet skew, PDBs allow disruptions, fail-closed webhooks have ready endpoints, and repository manifests use supported APIs, so the Playbook returns noop
+triggerSource: cron
+input:
+  targetVersion: '1.32'
+  clusterDistribution: talos
+mockK8s:
+  objects:
+  - apiVersion: v1
+    kind: Node
+    metadata:
+      name: talos-cp-1
+      labels:
+        node-role.kubernetes.io/control-plane: ''
+    status:
+      nodeInfo:
+        osImage: Talos (v1.9.1)
+        kubeletVersion: v1.31.4
+      conditions:
+      - type: Ready
+        status: 'True'
+  - apiVersion: v1
+    kind: Node
+    metadata:
+      name: talos-worker-1
+    status:
+      nodeInfo:
+        osImage: Talos (v1.9.1)
+        kubeletVersion: v1.31.4
+      conditions:
+      - type: Ready
+        status: 'True'
+  - apiVersion: policy/v1
+    kind: PodDisruptionBudget
+    metadata:
+      name: ledger-pdb
+      namespace: payments
+    spec:
+      minAvailable: 1
+    status:
+      currentHealthy: 2
+      desiredHealthy: 1
+      disruptionsAllowed: 1
+  - apiVersion: admissionregistration.k8s.io/v1
+    kind: ValidatingWebhookConfiguration
+    metadata:
+      name: policy-guard-webhook
+    webhooks:
+    - name: validate.policy-guard.example.com
+      failurePolicy: Fail
+      clientConfig:
+        service:
+          name: policy-guard
+          namespace: security
+          path: /validate
+  - apiVersion: v1
+    kind: Endpoints
+    metadata:
+      name: policy-guard
+      namespace: security
+    subsets:
+    - addresses:
+      - ip: 10.244.1.12
+      ports:
+      - port: 443
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a1b2c3d400001323
+  files:
+    kubernetes/platform/flowschema-priority.yaml: |
+      apiVersion: flowcontrol.apiserver.k8s.io/v1
+      kind: FlowSchema
+      metadata:
+        name: platform-priority
+      spec:
+        priorityLevelConfiguration:
+          name: workload-high
+scriptedTurns:
+- usage:
+    inputTokens: 1500
+    cachedTokens: 750
+    outputTokens: 160
+  toolCalls:
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: nodes
+  - name: k8s_list
+    arguments:
+      apiGroup: policy
+      version: v1
+      resource: poddisruptionbudgets
+      namespace: payments
+  - name: k8s_list
+    arguments:
+      apiGroup: admissionregistration.k8s.io
+      version: v1
+      resource: validatingwebhookconfigurations
+  - name: k8s_get
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: endpoints
+      namespace: security
+      name: policy-guard
+  - name: sandbox_read_file
+    arguments:
+      path: kubernetes/platform/flowschema-priority.yaml
+- usage:
+    inputTokens: 1400
+    cachedTokens: 700
+    outputTokens: 100
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      targetVersion: '1.32'
+      clusterDistribution: talos
+      summary: Cluster is ready for Kubernetes 1.32 upgrade with no blocking PDBs, removed APIs, broken webhooks, or kubelet version skew.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 8
+  maxCostUsd: 0.04
+playbookPath: ../playbook.yaml
+evalKind: negative_noop
