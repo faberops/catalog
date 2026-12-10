@@ -101,10 +101,17 @@ jobs:
       #   (b) all five eval kinds, with explicit failures for a missing negative_noop
       #       or safety_refusal, plus self-tests proving the rejection
       #   (c) every manifest against the 7 faberops.dev/v1beta1 CRDs (OpenAPI and CEL)
-      #   (d) index.json equal to a rebuild, ignoring generatedAt
+      #   (d) index.json is buildable (and equals a rebuild on workflow_dispatch)
       - name: Run catalog validation
         working-directory: catalog
         env:
           CGO_ENABLED: "0"
+          EVENT_NAME: ${{ github.event_name }}
           FABER_SRC: ${{ github.workspace }}/faber
-        run: scripts/validate-catalog.sh
+        run: |
+          set -euo pipefail
+          if [ "${EVENT_NAME}" = "workflow_dispatch" ]; then
+            scripts/validate-catalog.sh --check-index
+          else
+            scripts/validate-catalog.sh
+          fi

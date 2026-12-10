@@ -84,12 +84,12 @@ jobs:
           restore-keys: |
             catalog-go-main-${{ runner.os }}-
 
-      - name: Validate Catalog v2 packs, safety contracts, evals and index
+      - name: Validate catalog packs, safety contracts, evals and index
         working-directory: catalog
         env:
           CGO_ENABLED: "0"
           FABER_SRC: ${{ github.workspace }}/faber
-        run: scripts/validate-catalog.sh
+        run: scripts/validate-catalog.sh --check-index
 
       - name: Build faberctl binary
         env:
