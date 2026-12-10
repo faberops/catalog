@@ -47,7 +47,6 @@ jobs:
             CONTRIBUTING.md
             playbooks
             connectors
-            signatures
             validators
 
   validate:

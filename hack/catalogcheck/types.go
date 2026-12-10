@@ -11,7 +11,7 @@ const (
 )
 
 // Categories map 1:1 to the v1beta1 domain model.
-var categories = []string{"playbooks", "connectors", "signatures", "validators"}
+var categories = []string{"playbooks", "connectors", "validators"}
 
 // legacyCategories are the Catalog v1 directories that must no longer exist.
 var legacyCategories = []string{"inputs", "tools", "outputs", "recipes"}

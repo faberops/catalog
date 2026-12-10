@@ -29,8 +29,6 @@ spec:
     - prometheus
     - loki
     - slack
-    signatures:
-    - db-connection-pool-exhausted
     validators:
     - base
     - app-container-byo

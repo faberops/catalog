@@ -24,8 +24,6 @@ spec:
       - llm
       - prometheus
       - slack
-    signatures:
-      - tls-cert-expiry
   safety:
     ceiling: Auto
     defaultTrust: Observe

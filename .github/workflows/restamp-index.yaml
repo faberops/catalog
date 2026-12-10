@@ -7,7 +7,6 @@ on:
     paths:
       - "playbooks/**"
       - "connectors/**"
-      - "signatures/**"
       - "validators/**"
   workflow_dispatch:
     inputs:

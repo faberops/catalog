@@ -22,8 +22,6 @@ spec:
     connectors:
       - llm
       - victorialogs
-    signatures:
-      - flux-argocd-sync
     validators:
       - base
   safety:

@@ -93,8 +93,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 			fmt.Fprintf(stderr, "catalogcheck: %d issue(s) across %d packs\n", len(rep.Issues), len(cat.Packs))
 			return 1
 		}
-		fmt.Fprintf(stderr, "catalogcheck: OK, %d packs (%d playbooks, %d connectors, %d signatures, %d validators)\n",
-			len(cat.Packs), counts["playbooks"], counts["connectors"], counts["signatures"], counts["validators"])
+		fmt.Fprintf(stderr, "catalogcheck: OK, %d packs (%d playbooks, %d connectors, %d validators)\n",
+			len(cat.Packs), counts["playbooks"], counts["connectors"], counts["validators"])
 		return 0
 	case "list-evals":
 		entries, err := os.ReadDir(filepath.Join(*root, "playbooks"))
