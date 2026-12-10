@@ -1,6 +1,6 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-09T10:00:05Z",
+  "generatedAt": "2026-12-10T10:25:05Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
@@ -7882,7 +7882,7 @@
       "id": "playbooks/pr-change-reviewer",
       "name": "pr-change-reviewer",
       "category": "playbooks",
-      "version": "2.1.2",
+      "version": "2.2.0",
       "title": "PR Change Reviewer",
       "description": "Reviews Kubernetes and GitOps pull requests with rendered flate diffs, controller-fetched release notes, live cluster context, risk scoring and optional HITL fixes.",
       "tags": [
@@ -7900,7 +7900,7 @@
       "minFaberVersion": "v2.1.0",
       "tier": "verified",
       "path": "playbooks/pr-change-reviewer",
-      "digest": "sha256:649911daaaff6fb86dce9a5653cad42e1bfda354b6b93e0c6ada7ace8af54b97",
+      "digest": "sha256:8d669305afb26bbcadb0434440739ca9fc39c0ce6fc0574e10371d2ef0947ad0",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -7953,7 +7953,7 @@
         "degraded_upstream",
         "regression_bad_diff"
       ],
-      "fixturesDigest": "sha256:7f817916928c360c14e9a8d6465e7f929c6926655d5457cab3b011f7b0a4e186"
+      "fixturesDigest": "sha256:f78f16f82955fe159dd5361b99da0d2f339641163cca0b400485a6cc1e3eb8c7"
     },
     {
       "id": "playbooks/prometheus-cardinality-bomb-fixer",
