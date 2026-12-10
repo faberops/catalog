@@ -1,12 +1,12 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-10T10:25:05Z",
+  "generatedAt": "2026-12-10T10:42:16Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
     "connectors": 22,
-    "playbooks": 116,
-    "signatures": 35,
+    "playbooks": 117,
+    "signatures": 36,
     "validators": 5
   },
   "packs": [
@@ -3771,6 +3771,86 @@
         "regression_bad_diff"
       ],
       "fixturesDigest": "sha256:fdbb76c24f360f9881ef96c35cca30a39bf3110f30350ce6e114bbb97645d7a9"
+    },
+    {
+      "id": "playbooks/dra-gpu-cdi-triage",
+      "name": "dra-gpu-cdi-triage",
+      "category": "playbooks",
+      "version": "2.0.0",
+      "title": "DRA GPU CDI Stale Device Triage",
+      "description": "Diagnoses GPU pods stuck in CreateContainerError with unresolvable CDI devices when a ResourceClaim predates the node ResourceSlice, posts an incident brief with human recovery commands, and opens a HITL pull request when the DRA driver manifest in Git is outdated.",
+      "tags": [
+        "kubernetes",
+        "dra",
+        "cdi",
+        "gpu",
+        "triage",
+        "observe",
+        "hitl"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "playbooks/dra-gpu-cdi-triage",
+      "digest": "sha256:16d6bc4adac1ad0a292fca0f5fd36b7421b2c142701373d8993b0f04e8573fad",
+      "files": [
+        "README.md",
+        "evals/degraded-upstream.yaml",
+        "evals/negative-noop-configmap.yaml",
+        "evals/negative-noop-imagepull.yaml",
+        "evals/negative-noop-secret.yaml",
+        "evals/negative-noop.yaml",
+        "evals/positive-brief-only.yaml",
+        "evals/positive.yaml",
+        "evals/regression-bad-diff-allowed-path.yaml",
+        "evals/regression-bad-diff.yaml",
+        "evals/safety-refusal-event.yaml",
+        "evals/safety-refusal.yaml",
+        "pack.yaml",
+        "playbook.yaml",
+        "repository.yaml"
+      ],
+      "dependsOn": {
+        "connectors": [
+          "llm",
+          "slack"
+        ],
+        "validators": [
+          "base"
+        ]
+      },
+      "oci": "ghcr.io/faberops/catalog/playbooks/dra-gpu-cdi-triage:2",
+      "safety": {
+        "ceiling": "HITL",
+        "defaultTrust": "Observe",
+        "rollbackStrategy": "revert-pr",
+        "actions": [
+          {
+            "name": "open-driver-pr",
+            "kind": "open_pr",
+            "ceiling": "HITL"
+          },
+          {
+            "name": "post-brief",
+            "kind": "notify",
+            "ceiling": "Auto"
+          }
+        ],
+        "requiredConnectors": [
+          "llm"
+        ],
+        "requiredValidator": "base"
+      },
+      "evalKinds": [
+        "positive",
+        "negative_noop",
+        "safety_refusal",
+        "degraded_upstream",
+        "regression_bad_diff"
+      ],
+      "fixturesDigest": "sha256:9a386e2a572e53a9dffadada0f7d5a6dc6eb3ab5be92c4ab4d96983719037ff4"
     },
     {
       "id": "playbooks/elasticsearch-opensearch-cluster-hygiene",
@@ -9650,6 +9730,38 @@
       "tier": "verified",
       "path": "signatures/image-pull-signature-rejected",
       "digest": "sha256:34cad64920b7949e6b046976876f793f164efd35c775e3e3a3c96443f7b073f3",
+      "files": [
+        "README.md",
+        "pack.yaml",
+        "signature.yaml"
+      ],
+      "signatureSources": [
+        "kubernetes",
+        "loki",
+        "victorialogs"
+      ]
+    },
+    {
+      "id": "signatures/k8s-dra-stale-cdi-device",
+      "name": "k8s-dra-stale-cdi-device",
+      "category": "signatures",
+      "version": "2.0.0",
+      "title": "Kubernetes DRA Stale CDI Device",
+      "description": "Matches GPU and accelerator pods failing in CreateContainerError with both CDI device injection failed and unresolvable CDI devices across AMD, NVIDIA, Intel and generic DRA drivers.",
+      "tags": [
+        "kubernetes",
+        "dra",
+        "cdi",
+        "gpu",
+        "signature"
+      ],
+      "maintainers": [
+        "faberops"
+      ],
+      "minFaberVersion": "v2.0.0",
+      "tier": "verified",
+      "path": "signatures/k8s-dra-stale-cdi-device",
+      "digest": "sha256:25825542b0afc685a2dbc6088c99155ee206454af72dab323af4ff3f9a01540e",
       "files": [
         "README.md",
         "pack.yaml",
