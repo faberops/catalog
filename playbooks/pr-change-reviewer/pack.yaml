@@ -3,7 +3,7 @@ kind: CatalogPack
 metadata:
   name: pr-change-reviewer
   category: playbooks
-  version: 2.1.2
+  version: 2.2.0
   title: PR Change Reviewer
   description: Reviews Kubernetes and GitOps pull requests with rendered flate diffs, controller-fetched release notes, live cluster context, risk scoring and optional HITL fixes.
   tags:
@@ -32,7 +32,7 @@ spec:
     rollback:
       strategy: revert-pr
       verificationWindow: 30m
-      description: Reviews post non-blocking comments and commit statuses without changing code. Authorized @faber fix commits land on the pull request branch under HITL approval and revert cleanly with a single revert commit or pull request.
+      description: Reviews post non-blocking comments and commit statuses without changing code. Authorized @faberops-bot fix commits land on the pull request branch under HITL approval and revert cleanly with a single revert commit or pull request.
     actions:
       - name: review-pr
         kind: review_pr
