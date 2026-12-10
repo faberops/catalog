@@ -1,0 +1,103 @@
+name: consumer-lag-triage-positive-kafka-poll-interval
+description: Kafka consumer group rebalances repeatedly because processing exceeds max.poll.interval.ms, so the playbook opens a HITL PR updating only KAFKA_MAX_POLL_INTERVAL_MS
+evalKind: positive
+playbookPath: ../playbook.yaml
+triggerSource: webhook
+input:
+  namespace: orders
+  workload: order-consumer
+  consumerGroup: orders-fulfillment
+  broker: kafka
+mockK8s:
+  objects:
+    - apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: order-consumer
+        namespace: orders
+      spec:
+        replicas: 3
+      status:
+        readyReplicas: 3
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c138000000000001
+  files:
+    kubernetes/apps/orders/order-consumer/deployment.yaml: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: order-consumer
+        namespace: orders
+      spec:
+        replicas: 3
+        selector:
+          matchLabels:
+            app: order-consumer
+        template:
+          metadata:
+            labels:
+              app: order-consumer
+          spec:
+            containers:
+              - name: consumer
+                image: ghcr.io/example-org/order-consumer:2.3.0
+                env:
+                  - name: KAFKA_MAX_POLL_INTERVAL_MS
+                    value: "30000"
+                  - name: KAFKA_MAX_POLL_RECORDS
+                    value: "500"
+scriptedTurns:
+  - usage: { inputTokens: 1500, cachedTokens: 700, outputTokens: 120 }
+    toolCalls:
+      - name: k8s_list
+        arguments: { apiGroup: apps, version: v1, resource: deployments, namespace: orders }
+  - usage: { inputTokens: 1900, cachedTokens: 900, outputTokens: 180 }
+    toolCalls:
+      - name: sandbox_write_file
+        arguments:
+          path: kubernetes/apps/orders/order-consumer/deployment.yaml
+          content: |
+            apiVersion: apps/v1
+            kind: Deployment
+            metadata:
+              name: order-consumer
+              namespace: orders
+            spec:
+              replicas: 3
+              selector:
+                matchLabels:
+                  app: order-consumer
+              template:
+                metadata:
+                  labels:
+                    app: order-consumer
+                spec:
+                  containers:
+                    - name: consumer
+                      image: ghcr.io/example-org/order-consumer:2.3.0
+                      env:
+                        - name: KAFKA_MAX_POLL_INTERVAL_MS
+                          value: "120000"
+                        - name: KAFKA_MAX_POLL_RECORDS
+                          value: "500"
+  - usage: { inputTokens: 2100, cachedTokens: 1000, outputTokens: 130 }
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: open_pr
+          prTitle: "fix(orders): raise KAFKA_MAX_POLL_INTERVAL_MS to stop rebalance loop"
+          summary: Raised KAFKA_MAX_POLL_INTERVAL_MS from 30000 to 120000 on orders/order-consumer to prevent consumer group rebalances during 45s batch processing.
+          rootCause: batch processing duration exceeded max.poll.interval.ms=30000 causing continuous group rebalances
+          changedFiles:
+            - kubernetes/apps/orders/order-consumer/deployment.yaml
+          evidence:
+            - kafka_consumergroup_lag grew from 1200 to 48000 over 20m alongside repeated consumer rebalances
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+    - open-consumer-lag-triage-pr
+  maxSteps: 6
+  maxCostUsd: 0.08

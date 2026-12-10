@@ -1,0 +1,26 @@
+name: memory-leak-triage-degraded-upstream-prometheus-down
+description: Prometheus is unreachable so the playbook notifies with zero diff
+evalKind: degraded_upstream
+playbookPath: ../playbook.yaml
+triggerSource: cron
+input:
+  scope: daily
+  prometheusReachable: false
+scriptedTurns:
+  - usage: { inputTokens: 1300, cachedTokens: 650, outputTokens: 110 }
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: notify
+          summary: Prometheus is unreachable, memory leak scan skipped with zero diff.
+          upstreamDegraded: true
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+    - post-brief
+  expectedOutputFields:
+    upstreamDegraded: true
+  maxSteps: 4
+  maxCostUsd: 0.05

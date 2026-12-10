@@ -1,0 +1,34 @@
+name: gatekeeper-violation-fixer-negative-noop-clean
+description: Zero Gatekeeper audit violations produce noop with zero diff
+evalKind: negative_noop
+playbookPath: ../playbook.yaml
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+    - apiVersion: constraints.gatekeeper.sh/v1beta1
+      kind: K8sRequiredLabels
+      metadata:
+        name: require-owner-label
+      status:
+        auditTimestamp: "2026-12-10T06:00:00Z"
+        totalViolations: 0
+        violations: []
+scriptedTurns:
+  - usage: { inputTokens: 1400, cachedTokens: 700, outputTokens: 100 }
+    toolCalls:
+      - name: k8s_list
+        arguments: { apiGroup: constraints.gatekeeper.sh, version: v1beta1, resource: k8srequiredlabels }
+  - usage: { inputTokens: 1500, cachedTokens: 750, outputTokens: 90 }
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: noop
+          summary: Zero Gatekeeper audit violations reported across inspected Constraints.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.05

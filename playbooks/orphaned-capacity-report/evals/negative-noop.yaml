@@ -1,0 +1,38 @@
+name: orphaned-capacity-report-negative-noop-cronjob-pvc
+description: Cluster has no orphaned items and a PVC mounted by a weekly CronJob is recognized as in use
+evalKind: negative_noop
+playbookPath: ../playbook.yaml
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: weekly-backup-pvc
+        namespace: ops
+    - apiVersion: batch/v1
+      kind: CronJob
+      metadata:
+        name: weekly-backup
+        namespace: ops
+      spec:
+        schedule: "0 2 * * 0"
+scriptedTurns:
+  - usage: { inputTokens: 1400, cachedTokens: 700, outputTokens: 120 }
+    toolCalls:
+      - name: k8s_list
+        arguments: { apiGroup: batch, version: v1, resource: cronjobs }
+  - usage: { inputTokens: 1500, cachedTokens: 750, outputTokens: 100 }
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: noop
+          summary: No orphaned capacity found. PVC ops/weekly-backup-pvc is mounted by active weekly CronJob ops/weekly-backup.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.05

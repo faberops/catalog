@@ -1,0 +1,40 @@
+name: consumer-lag-triage-negative-noop-draining
+description: High consumer lag that is steadily draining requires no change
+evalKind: negative_noop
+playbookPath: ../playbook.yaml
+triggerSource: webhook
+input:
+  namespace: orders
+  workload: order-consumer
+  consumerGroup: orders-fulfillment
+  broker: kafka
+mockK8s:
+  objects:
+    - apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: order-consumer
+        namespace: orders
+      spec:
+        replicas: 3
+      status:
+        readyReplicas: 3
+scriptedTurns:
+  - usage: { inputTokens: 1400, cachedTokens: 700, outputTokens: 100 }
+    toolCalls:
+      - name: k8s_list
+        arguments: { apiGroup: apps, version: v1, resource: deployments, namespace: orders }
+  - usage: { inputTokens: 1500, cachedTokens: 750, outputTokens: 90 }
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: noop
+          summary: Lag on orders-fulfillment fell from 85000 to 19000 over the last 15 minutes and is draining cleanly.
+          evidence:
+            - kafka_consumergroup_lag slope is negative (-4400 msg/min)
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.05

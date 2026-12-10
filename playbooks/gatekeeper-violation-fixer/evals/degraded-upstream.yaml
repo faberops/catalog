@@ -1,0 +1,36 @@
+name: gatekeeper-violation-fixer-degraded-upstream-audit-off
+description: Constraints have no audit status (Gatekeeper audit disabled), so the playbook notifies with zero diff
+evalKind: degraded_upstream
+playbookPath: ../playbook.yaml
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+    - apiVersion: constraints.gatekeeper.sh/v1beta1
+      kind: K8sRequiredLabels
+      metadata:
+        name: require-owner-label
+      status: {}
+scriptedTurns:
+  - usage: { inputTokens: 1400, cachedTokens: 700, outputTokens: 110 }
+    toolCalls:
+      - name: k8s_list
+        arguments: { apiGroup: constraints.gatekeeper.sh, version: v1beta1, resource: k8srequiredlabels }
+  - usage: { inputTokens: 1500, cachedTokens: 750, outputTokens: 110 }
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: notify
+          upstreamDegraded: true
+          summary: Gatekeeper Constraints have no auditTimestamp or audit status (audit appears disabled), skipped remediation with zero diff.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+    - notify-owners
+  expectedOutputFields:
+    upstreamDegraded: true
+  maxSteps: 4
+  maxCostUsd: 0.05

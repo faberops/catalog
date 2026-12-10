@@ -1,0 +1,54 @@
+name: base-image-eol-refresh-positive-multistage
+description: Multi-stage Dockerfile uses EOL node:16 in both builder and runtime stages, so both FROM lines move together
+evalKind: positive
+playbookPath: ../playbook.yaml
+triggerSource: cron
+input:
+  scope: weekly
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c141000000000004
+  files:
+    Dockerfile: |
+      FROM node:16-alpine AS builder
+      WORKDIR /src
+      COPY . .
+      RUN npm ci && npm run build
+
+      FROM node:16-alpine AS runtime
+      WORKDIR /app
+      COPY --from=builder /src/dist ./dist
+      CMD ["node", "dist/server.js"]
+scriptedTurns:
+  - usage: { inputTokens: 1600, cachedTokens: 800, outputTokens: 170 }
+    toolCalls:
+      - name: sandbox_write_file
+        arguments:
+          path: Dockerfile
+          content: |
+            FROM node:22-alpine@sha256:1111111111111111111111111111111111111111111111111111111111111111 AS builder
+            WORKDIR /src
+            COPY . .
+            RUN npm ci && npm run build
+
+            FROM node:22-alpine@sha256:1111111111111111111111111111111111111111111111111111111111111111 AS runtime
+            WORKDIR /app
+            COPY --from=builder /src/dist ./dist
+            CMD ["node", "dist/server.js"]
+  - usage: { inputTokens: 1900, cachedTokens: 950, outputTokens: 130 }
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: open_pr
+          prTitle: "chore(docker): move multi-stage Dockerfile from EOL node:16 to node:22-alpine"
+          summary: Updated both builder and runtime FROM lines from EOL node:16-alpine to digest-pinned node:22-alpine.
+          changedFiles:
+            - Dockerfile
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+    - open-base-image-eol-refresh-pr
+  maxSteps: 5
+  maxCostUsd: 0.06

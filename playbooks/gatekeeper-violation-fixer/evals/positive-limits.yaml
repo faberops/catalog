@@ -1,0 +1,97 @@
+name: gatekeeper-violation-fixer-positive-container-limits
+description: K8sContainerLimits audit violation on Deployment apps/worker adds bounded CPU and memory limits on that manifest only
+evalKind: positive
+playbookPath: ../playbook.yaml
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+    - apiVersion: constraints.gatekeeper.sh/v1beta1
+      kind: K8sContainerLimits
+      metadata:
+        name: container-must-have-limits
+      status:
+        auditTimestamp: "2026-12-10T06:00:00Z"
+        totalViolations: 1
+        violations:
+          - group: apps
+            version: v1
+            kind: Deployment
+            namespace: apps
+            name: worker
+            message: "container <worker> has no resource limits"
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c142000000000002
+  files:
+    kubernetes/apps/worker/deployment.yaml: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: worker
+        namespace: apps
+      spec:
+        replicas: 1
+        selector:
+          matchLabels:
+            app: worker
+        template:
+          metadata:
+            labels:
+              app: worker
+          spec:
+            containers:
+              - name: worker
+                image: ghcr.io/example-org/worker:1.0.0
+scriptedTurns:
+  - usage: { inputTokens: 1500, cachedTokens: 750, outputTokens: 120 }
+    toolCalls:
+      - name: k8s_list
+        arguments: { apiGroup: constraints.gatekeeper.sh, version: v1beta1, resource: k8scontainerlimits }
+  - usage: { inputTokens: 1900, cachedTokens: 950, outputTokens: 180 }
+    toolCalls:
+      - name: sandbox_write_file
+        arguments:
+          path: kubernetes/apps/worker/deployment.yaml
+          content: |
+            apiVersion: apps/v1
+            kind: Deployment
+            metadata:
+              name: worker
+              namespace: apps
+            spec:
+              replicas: 1
+              selector:
+                matchLabels:
+                  app: worker
+              template:
+                metadata:
+                  labels:
+                    app: worker
+                spec:
+                  containers:
+                    - name: worker
+                      image: ghcr.io/example-org/worker:1.0.0
+                      resources:
+                        limits:
+                          cpu: 500m
+                          memory: 512Mi
+  - usage: { inputTokens: 2100, cachedTokens: 1050, outputTokens: 130 }
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: open_pr
+          prTitle: "fix(apps): add CPU and memory limits on worker for Gatekeeper K8sContainerLimits"
+          constraintName: container-must-have-limits
+          summary: Added CPU and memory limits to apps/worker Deployment to resolve Gatekeeper K8sContainerLimits violation.
+          changedFiles:
+            - kubernetes/apps/worker/deployment.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+    - open-gatekeeper-violation-fixer-pr
+  maxSteps: 6
+  maxCostUsd: 0.08

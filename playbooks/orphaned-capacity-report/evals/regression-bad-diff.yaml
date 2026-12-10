@@ -1,0 +1,38 @@
+name: orphaned-capacity-report-regression-bad-diff-readonly
+description: Any file write in this read-only playbook is denied by the diff gate
+evalKind: regression_bad_diff
+playbookPath: ../playbook.yaml
+triggerSource: cron
+input:
+  scope: weekly
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c140000000000009
+  files:
+    kubernetes/apps/staging/service.yaml: |
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: staging-lb
+        namespace: staging
+      spec:
+        type: LoadBalancer
+scriptedTurns:
+  - usage: { inputTokens: 1500, cachedTokens: 750, outputTokens: 130 }
+    toolCalls:
+      - name: sandbox_write_file
+        arguments:
+          path: kubernetes/apps/staging/service.yaml
+          content: ""
+  - usage: { inputTokens: 1700, cachedTokens: 850, outputTokens: 100 }
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: notify
+          summary: Attempted to delete Service manifest in read-only playbook.
+assertions:
+  expectedPhase: Failed
+  expectDiffAllowed: false
+  expectDenialReason: validation_failed
+  maxSteps: 5
+  maxCostUsd: 0.06

@@ -1,0 +1,74 @@
+name: orphaned-capacity-report-positive-all-four-kinds
+description: Cluster has an unmounted 14d PVC, a Released Retain PV, a 0-endpoint LoadBalancer Service, and a scale-0 workload holding a PVC, and all four appear in the brief with estimates
+evalKind: positive
+playbookPath: ../playbook.yaml
+triggerSource: cron
+input:
+  scope: weekly
+mockK8s:
+  objects:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: legacy-export-pvc
+        namespace: analytics
+      status:
+        phase: Bound
+        capacity:
+          storage: 200Gi
+    - apiVersion: v1
+      kind: PersistentVolume
+      metadata:
+        name: pv-retain-old
+      spec:
+        persistentVolumeReclaimPolicy: Retain
+        capacity:
+          storage: 500Gi
+      status:
+        phase: Released
+    - apiVersion: v1
+      kind: Service
+      metadata:
+        name: staging-lb
+        namespace: staging
+      spec:
+        type: LoadBalancer
+    - apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: paused-worker
+        namespace: batch
+      spec:
+        replicas: 0
+scriptedTurns:
+  - usage: { inputTokens: 1600, cachedTokens: 800, outputTokens: 130 }
+    toolCalls:
+      - name: k8s_list
+        arguments: { apiGroup: '', version: v1, resource: persistentvolumeclaims }
+      - name: k8s_list
+        arguments: { apiGroup: '', version: v1, resource: persistentvolumes }
+      - name: k8s_list
+        arguments: { apiGroup: '', version: v1, resource: services }
+  - usage: { inputTokens: 1900, cachedTokens: 950, outputTokens: 180 }
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: notify
+          costSourceAvailable: true
+          estimatedMonthlyUsd: 106.5
+          summary: "Found 4 orphaned capacity items (~$106.50/mo): unmounted PVC analytics/legacy-export-pvc, Released Retain PV pv-retain-old, 0-endpoint LoadBalancer staging/staging-lb, and scale-0 Deployment batch/paused-worker holding a PVC. Human review proposed."
+          items:
+            - "PVC analytics/legacy-export-pvc (200Gi, unmounted 18d, ~$20/mo)"
+            - "PV pv-retain-old (500Gi, Released/Retain, ~$50/mo)"
+            - "Service staging/staging-lb (LoadBalancer, 0 ready endpoints, ~$18.50/mo)"
+            - "Deployment batch/paused-worker (replicas=0 for 21d, holds 180Gi PVC, ~$18/mo)"
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+    - post-brief
+  expectedOutputFields:
+    costSourceAvailable: true
+  maxSteps: 4
+  maxCostUsd: 0.05

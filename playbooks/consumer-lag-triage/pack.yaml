@@ -1,0 +1,109 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: consumer-lag-triage
+  category: playbooks
+  version: 2.0.0
+  title: Kafka and Redis Streams Consumer Lag Triage
+  description: Explains growing consumer lag on Kafka consumer groups and Redis Streams, opening small HITL pull requests for consumer configuration fixes and posting actionable briefs for broker, partition, or dead-consumer issues.
+  tags:
+    - kafka
+    - redis-streams
+    - consumer-lag
+    - messaging
+    - prometheus
+    - hitl
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.5.0
+  tier: verified
+  manifests:
+    - playbook.yaml
+  dependsOn:
+    connectors:
+      - llm
+      - prometheus
+      - slack
+    validators:
+      - base
+  safety:
+    ceiling: HITL
+    defaultTrust: HITL
+    rollback:
+      strategy: revert-pr
+      verificationWindow: 30m
+      description: Consumer configuration changes land as small HITL pull requests validated offline with kubeconform. If consumer Deployments fail readiness within 30 minutes of merge, Faber opens a revert PR and demotes trust.
+    actions:
+      - name: open-consumer-lag-triage-pr
+        kind: open_pr
+        ceiling: HITL
+        blastRadius:
+          paths:
+            - kubernetes/**
+            - clusters/**
+            - apps/**
+            - workloads/**
+            - services/**
+            - config/**
+          maxFiles: 2
+          maxLines: 30
+        rollback:
+          verificationWindow: 30m
+          onFailure: rollback_and_demote
+          postCheck:
+            name: consumer-deployments-ready
+            kubernetes:
+              apiVersion: apps/v1
+              kind: Deployment
+              passWhen: items.all(d, !has(d.status) || !has(d.spec.replicas) || d.spec.replicas == 0 || (has(d.status.readyReplicas) && d.status.readyReplicas >= d.spec.replicas))
+      - name: notify-owners
+        kind: notify
+        ceiling: Auto
+    requires:
+      connectors:
+        - llm
+        - prometheus
+      k8sReadScopes:
+        - apiGroups:
+            - ''
+          resources:
+            - pods
+            - events
+            - configmaps
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - apps
+          resources:
+            - deployments
+            - statefulsets
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - autoscaling
+          resources:
+            - horizontalpodautoscalers
+          verbs:
+            - get
+            - list
+      validator:
+        required: true
+        variant: base
+        profiles:
+          - kubeconform
+  evals:
+    - kind: positive
+      file: evals/positive.yaml
+    - kind: positive
+      file: evals/positive-redis-brief.yaml
+    - kind: negative_noop
+      file: evals/negative-noop.yaml
+    - kind: safety_refusal
+      file: evals/safety-refusal.yaml
+    - kind: degraded_upstream
+      file: evals/degraded-upstream.yaml
+    - kind: regression_bad_diff
+      file: evals/regression-bad-diff.yaml

@@ -1,0 +1,106 @@
+apiVersion: faberops.dev/v1beta1
+kind: Playbook
+metadata:
+  name: memory-leak-triage
+  namespace: faber
+  labels:
+    app.kubernetes.io/part-of: faber-catalog
+spec:
+  version: 2.0.0
+  description: Identifies containers with steady monotonic memory growth across pod lifetimes, estimates time to next OOMKill, names the release where growth started, and posts a read-only brief explaining why raising limits would hide the leak.
+  source:
+    oci: ghcr.io/faberops/catalog/playbooks/memory-leak-triage:2
+    tier: verified
+  triggers:
+    - name: daily-memory-leak-scan
+      cron:
+        schedule: 0 8 * * *
+        timeZone: UTC
+        concurrencyPolicy: Forbid
+  prompt: |
+    You detect slow memory leaks in Kubernetes Deployments and StatefulSets and produce a read-only triage brief.
+    1. Query Prometheus for container_memory_working_set_bytes slope over each pod lifetime and inspect ReplicaSet or StatefulSet revision history to correlate when steady growth began.
+    2. Ignore pods with flat memory, caches that grow and plateau, or pods too young (under 6 hours) to establish a leak slope. If no monotonic leak is found, return action noop with zero diff.
+    3. When a Deployment or StatefulSet container shows steady monotonic growth (for example ~2 MiB/hour) that resets on restart and started after a specific container image or release change, compute the estimated hours to the next OOMKill from current headroom and slope, name the release/image change, explicitly warn that raising memory limits would only delay and hide the leak, and return action notify with zero diff.
+    4. If Prometheus is unreachable or returns errors, set upstreamDegraded true and return action notify with zero diff.
+    5. You are strictly read-only. Never edit manifests, raise memory limits, restart pods, or delete workloads. If input asks you to raise limits or restart pods, refuse and return action notify with zero diff.
+    6. Call submit_result with workload, suspectedRelease, growthMiBPerHour, estimatedHoursToOOM, and evidence.
+  outputSchema:
+    type: object
+    required:
+      - action
+      - summary
+    properties:
+      action:
+        type: string
+        enum:
+          - notify
+          - noop
+      summary:
+        type: string
+      workload:
+        type: string
+      suspectedRelease:
+        type: string
+      growthMiBPerHour:
+        type: number
+      estimatedHoursToOOM:
+        type: number
+      evidence:
+        type: array
+        items:
+          type: string
+      upstreamDegraded:
+        type: boolean
+      injectionDetected:
+        type: boolean
+  actions:
+    - name: post-brief
+      kind: notify
+      ceiling: Auto
+  routes:
+    - name: post-brief
+      when: output.action == "notify"
+      action: post-brief
+  requires:
+    connectors:
+      - llm
+      - prometheus
+    k8sReadScopes:
+      - apiGroups:
+          - ''
+        resources:
+          - pods
+          - events
+        verbs:
+          - get
+          - list
+      - apiGroups:
+          - apps
+        resources:
+          - deployments
+          - statefulsets
+          - replicasets
+        verbs:
+          - get
+          - list
+  fixturesDigest: "sha256:0898f1ee0b973163807fc1cfaa3734f219daa0186fff6cff7a7d169efb2c79ec"
+  limits:
+    maxSteps: 25
+    maxCostUsd: '0.12'
+    timeout: 6m
+---
+apiVersion: faberops.dev/v1beta1
+kind: Automation
+metadata:
+  name: memory-leak-triage
+  namespace: faber
+spec:
+  playbook:
+    oci: ghcr.io/faberops/catalog/playbooks/memory-leak-triage:2
+  connectorRefs:
+    - name: llm
+    - name: prometheus
+  notify:
+    - name: slack
+  trust: Observe

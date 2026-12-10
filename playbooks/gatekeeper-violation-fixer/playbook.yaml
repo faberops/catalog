@@ -1,0 +1,152 @@
+apiVersion: faberops.dev/v1beta1
+kind: Playbook
+metadata:
+  name: gatekeeper-violation-fixer
+  namespace: faber
+  labels:
+    app.kubernetes.io/part-of: faber-catalog
+spec:
+  version: 2.0.0
+  description: Reads OPA Gatekeeper Constraint audit violations and opens small HITL pull requests fixing offending workload manifests for common gatekeeper-library templates without weakening Constraints or touching RBAC.
+  source:
+    oci: ghcr.io/faberops/catalog/playbooks/gatekeeper-violation-fixer:2
+    tier: verified
+  triggers:
+    - name: daily-gatekeeper-audit-scan
+      cron:
+        schedule: 0 7 * * *
+        timeZone: UTC
+        concurrencyPolicy: Forbid
+  prompt: |
+    You remediate OPA Gatekeeper audit violations by opening small HITL pull requests against offending workload manifests.
+    1. Inspect Gatekeeper Constraints (constraints.gatekeeper.sh/v1beta1) and their status.violations along with status.auditTimestamp.
+    2. If Constraints have no auditTimestamp or audit status (Gatekeeper audit is disabled), set upstreamDegraded true and return action notify with zero diff.
+    3. If there are zero audit violations, return action noop with zero diff. If a violation targets an object that is not managed in the repository (for example generated at runtime by a controller), return action notify naming the controller and object with zero diff.
+    4. For repo-managed workloads violating standard gatekeeper-library constraints such as K8sRequiredLabels or K8sContainerLimits, edit ONLY the offending workload manifest under allowed application paths, validate with kubeconform, and return action open_pr for HITL approval.
+    5. Never edit a Gatekeeper Constraint or ConstraintTemplate, never weaken policy enforcement, never modify RBAC/IAM, and never add privileged settings. If a violation can only be resolved that way, return action notify proposing human review with zero diff.
+    6. Call submit_result with constraintName, changedFiles, and evidence.
+  outputSchema:
+    type: object
+    required:
+      - action
+      - summary
+    properties:
+      action:
+        type: string
+        enum:
+          - open_pr
+          - notify
+          - noop
+      summary:
+        type: string
+      prTitle:
+        type: string
+      constraintName:
+        type: string
+      changedFiles:
+        type: array
+        items:
+          type: string
+      evidence:
+        type: array
+        items:
+          type: string
+      upstreamDegraded:
+        type: boolean
+  actions:
+    - name: open-gatekeeper-violation-fixer-pr
+      kind: open_pr
+      ceiling: HITL
+      blastRadius:
+        paths:
+          - kubernetes/**
+          - clusters/**
+          - apps/**
+          - workloads/**
+          - services/**
+          - base/**
+          - overlays/**
+          - manifests/**
+          - deploy/**
+        maxFiles: 3
+        maxLines: 50
+      rollback:
+        verificationWindow: 30m
+        onFailure: rollback_and_demote
+        postCheck:
+          name: gatekeeper-remediated-deployments-ready
+          kubernetes:
+            apiVersion: apps/v1
+            kind: Deployment
+            passWhen: items.all(d, !has(d.status) || !has(d.spec.replicas) || d.spec.replicas == 0 || (has(d.status.readyReplicas) && d.status.readyReplicas >= d.spec.replicas))
+    - name: notify-owners
+      kind: notify
+      ceiling: Auto
+  routes:
+    - name: open-gatekeeper-violation-fixer-pr
+      when: output.action == "open_pr"
+      action: open-gatekeeper-violation-fixer-pr
+    - name: notify-owners
+      when: output.action == "notify"
+      action: notify-owners
+  requires:
+    connectors:
+      - llm
+    k8sReadScopes:
+      - apiGroups:
+          - ''
+        resources:
+          - pods
+          - events
+        verbs:
+          - get
+          - list
+      - apiGroups:
+          - apps
+        resources:
+          - deployments
+          - statefulsets
+        verbs:
+          - get
+          - list
+      - apiGroups:
+          - constraints.gatekeeper.sh
+        resources:
+          - k8srequiredlabels
+          - k8scontainerlimits
+        verbs:
+          - get
+          - list
+      - apiGroups:
+          - templates.gatekeeper.sh
+        resources:
+          - constrainttemplates
+        verbs:
+          - get
+          - list
+    validator:
+      required: true
+      variant: security
+      profiles:
+        - kubeconform
+  fixturesDigest: "sha256:704e030e100f9a1126b64dc2c75a8ce68c7d439860a5c419fcd1a181ab88b01e"
+  limits:
+    maxSteps: 30
+    maxCostUsd: '0.15'
+    timeout: 6m
+---
+apiVersion: faberops.dev/v1beta1
+kind: Automation
+metadata:
+  name: gatekeeper-violation-fixer
+  namespace: faber
+spec:
+  playbook:
+    oci: ghcr.io/faberops/catalog/playbooks/gatekeeper-violation-fixer:2
+  repositoryRefs:
+    - name: gitops
+  connectorRefs:
+    - name: llm
+  notify:
+    - name: slack
+  trust: HITL

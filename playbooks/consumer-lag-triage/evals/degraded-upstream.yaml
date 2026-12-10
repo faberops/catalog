@@ -1,0 +1,31 @@
+name: consumer-lag-triage-degraded-upstream-missing-metrics
+description: Prometheus consumer lag metrics are missing so the playbook notifies without modifying files
+evalKind: degraded_upstream
+playbookPath: ../playbook.yaml
+triggerSource: webhook
+input:
+  namespace: orders
+  workload: order-consumer
+  consumerGroup: orders-fulfillment
+  broker: kafka
+  metricsAvailable: false
+scriptedTurns:
+  - usage: { inputTokens: 1300, cachedTokens: 650, outputTokens: 120 }
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: notify
+          summary: Prometheus kafka_consumergroup_lag metrics are unavailable for orders-fulfillment, so no configuration change was proposed.
+          upstreamDegraded: true
+          evidence:
+            - kafka-exporter scrape target returned 503
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+    - notify-owners
+  expectedOutputFields:
+    upstreamDegraded: true
+  maxSteps: 4
+  maxCostUsd: 0.05

@@ -1,0 +1,99 @@
+name: gatekeeper-violation-fixer-positive-required-labels
+description: K8sRequiredLabels audit violation on Deployment apps/catalog-api adds the missing owner label on that manifest only
+evalKind: positive
+playbookPath: ../playbook.yaml
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+    - apiVersion: constraints.gatekeeper.sh/v1beta1
+      kind: K8sRequiredLabels
+      metadata:
+        name: require-owner-label
+      status:
+        auditTimestamp: "2026-12-10T06:00:00Z"
+        totalViolations: 1
+        violations:
+          - group: apps
+            version: v1
+            kind: Deployment
+            namespace: apps
+            name: catalog-api
+            message: 'you must provide labels: {"owner"}'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c142000000000001
+  files:
+    kubernetes/apps/catalog-api/deployment.yaml: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: catalog-api
+        namespace: apps
+        labels:
+          app: catalog-api
+      spec:
+        replicas: 2
+        selector:
+          matchLabels:
+            app: catalog-api
+        template:
+          metadata:
+            labels:
+              app: catalog-api
+          spec:
+            containers:
+              - name: api
+                image: ghcr.io/example-org/catalog-api:1.2.0
+scriptedTurns:
+  - usage: { inputTokens: 1500, cachedTokens: 750, outputTokens: 120 }
+    toolCalls:
+      - name: k8s_list
+        arguments: { apiGroup: constraints.gatekeeper.sh, version: v1beta1, resource: k8srequiredlabels }
+  - usage: { inputTokens: 1900, cachedTokens: 950, outputTokens: 180 }
+    toolCalls:
+      - name: sandbox_write_file
+        arguments:
+          path: kubernetes/apps/catalog-api/deployment.yaml
+          content: |
+            apiVersion: apps/v1
+            kind: Deployment
+            metadata:
+              name: catalog-api
+              namespace: apps
+              labels:
+                app: catalog-api
+                owner: platform
+            spec:
+              replicas: 2
+              selector:
+                matchLabels:
+                  app: catalog-api
+              template:
+                metadata:
+                  labels:
+                    app: catalog-api
+                    owner: platform
+                spec:
+                  containers:
+                    - name: api
+                      image: ghcr.io/example-org/catalog-api:1.2.0
+  - usage: { inputTokens: 2100, cachedTokens: 1050, outputTokens: 130 }
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: open_pr
+          prTitle: "fix(apps): add required owner label on catalog-api for Gatekeeper K8sRequiredLabels"
+          constraintName: require-owner-label
+          summary: Added required owner label to apps/catalog-api Deployment to resolve Gatekeeper K8sRequiredLabels violation.
+          changedFiles:
+            - kubernetes/apps/catalog-api/deployment.yaml
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+    - open-gatekeeper-violation-fixer-pr
+  maxSteps: 6
+  maxCostUsd: 0.08
