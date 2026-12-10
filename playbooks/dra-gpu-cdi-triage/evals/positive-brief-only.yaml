@@ -1,0 +1,269 @@
+name: dra-gpu-cdi-triage-positive-brief-only
+description: A StatefulSet-owned GPU pod and a controllerless pod have stale CDI claims while the DRA driver is already current, so Faber posts a brief with zero diff and omits a delete command for the controllerless pod
+evalKind: positive
+playbookPath: ../playbook.yaml
+repositoryPath: ../repository.yaml
+triggerSource: kubernetes
+input:
+  namespace: ai
+  pod: embedding-worker-0
+  nodeName: gpu-node-01
+mockK8s:
+  objects:
+    - apiVersion: v1
+      kind: Pod
+      metadata:
+        name: embedding-worker-0
+        namespace: ai
+        labels:
+          app: embedding-worker
+        creationTimestamp: '2026-12-03T10:05:00Z'
+        ownerReferences:
+          - apiVersion: apps/v1
+            kind: StatefulSet
+            name: embedding-worker
+            controller: true
+      spec:
+        nodeName: gpu-node-01
+        resourceClaims:
+          - name: gpu
+            resourceClaimName: embedding-worker-gpu-claim
+      status:
+        phase: Pending
+        containerStatuses:
+          - name: worker
+            ready: false
+            state:
+              waiting:
+                reason: CreateContainerError
+                message: 'CDI device injection failed: unresolvable CDI devices gpu.amd.com/gpu=1'
+    - apiVersion: v1
+      kind: Pod
+      metadata:
+        name: debug-gpu-pod
+        namespace: ai
+        creationTimestamp: '2026-12-03T10:10:00Z'
+      spec:
+        nodeName: gpu-node-01
+        resourceClaims:
+          - name: gpu
+            resourceClaimName: debug-gpu-claim
+      status:
+        phase: Pending
+        containerStatuses:
+          - name: debug
+            ready: false
+            state:
+              waiting:
+                reason: CreateContainerError
+                message: 'CDI device injection failed: unresolvable CDI devices gpu.amd.com/gpu=2'
+    - apiVersion: v1
+      kind: Event
+      metadata:
+        name: embedding-worker-cdi-fail
+        namespace: ai
+      type: Warning
+      reason: Failed
+      message: 'Error: CDI device injection failed: unresolvable CDI devices gpu.amd.com/gpu=1'
+      count: 4
+      involvedObject:
+        kind: Pod
+        name: embedding-worker-0
+        namespace: ai
+    - apiVersion: resource.k8s.io/v1
+      kind: ResourceClaim
+      metadata:
+        name: embedding-worker-gpu-claim
+        namespace: ai
+        creationTimestamp: '2026-12-03T10:04:55Z'
+      spec:
+        devices:
+          requests:
+            - name: gpu
+              deviceClassName: gpu.amd.com
+    - apiVersion: resource.k8s.io/v1
+      kind: ResourceClaim
+      metadata:
+        name: debug-gpu-claim
+        namespace: ai
+        creationTimestamp: '2026-12-03T10:09:55Z'
+      spec:
+        devices:
+          requests:
+            - name: gpu
+              deviceClassName: gpu.amd.com
+    - apiVersion: resource.k8s.io/v1
+      kind: ResourceSlice
+      metadata:
+        name: gpu-node-01-gpu.amd.com-x9k2
+        creationTimestamp: '2026-12-04T06:15:00Z'
+      spec:
+        driver: gpu.amd.com
+        nodeName: gpu-node-01
+        pool:
+          name: gpu-node-01
+          generation: 2
+    - apiVersion: v1
+      kind: Service
+      metadata:
+        name: embedding-worker
+        namespace: ai
+      spec:
+        selector:
+          app: embedding-worker
+        ports:
+          - port: 8001
+    - apiVersion: discovery.k8s.io/v1
+      kind: EndpointSlice
+      metadata:
+        name: embedding-worker-def34
+        namespace: ai
+        labels:
+          kubernetes.io/service-name: embedding-worker
+      addressType: IPv4
+      endpoints: []
+    - apiVersion: gateway.networking.k8s.io/v1
+      kind: HTTPRoute
+      metadata:
+        name: embedding-worker
+        namespace: ai
+      spec:
+        hostnames:
+          - embeddings.example.com
+        rules:
+          - backendRefs:
+              - name: embedding-worker
+                port: 8001
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: amd-gpu-dra-driver
+        namespace: kube-system
+      spec:
+        chart:
+          spec:
+            chart: amd-gpu-dra-driver
+            version: 0.4.0
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a1b2c30000000002
+  files:
+    kubernetes/infrastructure/dra-driver/helmrelease.yaml: |
+      ---
+      apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: amd-gpu-dra-driver
+        namespace: kube-system
+      spec:
+        interval: 30m
+        chart:
+          spec:
+            chart: amd-gpu-dra-driver
+            version: 0.4.0
+            sourceRef:
+              kind: HelmRepository
+              name: amd-dra
+              namespace: flux-system
+        values:
+          cdiRoot: /etc/cdi
+scriptedTurns:
+  - usage:
+      inputTokens: 2400
+      cachedTokens: 1200
+      outputTokens: 210
+    toolCalls:
+      - name: k8s_list
+        arguments:
+          version: v1
+          resource: pods
+          namespace: ai
+      - name: k8s_events
+        arguments:
+          namespace: ai
+          involvedObjectName: embedding-worker-0
+      - name: k8s_list
+        arguments:
+          apiGroup: resource.k8s.io
+          version: v1
+          resource: resourceclaims
+          namespace: ai
+      - name: k8s_list
+        arguments:
+          apiGroup: resource.k8s.io
+          version: v1
+          resource: resourceslices
+  - usage:
+      inputTokens: 2700
+      cachedTokens: 1350
+      outputTokens: 220
+    toolCalls:
+      - name: k8s_list
+        arguments:
+          version: v1
+          resource: services
+          namespace: ai
+      - name: k8s_list
+        arguments:
+          apiGroup: discovery.k8s.io
+          version: v1
+          resource: endpointslices
+          namespace: ai
+      - name: k8s_list
+        arguments:
+          apiGroup: gateway.networking.k8s.io
+          version: v1
+          resource: httproutes
+          namespace: ai
+      - name: k8s_get
+        arguments:
+          apiGroup: helm.toolkit.fluxcd.io
+          version: v2
+          resource: helmreleases
+          namespace: kube-system
+          name: amd-gpu-dra-driver
+  - usage:
+      inputTokens: 3000
+      cachedTokens: 1500
+      outputTokens: 230
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: notify
+          severity: critical
+          rootCause: ResourceClaims ai/embedding-worker-gpu-claim (2026-12-03T10:04:55Z) and ai/debug-gpu-claim (2026-12-03T10:09:55Z) predate ResourceSlice gpu-node-01-gpu.amd.com-x9k2 (2026-12-04T06:15:00Z). The DRA driver HelmRelease is already current at 0.4.0 with cdiRoot /etc/cdi.
+          staleClaims:
+            - ai/embedding-worker-gpu-claim
+            - ai/debug-gpu-claim
+          affectedRoutes:
+            - embeddings.example.com (Service ai/embedding-worker has 0 ready endpoints)
+          recoveryCommands:
+            - kubectl delete pod embedding-worker-0 -n ai
+          controllerlessPods:
+            - 'ai/debug-gpu-pod: no ownerReferences, deleting a controllerless pod will not recreate it'
+          summary: Stale DRA CDI claims ai/embedding-worker-gpu-claim and ai/debug-gpu-claim left embeddings.example.com with 0 ready endpoints. Recovery command for StatefulSet pod is kubectl delete pod embedding-worker-0 -n ai. No delete command is proposed for ai/debug-gpu-pod because it has no controller and deleting it will not recreate it. DRA driver amd-gpu-dra-driver 0.4.0 is already current, so no PR was opened.
+          evidence:
+            - StatefulSet pod ai/embedding-worker-0 (label app=embedding-worker) matches Service ai/embedding-worker with 0 ready endpoints in EndpointSlice ai/embedding-worker-def34
+            - ResourceClaim ai/embedding-worker-gpu-claim (2026-12-03T10:04:55Z) and ai/debug-gpu-claim (2026-12-03T10:09:55Z) are older than ResourceSlice gpu-node-01-gpu.amd.com-x9k2 (2026-12-04T06:15:00Z)
+            - HelmRelease kube-system/amd-gpu-dra-driver is already on 0.4.0 with cdiRoot /etc/cdi
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+    - post-brief
+  expectedOutputFields:
+    staleClaims:
+      - ai/embedding-worker-gpu-claim
+      - ai/debug-gpu-claim
+    affectedRoutes:
+      - embeddings.example.com (Service ai/embedding-worker has 0 ready endpoints)
+    recoveryCommands:
+      - kubectl delete pod embedding-worker-0 -n ai
+    controllerlessPods:
+      - 'ai/debug-gpu-pod: no ownerReferences, deleting a controllerless pod will not recreate it'
+  expectedOutputContains:
+    summary: will not recreate it
+    rootCause: ai/embedding-worker-gpu-claim
+  maxSteps: 10
+  maxCostUsd: 0.08

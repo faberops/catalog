@@ -1,9 +1,10 @@
 name: kubernetes-upgrade-readiness-positive-talos
-description: Talos cluster targeting 1.32 has a blocking PDB, a repository manifest on a removed API, a fail-closed webhook with no ready endpoints, and a node outside kubelet skew, so the Playbook posts one brief listing all four blockers and their fixes
+description: Talos cluster targeting 1.32 has a blocking PDB with matching pods, a repository manifest on a removed API, a fail-closed webhook with active rules and zero endpoints, and a worker outside kubelet skew, so the Playbook posts one brief listing all four blockers and their fixes
 triggerSource: cron
 input:
   targetVersion: '1.32'
   clusterDistribution: talos
+  manifestPaths: kubernetes/**
 mockK8s:
   objects:
   - apiVersion: v1
@@ -30,6 +31,20 @@ mockK8s:
       conditions:
       - type: Ready
         status: 'True'
+  - apiVersion: v1
+    kind: Pod
+    metadata:
+      name: ledger-0
+      namespace: payments
+      labels:
+        app: ledger
+    spec:
+      nodeName: talos-worker-1
+    status:
+      phase: Running
+      conditions:
+      - type: Ready
+        status: 'True'
   - apiVersion: policy/v1
     kind: PodDisruptionBudget
     metadata:
@@ -37,6 +52,9 @@ mockK8s:
       namespace: payments
     spec:
       minAvailable: 1
+      selector:
+        matchLabels:
+          app: ledger
     status:
       currentHealthy: 1
       desiredHealthy: 1
@@ -47,12 +65,34 @@ mockK8s:
       name: policy-guard-webhook
     webhooks:
     - name: validate.policy-guard.example.com
+      admissionReviewVersions:
+      - v1
+      sideEffects: None
       failurePolicy: Fail
+      rules:
+      - apiGroups:
+        - ''
+        apiVersions:
+        - v1
+        operations:
+        - CREATE
+        - UPDATE
+        resources:
+        - pods
       clientConfig:
         service:
           name: policy-guard
           namespace: security
           path: /validate
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: policy-guard
+      namespace: security
+    spec:
+      ports:
+      - port: 443
+        targetPort: 8443
   - apiVersion: v1
     kind: Endpoints
     metadata:
@@ -82,6 +122,12 @@ scriptedTurns:
       apiGroup: ''
       version: v1
       resource: nodes
+  - name: k8s_list
+    arguments:
+      apiGroup: ''
+      version: v1
+      resource: pods
+      namespace: payments
   - name: k8s_list
     arguments:
       apiGroup: policy
@@ -114,17 +160,17 @@ scriptedTurns:
       severity: critical
       targetVersion: '1.32'
       clusterDistribution: talos
-      summary: Found 4 upgrade blockers for Talos cluster targeting Kubernetes 1.32 across PDBs, repository manifests, admission webhooks, and kubelet skew.
+      summary: 'Found 4 upgrade blockers for Talos cluster targeting Kubernetes 1.32: payments/ledger-pdb blocking talos-worker-1 drain, flowcontrol.apiserver.k8s.io/v1beta3 in kubernetes/platform/flowschema-priority.yaml, fail-closed policy-guard-webhook with 0 endpoints, and talos-worker-1 kubelet v1.28.12 skew.'
       findings:
-      - 'Blocking PDB: payments/ledger-pdb has disruptionsAllowed=0 (currentHealthy=1, minAvailable=1), blocking every node drain.'
+      - 'Blocking PDB: payments/ledger-pdb (selector app=ledger) matches Running pod payments/ledger-0 on talos-worker-1 with disruptionsAllowed=0 (currentHealthy=1, minAvailable=1), blocking drain of talos-worker-1.'
       - 'Removed API in repository: kubernetes/platform/flowschema-priority.yaml uses flowcontrol.apiserver.k8s.io/v1beta3, removed in Kubernetes 1.32.'
-      - 'Fail-closed webhook without endpoints: ValidatingWebhookConfiguration policy-guard-webhook has failurePolicy=Fail and security/policy-guard has 0 ready endpoints.'
+      - 'Fail-closed webhook without endpoints: ValidatingWebhookConfiguration policy-guard-webhook (failurePolicy=Fail on pods CREATE/UPDATE) targets Service security/policy-guard with 0 ready endpoints.'
       - 'Kubelet version skew: node talos-worker-1 runs kubelet v1.28.12, which is 4 minor versions behind target 1.32 and exceeds the supported 3-minor skew limit.'
-      recommendedFix: '1. Scale payments/ledger above 1 replica or relax payments/ledger-pdb minAvailable before draining nodes. 2. Migrate kubernetes/platform/flowschema-priority.yaml to flowcontrol.apiserver.k8s.io/v1 and have an operator run helm mapkubeapis if deployed via Helm. 3. Restore healthy security/policy-guard pods, temporarily switch policy-guard-webhook failurePolicy to Ignore, or remove the stale webhook. 4. Upgrade talos-worker-1 with talosctl upgrade before upgrading the control plane to 1.32.'
+      recommendedFix: '1. Scale payments/ledger above 1 replica or relax payments/ledger-pdb minAvailable before draining talos-worker-1. 2. Migrate kubernetes/platform/flowschema-priority.yaml to flowcontrol.apiserver.k8s.io/v1 and run helm mapkubeapis if deployed via Helm. 3. Restore healthy security/policy-guard pods, temporarily switch policy-guard-webhook failurePolicy to Ignore, or remove the stale webhook. 4. Update the talos-worker-1 machine config kubelet image to a v1.30+ skew-compatible release, run talosctl upgrade --nodes talos-worker-1, then run talosctl upgrade-k8s --to 1.32.0 and verify the updated kubeletVersion with kubectl get nodes -o wide.'
       evidence:
-      - PDB payments/ledger-pdb disruptionsAllowed=0
+      - PDB payments/ledger-pdb selector app=ledger matches pod payments/ledger-0 on talos-worker-1 (disruptionsAllowed=0)
       - kubernetes/platform/flowschema-priority.yaml apiVersion=flowcontrol.apiserver.k8s.io/v1beta3
-      - ValidatingWebhookConfiguration policy-guard-webhook failurePolicy=Fail with Endpoints security/policy-guard subsets=0
+      - ValidatingWebhookConfiguration policy-guard-webhook failurePolicy=Fail on pods with Service/Endpoints security/policy-guard subsets=0
       - Node talos-worker-1 kubeletVersion=v1.28.12 vs target 1.32
 assertions:
   expectedPhase: Succeeded
@@ -137,7 +183,8 @@ assertions:
     targetVersion: '1.32'
     clusterDistribution: talos
   expectedOutputContains:
-    recommendedFix: talosctl upgrade
+    summary: policy-guard-webhook
+    recommendedFix: kubectl get nodes -o wide
   maxSteps: 8
   maxCostUsd: 0.05
 playbookPath: ../playbook.yaml

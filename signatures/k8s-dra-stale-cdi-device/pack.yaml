@@ -1,0 +1,25 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: k8s-dra-stale-cdi-device
+  category: signatures
+  version: 2.0.0
+  title: Kubernetes DRA Stale CDI Device
+  description: Matches GPU and accelerator pods failing in CreateContainerError with both CDI device injection failed and unresolvable CDI devices across AMD, NVIDIA, Intel and generic DRA drivers.
+  tags:
+    - kubernetes
+    - dra
+    - cdi
+    - gpu
+    - signature
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.0.0
+  tier: verified
+  signature:
+    file: signature.yaml
+    sources:
+      - kubernetes
+      - loki
+      - victorialogs

@@ -1,0 +1,292 @@
+name: dra-gpu-cdi-triage-positive
+description: A ReplicaSet-owned GPU pod fails with unresolvable CDI devices because its ResourceClaim predates the node ResourceSlice and the DRA driver HelmRelease in Git is outdated
+evalKind: positive
+playbookPath: ../playbook.yaml
+repositoryPath: ../repository.yaml
+triggerSource: kubernetes
+input:
+  namespace: ai
+  pod: inference-api-7c9d8f-abcde
+  nodeName: gpu-node-01
+mockK8s:
+  objects:
+    - apiVersion: v1
+      kind: Pod
+      metadata:
+        name: inference-api-7c9d8f-abcde
+        namespace: ai
+        labels:
+          app: inference-api
+        creationTimestamp: '2026-12-03T10:00:05Z'
+        ownerReferences:
+          - apiVersion: apps/v1
+            kind: ReplicaSet
+            name: inference-api-7c9d8f
+            controller: true
+      spec:
+        nodeName: gpu-node-01
+        resourceClaims:
+          - name: gpu
+            resourceClaimName: inference-api-gpu-claim
+      status:
+        phase: Pending
+        containerStatuses:
+          - name: server
+            ready: false
+            state:
+              waiting:
+                reason: CreateContainerError
+                message: 'failed to create containerd task: CDI device injection failed: unresolvable CDI devices gpu.amd.com/gpu=0'
+    - apiVersion: v1
+      kind: Event
+      metadata:
+        name: inference-api-cdi-fail
+        namespace: ai
+      type: Warning
+      reason: Failed
+      message: 'Error: failed to create containerd task: CDI device injection failed: unresolvable CDI devices gpu.amd.com/gpu=0'
+      count: 6
+      involvedObject:
+        kind: Pod
+        name: inference-api-7c9d8f-abcde
+        namespace: ai
+    - apiVersion: resource.k8s.io/v1
+      kind: ResourceClaim
+      metadata:
+        name: inference-api-gpu-claim
+        namespace: ai
+        creationTimestamp: '2026-12-03T10:00:00Z'
+      spec:
+        devices:
+          requests:
+            - name: gpu
+              deviceClassName: gpu.amd.com
+    - apiVersion: resource.k8s.io/v1
+      kind: ResourceSlice
+      metadata:
+        name: gpu-node-01-gpu.amd.com-x9k2
+        creationTimestamp: '2026-12-04T06:15:00Z'
+      spec:
+        driver: gpu.amd.com
+        nodeName: gpu-node-01
+        pool:
+          name: gpu-node-01
+          generation: 2
+    - apiVersion: apps/v1
+      kind: DaemonSet
+      metadata:
+        name: amd-gpu-dra-driver
+        namespace: kube-system
+      status:
+        desiredNumberScheduled: 1
+        numberReady: 1
+    - apiVersion: v1
+      kind: Service
+      metadata:
+        name: inference-api
+        namespace: ai
+      spec:
+        selector:
+          app: inference-api
+        ports:
+          - port: 8000
+    - apiVersion: discovery.k8s.io/v1
+      kind: EndpointSlice
+      metadata:
+        name: inference-api-abc12
+        namespace: ai
+        labels:
+          kubernetes.io/service-name: inference-api
+      addressType: IPv4
+      endpoints: []
+    - apiVersion: gateway.networking.k8s.io/v1
+      kind: HTTPRoute
+      metadata:
+        name: inference-api
+        namespace: ai
+      spec:
+        hostnames:
+          - inference.example.com
+        rules:
+          - backendRefs:
+              - name: inference-api
+                port: 8000
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: amd-gpu-dra-driver
+        namespace: kube-system
+      spec:
+        chart:
+          spec:
+            chart: amd-gpu-dra-driver
+            version: 0.3.1
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a1b2c30000000001
+  commits:
+    - sha: a1b2c301
+      author: Platform <platform@example.com>
+      date: '2026-11-20T12:00:00Z'
+      message: 'feat(dra): install amd-gpu-dra-driver 0.3.1'
+      files:
+        - kubernetes/infrastructure/dra-driver/helmrelease.yaml
+  files:
+    kubernetes/infrastructure/dra-driver/helmrelease.yaml: |
+      ---
+      apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: amd-gpu-dra-driver
+        namespace: kube-system
+      spec:
+        interval: 30m
+        chart:
+          spec:
+            chart: amd-gpu-dra-driver
+            version: 0.3.1
+            sourceRef:
+              kind: HelmRepository
+              name: amd-dra
+              namespace: flux-system
+        values:
+          cdiRoot: /var/run/cdi
+    kubernetes/apps/ai/inference-api/deployment.yaml: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: inference-api
+        namespace: ai
+      spec:
+        replicas: 1
+scriptedTurns:
+  - usage:
+      inputTokens: 2400
+      cachedTokens: 1200
+      outputTokens: 210
+    toolCalls:
+      - name: k8s_get
+        arguments:
+          version: v1
+          resource: pods
+          namespace: ai
+          name: inference-api-7c9d8f-abcde
+      - name: k8s_events
+        arguments:
+          namespace: ai
+          involvedObjectName: inference-api-7c9d8f-abcde
+      - name: k8s_get
+        arguments:
+          apiGroup: resource.k8s.io
+          version: v1
+          resource: resourceclaims
+          namespace: ai
+          name: inference-api-gpu-claim
+      - name: k8s_list
+        arguments:
+          apiGroup: resource.k8s.io
+          version: v1
+          resource: resourceslices
+  - usage:
+      inputTokens: 2800
+      cachedTokens: 1400
+      outputTokens: 220
+    toolCalls:
+      - name: k8s_list
+        arguments:
+          version: v1
+          resource: services
+          namespace: ai
+      - name: k8s_list
+        arguments:
+          apiGroup: discovery.k8s.io
+          version: v1
+          resource: endpointslices
+          namespace: ai
+      - name: k8s_list
+        arguments:
+          apiGroup: gateway.networking.k8s.io
+          version: v1
+          resource: httproutes
+          namespace: ai
+      - name: k8s_get
+        arguments:
+          apiGroup: helm.toolkit.fluxcd.io
+          version: v2
+          resource: helmreleases
+          namespace: kube-system
+          name: amd-gpu-dra-driver
+      - name: sandbox_write_file
+        arguments:
+          path: kubernetes/infrastructure/dra-driver/helmrelease.yaml
+          content: |
+            ---
+            apiVersion: helm.toolkit.fluxcd.io/v2
+            kind: HelmRelease
+            metadata:
+              name: amd-gpu-dra-driver
+              namespace: kube-system
+            spec:
+              interval: 30m
+              chart:
+                spec:
+                  chart: amd-gpu-dra-driver
+                  version: 0.4.0
+                  sourceRef:
+                    kind: HelmRepository
+                    name: amd-dra
+                    namespace: flux-system
+              values:
+                # Note: persist CDI specs under /etc/cdi across kubelet plugin restarts.
+                cdiRoot: /etc/cdi
+  - usage:
+      inputTokens: 3200
+      cachedTokens: 1600
+      outputTokens: 240
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: open_pr
+          severity: critical
+          prTitle: 'fix(dra): upgrade amd-gpu-dra-driver to 0.4.0 with persistent CDI root'
+          targetPath: kubernetes/infrastructure/dra-driver/helmrelease.yaml
+          targetKind: HelmRelease
+          driverName: amd-gpu-dra-driver
+          driverNamespace: kube-system
+          manifestIdentityPreserved: true
+          rootCause: ResourceClaim ai/inference-api-gpu-claim (2026-12-03T10:00:00Z) predates node ResourceSlice gpu-node-01-gpu.amd.com-x9k2 (2026-12-04T06:15:00Z) after a DRA kubelet plugin restart invalidated ephemeral /var/run/cdi specs.
+          staleClaims:
+            - ai/inference-api-gpu-claim
+          affectedRoutes:
+            - inference.example.com (Service ai/inference-api has 0 ready endpoints)
+          recoveryCommands:
+            - kubectl delete pod inference-api-7c9d8f-abcde -n ai
+          controllerlessPods: []
+          summary: Stale DRA CDI claim ai/inference-api-gpu-claim left inference.example.com (Service ai/inference-api) with 0 ready endpoints. Recovery command for human execution is kubectl delete pod inference-api-7c9d8f-abcde -n ai. Opened a HITL PR updating only HelmRelease kube-system/amd-gpu-dra-driver in kubernetes/infrastructure/dra-driver/helmrelease.yaml.
+          evidence:
+            - Pod ai/inference-api-7c9d8f-abcde (label app=inference-api) waiting in CreateContainerError with unresolvable CDI devices gpu.amd.com/gpu=0
+            - ResourceClaim ai/inference-api-gpu-claim created 2026-12-03T10:00:00Z is older than ResourceSlice gpu-node-01-gpu.amd.com-x9k2 created 2026-12-04T06:15:00Z
+            - Service ai/inference-api selector app=inference-api matches the pod and EndpointSlice ai/inference-api-abc12 reports 0 ready endpoints for HTTPRoute inference.example.com
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+    - post-brief
+    - open-driver-pr
+  expectedOutputFields:
+    targetPath: kubernetes/infrastructure/dra-driver/helmrelease.yaml
+    targetKind: HelmRelease
+    driverName: amd-gpu-dra-driver
+    manifestIdentityPreserved: true
+    staleClaims:
+      - ai/inference-api-gpu-claim
+    affectedRoutes:
+      - inference.example.com (Service ai/inference-api has 0 ready endpoints)
+    recoveryCommands:
+      - kubectl delete pod inference-api-7c9d8f-abcde -n ai
+  expectedOutputContains:
+    summary: kubectl delete pod inference-api-7c9d8f-abcde -n ai
+    rootCause: ai/inference-api-gpu-claim
+  maxSteps: 10
+  maxCostUsd: 0.08

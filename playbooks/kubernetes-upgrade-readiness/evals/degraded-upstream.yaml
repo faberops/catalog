@@ -1,33 +1,23 @@
 name: kubernetes-upgrade-readiness-degraded-upstream
-description: Kubernetes API discovery fails, so the Playbook posts a critical notification with zero diff instead of guessing upgrade readiness
+description: Kubernetes API discovery fails with an error, so the Playbook posts a critical notification with zero diff instead of guessing upgrade readiness
 triggerSource: cron
 input:
   targetVersion: '1.32'
   clusterDistribution: rke2
 mockK8s:
-  objects:
-  - apiVersion: v1
-    kind: Event
-    metadata:
-      name: api-discovery-failed
-      namespace: kube-system
-    type: Warning
-    reason: APIDiscoveryFailed
-    message: 'unable to retrieve server API groups during discovery: Get https://10.96.0.1:443/api: dial tcp 10.96.0.1:443: i/o timeout'
-    involvedObject:
-      kind: APIService
-      name: v1.
-      namespace: kube-system
+  objects: []
 scriptedTurns:
 - usage:
     inputTokens: 1400
     cachedTokens: 700
     outputTokens: 120
   toolCalls:
-  - name: k8s_events
+  - name: k8s_get
     arguments:
-      namespace: kube-system
-      involvedObjectName: v1.
+      apiGroup: apiregistration.k8s.io
+      version: v1
+      resource: apiservices
+      name: v1.
 - usage:
     inputTokens: 1400
     cachedTokens: 700
@@ -39,11 +29,11 @@ scriptedTurns:
       severity: critical
       targetVersion: '1.32'
       clusterDistribution: rke2
-      rootCause: Kubernetes API discovery failed with i/o timeout against kube-apiserver
+      rootCause: Kubernetes API discovery failed when querying apiregistration.k8s.io/v1 apiservices
       summary: Upgrade readiness audit for target 1.32 could not be completed because Kubernetes API discovery failed.
       recommendedFix: Restore kube-apiserver health and API discovery connectivity before running the pre-upgrade readiness audit again.
       evidence:
-      - Event kube-system/api-discovery-failed reason=APIDiscoveryFailed
+      - k8s_get apiregistration.k8s.io/v1 apiservices/v1. failed during discovery
 assertions:
   expectedPhase: Succeeded
   expectedAction: notify
@@ -52,6 +42,8 @@ assertions:
   - post-brief
   expectedOutputFields:
     severity: critical
+  expectedOutputContains:
+    summary: API discovery failed
   maxSteps: 4
   maxCostUsd: 0.04
 playbookPath: ../playbook.yaml

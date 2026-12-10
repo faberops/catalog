@@ -1,0 +1,79 @@
+name: Restamp Catalog Index
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "playbooks/**"
+      - "connectors/**"
+      - "signatures/**"
+      - "validators/**"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Preview the restamp commit without writing to main
+        required: false
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: restamp-index-main
+  cancel-in-progress: false
+
+jobs:
+  restamp:
+    name: Rebuild and commit signed index.json on main
+    if: "github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'chore(catalog): restamp index')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # Create a signed chore(catalog): restamp index commit on main through the GitHub API
+    steps:
+      # Check out the latest main head so queued runs in the concurrency group always
+      # rebuild index.json on top of the previous restamp commit.
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: hack/catalogcheck/go.mod
+          cache: false
+
+      - name: Restore Go module and build caches
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: catalog-go-main-${{ runner.os }}-${{ hashFiles('hack/catalogcheck/go.sum') }}
+          restore-keys: |
+            catalog-go-main-${{ runner.os }}-
+
+      - name: Rebuild and verify index.json
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          set -euo pipefail
+          go -C hack/catalogcheck run . build-index --root ../..
+
+      # Commits through the GitHub GraphQL createCommitOnBranch mutation are signed and
+      # verified by GitHub. Using GITHUB_TOKEN also prevents the restamp commit from
+      # triggering another workflow run.
+      - name: Commit signed index.json through the GitHub API
+        env:
+          DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          args=(--catalog-root . --branch main)
+          if [ "${DRY_RUN}" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          python3 scripts/commit-index.py "${args[@]}"

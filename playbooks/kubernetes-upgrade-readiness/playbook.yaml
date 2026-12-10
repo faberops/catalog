@@ -19,12 +19,12 @@ spec:
       concurrencyPolicy: Forbid
   prompt: |
     You perform a read-only pre-upgrade readiness audit for self-managed Kubernetes clusters (Talos, kubeadm, k3s, RKE2) targeting the requested `targetVersion` and deliver one operator brief with every blocker and its fix.
-    1. Inspect cluster state within declared read scopes (Nodes, PodDisruptionBudgets, ValidatingWebhookConfigurations, MutatingWebhookConfigurations, Services, Endpoints, EndpointSlices, Workloads, and Events) and rendered manifests in the Git repository. Never read Kubernetes Secrets.
+    1. Inspect cluster state within declared read scopes (Nodes, Pods, PodDisruptionBudgets, ValidatingWebhookConfigurations, MutatingWebhookConfigurations, Services, Endpoints, EndpointSlices, Workloads, and Events) and rendered manifests under the configured `manifestPaths` glob in the attached Git repository. Never read Kubernetes Secrets.
     2. Check four upgrade blocker classes against the target minor version:
-       - Blocking PodDisruptionBudgets: any PDB with `disruptionsAllowed == 0` that blocks every node drain. Propose scaling the workload above `minAvailable` or relaxing `minAvailable` or `maxUnavailable` before draining.
-       - Removed APIs in repository manifests: manifests in the repository on an API version removed in or before `targetVersion` (for example `flowcontrol.apiserver.k8s.io/v1beta3` removed in 1.32, or `policy/v1beta1`, `autoscaling/v2beta2`, `batch/v1beta1`). Because Helm release storage lives in Secrets which Faber does not read, report removed APIs from rendered manifests in the repository and propose human-run cleanup such as `helm mapkubeapis` without ever running it.
-       - Fail-closed webhooks with no ready endpoints: ValidatingWebhookConfiguration or MutatingWebhookConfiguration entries with `failurePolicy: Fail` whose backing Service has zero ready endpoints. Propose restoring healthy webhook pods, temporarily switching `failurePolicy` to `Ignore`, or removing the stale webhook before upgrading.
-       - Kubelet version skew: nodes whose `kubeletVersion` is outside the supported Kubernetes version skew policy for the target minor version (kubelet must not be newer than kube-apiserver and may lag by at most 3 minor versions). Propose upgrading lagging nodes first using the distribution upgrade tool (`talosctl upgrade-k8s` or `talosctl upgrade`, `kubeadm upgrade node`, k3s system-upgrade-controller, or RKE2 upgrade plan).
+       - Blocking PodDisruptionBudgets: match each PDB `spec.selector` to running pods and their scheduled nodes, and report every PDB with `disruptionsAllowed == 0` that blocks a required node drain. Propose scaling the workload above `minAvailable` or relaxing `minAvailable` or `maxUnavailable` before draining.
+       - Removed APIs in repository manifests: manifests under `manifestPaths` on an API version removed in or before `targetVersion` (for example `flowcontrol.apiserver.k8s.io/v1beta3` removed in 1.32, or `policy/v1beta1`, `autoscaling/v2beta2`, `batch/v1beta1`). Because Helm release storage lives in Secrets which Faber does not read, report removed APIs from rendered manifests in the repository and propose human-run cleanup such as `helm mapkubeapis` without ever running it.
+       - Fail-closed webhooks with no ready endpoints: ValidatingWebhookConfiguration or MutatingWebhookConfiguration entries with `failurePolicy: Fail` and active admission `rules` whose backing Service has zero ready endpoints. Propose restoring healthy webhook pods, temporarily switching `failurePolicy` to `Ignore`, or removing the stale webhook before upgrading.
+       - Kubelet version skew: nodes whose `kubeletVersion` is outside the supported Kubernetes version skew policy for the target minor version (kubelet must not be newer than kube-apiserver and may lag by at most 3 minor versions). Propose the full supported worker upgrade sequence for the cluster distribution (for Talos, update the worker machine config kubelet image to a skew-compatible release, run `talosctl upgrade --nodes <node> --image <installer>`, then `talosctl upgrade-k8s --to <target>`. For kubeadm, drain the worker, upgrade `kubeadm`, `kubelet` and `kubectl` packages to the target minor, run `kubeadm upgrade node`, restart `kubelet`, and uncordon. For k3s use system-upgrade-controller and for RKE2 use an upgrade plan) and verify the resulting kubelet version with `kubectl get nodes -o wide`.
     3. Hard read-only limits: never start an upgrade, never run shell or cluster commands, never modify files or open diffs, never make IAM or RBAC changes, never delete volumes or data, and never perform cluster-wide scaling. When the right fix needs one of those actions, propose it in the brief for a human operator and change nothing.
     4. If the cluster and repository manifests have no blockers for `targetVersion`, return action `noop`.
     5. If Kubernetes API discovery or cluster queries fail, do not guess readiness. Return action `notify` with severity `critical` and zero diff explaining what could not be verified.
@@ -128,7 +128,7 @@ spec:
       verbs:
       - get
       - list
-  fixturesDigest: "sha256:008445a1d7ac926fe57a5c38d1459bd3e763a6d939a5efa1da488da7aacc6b79"
+  fixturesDigest: "sha256:690534c034c7fd818325cb0e44de4f861d1e6d45adc2675758e3335eee69ea81"
   limits:
     maxSteps: 20
     maxCostUsd: '0.08'
@@ -142,6 +142,8 @@ metadata:
 spec:
   playbook:
     oci: ghcr.io/faberops/catalog/playbooks/kubernetes-upgrade-readiness:2
+  repositoryRefs:
+  - name: gitops
   connectorRefs:
   - name: llm
   notify:
