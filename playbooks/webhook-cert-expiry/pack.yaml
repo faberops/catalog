@@ -23,8 +23,6 @@ spec:
     connectors:
       - llm
       - slack
-    signatures:
-      - tls-cert-expiry
     validators:
       - base
   safety:

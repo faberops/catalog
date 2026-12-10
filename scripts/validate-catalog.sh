@@ -90,7 +90,7 @@ reject_without_eval() {
   local copy="$work/selftest-$kind"
   local file="evals/${kind//_/-}.yaml"
   mkdir -p "$copy"
-  cp -R "$root/playbooks" "$root/connectors" "$root/signatures" "$root/validators" "$root/schemas" "$root/index.json" "$copy/"
+  cp -R "$root/playbooks" "$root/connectors" "$root/validators" "$root/schemas" "$root/index.json" "$copy/"
   rm "$copy/playbooks/$pack/$file"
   python3 - "$copy/playbooks/$pack/pack.yaml" "$kind" "$file" <<'PY'
 import sys

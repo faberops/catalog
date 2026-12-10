@@ -21,7 +21,7 @@ func crdDir() string { return filepath.Join(catalogRoot, "schemas", "crds") }
 func copyCatalog(t *testing.T) string {
 	t.Helper()
 	dst := t.TempDir()
-	for _, top := range []string{"playbooks", "connectors", "signatures", "validators", "schemas", "index.json", "README.md"} {
+	for _, top := range []string{"playbooks", "connectors", "validators", "schemas", "index.json", "README.md"} {
 		src := filepath.Join(catalogRoot, top)
 		err := filepath.WalkDir(src, func(p string, d fs.DirEntry, err error) error {
 			if err != nil {
@@ -113,7 +113,7 @@ func TestRealCatalogHasLaunchLineup(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := map[string]int{"playbooks": 116, "connectors": 22, "signatures": 35, "validators": 5}
+	want := map[string]int{"playbooks": 116, "connectors": 22, "validators": 5}
 	got := map[string]int{}
 	for _, p := range cat.Packs {
 		got[p.Category]++
@@ -278,12 +278,6 @@ func TestRejectsRepositoryCEL(t *testing.T) {
 	expectCode(t, validate(t, root), "CRD_SCHEMA")
 }
 
-func TestRejectsBadSignatureSamples(t *testing.T) {
-	root := copyCatalog(t)
-	edit(t, filepath.Join(root, "signatures", "tls-cert-expiry", "signature.yaml"), "    noMatch:\n", "    noMatch:\n      - 'x509: certificate has expired'\n")
-	expectCode(t, validate(t, root), "SIGNATURE_SAMPLES")
-}
-
 func TestRejectsLegacyCategory(t *testing.T) {
 	root := copyCatalog(t)
 	if err := os.MkdirAll(filepath.Join(root, "recipes", "old"), 0o755); err != nil {
@@ -300,7 +294,7 @@ func TestRejectsProseDashes(t *testing.T) {
 
 func TestRejectsUnknownDependency(t *testing.T) {
 	root := copyCatalog(t)
-	edit(t, filepath.Join(root, "playbooks", "hubble-drop-triage", "pack.yaml"), "    - cilium-hubble-drops", "    - does-not-exist")
+	edit(t, filepath.Join(root, "playbooks", "hubble-drop-triage", "pack.yaml"), "      - hubble", "      - does-not-exist")
 	expectCode(t, validate(t, root), "DEPENDENCY_MISSING")
 }
 

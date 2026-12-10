@@ -313,8 +313,8 @@ func checkCrossPack(cat *Catalog, rep *Report) {
 				}
 			}
 			for _, n := range d.Signatures {
-				if cat.pack("signatures/"+n) == nil {
-					rep.add("DEPENDENCY_MISSING", path, "dependsOn.signatures %q has no signatures/%s pack", n, n)
+				if !builtinSignaturePacks[n] {
+					rep.add("DEPENDENCY_MISSING", path, "dependsOn.signatures %q is not a built-in controller signature pack", n)
 				}
 			}
 			for _, n := range d.Validators {
@@ -344,12 +344,7 @@ func checkCrossPack(cat *Catalog, rep *Report) {
 			if builtinSignaturePacks[ref] {
 				continue
 			}
-			if cat.pack("signatures/"+ref) == nil {
-				rep.add("SIGNATURE_UNKNOWN", path, "trigger signaturePack %q has no signatures/%s pack", ref, ref)
-			}
-			if !containsString(dependsOnList(p, "signatures"), ref) {
-				rep.add("SIGNATURE_NOT_DECLARED", path, "trigger signaturePack %q must be listed under spec.dependsOn.signatures", ref)
-			}
+			rep.add("SIGNATURE_UNKNOWN", path, "trigger signaturePack %q is not a built-in controller signature pack", ref)
 		}
 		for _, n := range p.evalCaseNames() {
 			if prev, dup := evalNames[n]; dup {
@@ -367,6 +362,11 @@ var builtinSignaturePacks = map[string]bool{
 	"redis-readonly-failover":    true,
 	"soft-oom-heap":              true,
 	"dns-wedged":                 true,
+	"k8s-oom-crashloop":          true,
+	"flux-argocd-sync":           true,
+	"tls-cert-expiry":            true,
+	"cilium-hubble-drops":        true,
+	"tetragon-runtime":           true,
 }
 
 func dependsOnList(p *LoadedPack, kind string) []string {
