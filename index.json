@@ -1,6 +1,6 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-10T18:24:50Z",
+  "generatedAt": "2026-12-10T19:48:33Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
@@ -3649,7 +3649,7 @@
       "minFaberVersion": "v2.5.0",
       "tier": "verified",
       "path": "playbooks/cpu-throttling-rightsizer",
-      "digest": "sha256:1c940664d7397d2d0305b3ac9e2abb9fb6da07730eb8a06ab3153904611c845a",
+      "digest": "sha256:549a0a1c7ce07fecfbd1a756f5379375cb4f15801606210d8a8c68853ec62674",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
