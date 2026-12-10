@@ -17,7 +17,7 @@ metadata:
   maintainers:
     - faberops
 spec:
-  minFaberVersion: v2.0.0
+  minFaberVersion: v2.5.0
   tier: verified
   manifests:
     - playbook.yaml
@@ -60,6 +60,15 @@ spec:
             - clusters/**/dra-driver*/application.yaml
           maxFiles: 1
           maxLines: 30
+          fields:
+            - kind: HelmRelease
+              allowedPaths:
+                - spec.chart.spec.version
+                - spec.values
+            - kind: Application
+              allowedPaths:
+                - spec.source.targetRevision
+                - spec.source.helm
         rollback:
           verificationWindow: 30m
           onFailure: alert
@@ -167,3 +176,5 @@ spec:
       file: evals/regression-bad-diff.yaml
     - kind: regression_bad_diff
       file: evals/regression-bad-diff-allowed-path.yaml
+    - kind: regression_bad_diff
+      file: evals/regression-bad-diff-field.yaml

@@ -15,7 +15,7 @@ metadata:
   maintainers:
     - faberops
 spec:
-  minFaberVersion: v2.0.0
+  minFaberVersion: v2.5.0
   tier: verified
   manifests:
     - playbook.yaml
@@ -44,6 +44,13 @@ spec:
             - '**/*webhook*.yml'
           maxFiles: 1
           maxLines: 6
+          fields:
+            - kind: ValidatingWebhookConfiguration
+              allowedPaths:
+                - metadata.annotations.cert-manager.io/inject-ca-from
+            - kind: MutatingWebhookConfiguration
+              allowedPaths:
+                - metadata.annotations.cert-manager.io/inject-ca-from
         rollback:
           verificationWindow: 30m
           onFailure: rollback
@@ -102,3 +109,5 @@ spec:
       file: evals/regression-bad-diff.yaml
     - kind: regression_bad_diff
       file: evals/regression-bad-diff-other-object.yaml
+    - kind: regression_bad_diff
+      file: evals/regression-bad-diff-field.yaml

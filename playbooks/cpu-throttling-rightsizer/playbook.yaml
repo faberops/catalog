@@ -100,6 +100,13 @@ spec:
           - config/**
         maxFiles: 1
         maxLines: 2
+        fields:
+          - kind: Deployment
+            allowedPaths:
+              - spec.template.spec.containers[*].resources.limits.cpu
+          - kind: StatefulSet
+            allowedPaths:
+              - spec.template.spec.containers[*].resources.limits.cpu
       rollback:
         verificationWindow: 2h
         onFailure: alert
@@ -151,7 +158,7 @@ spec:
       variant: base
       profiles:
         - kubeconform
-  fixturesDigest: "sha256:c29e51143fe3fca4008af9d301a26091ae0f09c57bcee4ee045454e73e5cc7d7"
+  fixturesDigest: "sha256:b4a6d9a52000fae2746639a8cd8b3c6d44a98bc57cb0229c9b07dcd88d786ae7"
   limits:
     maxSteps: 50
     maxCostUsd: '0.20'
