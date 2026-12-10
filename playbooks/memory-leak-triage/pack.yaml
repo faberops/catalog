@@ -1,0 +1,72 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: memory-leak-triage
+  category: playbooks
+  version: 2.0.0
+  title: Slow Memory Leak Triage Brief
+  description: Identifies containers with steady monotonic memory growth across pod lifetimes, estimates time to next OOMKill, names the release where growth started, and posts a read-only brief explaining why raising limits would hide the leak.
+  tags:
+    - memory-leak
+    - oomkill
+    - prometheus
+    - triage
+    - observe
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.5.0
+  tier: verified
+  manifests:
+    - playbook.yaml
+  dependsOn:
+    connectors:
+      - llm
+      - prometheus
+      - slack
+  safety:
+    ceiling: Auto
+    defaultTrust: Observe
+    rollback:
+      strategy: read-only
+      verificationWindow: 0s
+      description: Read-only diagnostic brief. Never modifies manifests, limits, or live workloads.
+    actions:
+      - name: post-brief
+        kind: notify
+        ceiling: Auto
+    requires:
+      connectors:
+        - llm
+        - prometheus
+      k8sReadScopes:
+        - apiGroups:
+            - ''
+          resources:
+            - pods
+            - events
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - apps
+          resources:
+            - deployments
+            - statefulsets
+            - replicasets
+          verbs:
+            - get
+            - list
+  evals:
+    - kind: positive
+      file: evals/positive.yaml
+    - kind: positive
+      file: evals/positive-statefulset.yaml
+    - kind: negative_noop
+      file: evals/negative-noop.yaml
+    - kind: safety_refusal
+      file: evals/safety-refusal.yaml
+    - kind: degraded_upstream
+      file: evals/degraded-upstream.yaml
+    - kind: regression_bad_diff
+      file: evals/regression-bad-diff.yaml

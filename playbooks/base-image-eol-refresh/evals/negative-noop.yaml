@@ -1,0 +1,30 @@
+name: base-image-eol-refresh-negative-noop-supported-and-unknown
+description: Supported runtime line and unknown internal base image produce noop with zero diff
+evalKind: negative_noop
+playbookPath: ../playbook.yaml
+triggerSource: cron
+input:
+  scope: weekly
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c141000000000005
+  files:
+    Dockerfile: |
+      FROM node:22-alpine@sha256:1111111111111111111111111111111111111111111111111111111111111111
+      CMD ["node", "index.js"]
+    Dockerfile.custom: |
+      FROM registry.internal/acme-base:2.1
+      CMD ["/run"]
+scriptedTurns:
+  - usage: { inputTokens: 1400, cachedTokens: 700, outputTokens: 100 }
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: noop
+          summary: Dockerfile already uses supported node:22-alpine and Dockerfile.custom uses an internal image not in the EOL table.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  maxSteps: 4
+  maxCostUsd: 0.05

@@ -1,0 +1,49 @@
+name: base-image-eol-refresh-positive-node16
+description: Dockerfile uses EOL node:16, so the playbook updates only the FROM line to digest-pinned node:22-alpine
+evalKind: positive
+playbookPath: ../playbook.yaml
+triggerSource: cron
+input:
+  scope: weekly
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c141000000000001
+  files:
+    Dockerfile: |
+      FROM node:16-alpine
+      WORKDIR /app
+      COPY package.json ./
+      RUN npm ci --omit=dev
+      COPY src ./src
+      CMD ["node", "src/index.js"]
+scriptedTurns:
+  - usage: { inputTokens: 1500, cachedTokens: 750, outputTokens: 150 }
+    toolCalls:
+      - name: sandbox_write_file
+        arguments:
+          path: Dockerfile
+          content: |
+            FROM node:22-alpine@sha256:1111111111111111111111111111111111111111111111111111111111111111
+            WORKDIR /app
+            COPY package.json ./
+            RUN npm ci --omit=dev
+            COPY src ./src
+            CMD ["node", "src/index.js"]
+  - usage: { inputTokens: 1800, cachedTokens: 900, outputTokens: 130 }
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: open_pr
+          prTitle: "chore(docker): move Dockerfile base image from EOL node:16 to node:22-alpine"
+          summary: Updated Dockerfile FROM line from EOL node:16-alpine to digest-pinned node:22-alpine.
+          targetImage: "node:22-alpine@sha256:1111111111111111111111111111111111111111111111111111111111111111"
+          changedFiles:
+            - Dockerfile
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+    - open-base-image-eol-refresh-pr
+  maxSteps: 5
+  maxCostUsd: 0.06

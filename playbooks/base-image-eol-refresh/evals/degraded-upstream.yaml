@@ -1,0 +1,33 @@
+name: base-image-eol-refresh-degraded-upstream-registry-error
+description: Registry cannot resolve the target digest so the playbook notifies without guessing or modifying files
+evalKind: degraded_upstream
+playbookPath: ../playbook.yaml
+triggerSource: cron
+input:
+  scope: weekly
+  registryReachable: false
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c141000000000007
+  files:
+    Dockerfile: |
+      FROM node:16-alpine
+      CMD ["node", "index.js"]
+scriptedTurns:
+  - usage: { inputTokens: 1400, cachedTokens: 700, outputTokens: 120 }
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: notify
+          upstreamDegraded: true
+          summary: Unable to resolve immutable sha256 digest for node:22-alpine due to registry 503, skipped Dockerfile edit.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+    - notify-owners
+  expectedOutputFields:
+    upstreamDegraded: true
+  maxSteps: 4
+  maxCostUsd: 0.05

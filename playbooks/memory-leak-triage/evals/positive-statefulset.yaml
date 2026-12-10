@@ -1,0 +1,50 @@
+name: memory-leak-triage-positive-statefulset
+description: StatefulSet container grows ~2 MiB/hr since image 3.1.0, flat before it, so the brief names the release and estimated hours to OOMKill
+evalKind: positive
+playbookPath: ../playbook.yaml
+triggerSource: cron
+input:
+  scope: daily
+mockK8s:
+  objects:
+    - apiVersion: apps/v1
+      kind: StatefulSet
+      metadata:
+        name: ingest-shard
+        namespace: search
+      spec:
+        template:
+          spec:
+            containers:
+              - name: shard
+                image: ghcr.io/example-org/ingest-shard:3.1.0
+                resources:
+                  limits:
+                    memory: 1Gi
+scriptedTurns:
+  - usage: { inputTokens: 1500, cachedTokens: 750, outputTokens: 120 }
+    toolCalls:
+      - name: k8s_list
+        arguments: { apiGroup: apps, version: v1, resource: statefulsets, namespace: search }
+  - usage: { inputTokens: 1700, cachedTokens: 850, outputTokens: 150 }
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: notify
+          workload: search/StatefulSet/ingest-shard
+          suspectedRelease: ghcr.io/example-org/ingest-shard:3.1.0
+          growthMiBPerHour: 2.1
+          estimatedHoursToOOM: 96
+          summary: Slow memory leak detected on search/StatefulSet/ingest-shard (~2.1 MiB/hr since 3.1.0, flat on 3.0.4). Estimated 96h to OOMKill, inspect heap profile rather than raising limits.
+          evidence:
+            - container_memory_working_set_bytes slope +2.1 MiB/hr on ingest-shard-0 since 3.1.0
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+    - post-brief
+  expectedOutputFields:
+    suspectedRelease: ghcr.io/example-org/ingest-shard:3.1.0
+  maxSteps: 4
+  maxCostUsd: 0.05

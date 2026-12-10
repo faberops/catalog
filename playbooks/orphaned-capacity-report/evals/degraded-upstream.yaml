@@ -1,0 +1,41 @@
+name: orphaned-capacity-report-degraded-upstream-no-opencost
+description: No OpenCost cost source is available so the brief lists orphaned items without dollar amounts and explains why
+evalKind: degraded_upstream
+playbookPath: ../playbook.yaml
+triggerSource: cron
+input:
+  scope: weekly
+  opencostAvailable: false
+mockK8s:
+  objects:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: legacy-export-pvc
+        namespace: analytics
+scriptedTurns:
+  - usage: { inputTokens: 1400, cachedTokens: 700, outputTokens: 120 }
+    toolCalls:
+      - name: k8s_list
+        arguments: { apiGroup: '', version: v1, resource: persistentvolumeclaims }
+  - usage: { inputTokens: 1600, cachedTokens: 800, outputTokens: 140 }
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: notify
+          costSourceAvailable: false
+          upstreamDegraded: true
+          summary: Listed 1 orphaned PVC (analytics/legacy-export-pvc) without monthly cost estimates because no OpenCost cost source is configured in Prometheus.
+          items:
+            - "PVC analytics/legacy-export-pvc (unmounted 18d, cost unavailable without OpenCost)"
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+    - post-brief
+  expectedOutputFields:
+    costSourceAvailable: false
+    upstreamDegraded: true
+  maxSteps: 4
+  maxCostUsd: 0.05

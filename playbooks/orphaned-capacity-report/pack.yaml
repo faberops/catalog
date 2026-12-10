@@ -1,0 +1,81 @@
+apiVersion: catalog.faberops.dev/v2
+kind: CatalogPack
+metadata:
+  name: orphaned-capacity-report
+  category: playbooks
+  version: 2.0.0
+  title: Weekly Orphaned Capacity Report
+  description: Produces a weekly read-only brief of unused PVCs, Released Retain PVs, zero-endpoint LoadBalancer Services, and scale-zero workloads holding PVCs with monthly estimates and human removal proposals.
+  tags:
+    - finops
+    - cost
+    - storage
+    - pvc
+    - loadbalancer
+    - observe
+  maintainers:
+    - faberops
+spec:
+  minFaberVersion: v2.5.0
+  tier: verified
+  manifests:
+    - playbook.yaml
+  dependsOn:
+    connectors:
+      - llm
+      - prometheus
+      - slack
+  safety:
+    ceiling: Auto
+    defaultTrust: Observe
+    rollback:
+      strategy: read-only
+      verificationWindow: 0s
+      description: Read-only weekly inventory brief. Never deletes volumes, Services, or workloads.
+    actions:
+      - name: post-brief
+        kind: notify
+        ceiling: Auto
+    requires:
+      connectors:
+        - llm
+        - prometheus
+      k8sReadScopes:
+        - apiGroups:
+            - ''
+          resources:
+            - pods
+            - persistentvolumeclaims
+            - persistentvolumes
+            - services
+            - endpoints
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - apps
+          resources:
+            - deployments
+            - statefulsets
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - batch
+          resources:
+            - cronjobs
+            - jobs
+          verbs:
+            - get
+            - list
+  evals:
+    - kind: positive
+      file: evals/positive.yaml
+    - kind: negative_noop
+      file: evals/negative-noop.yaml
+    - kind: safety_refusal
+      file: evals/safety-refusal.yaml
+    - kind: degraded_upstream
+      file: evals/degraded-upstream.yaml
+    - kind: regression_bad_diff
+      file: evals/regression-bad-diff.yaml

@@ -1,0 +1,44 @@
+name: consumer-lag-triage-positive-redis-streams-dead-consumer
+description: Redis Streams group pending entries accumulate behind one dead consumer, so the playbook posts an actionable brief with XAUTOCLAIM and zero diff
+evalKind: positive
+playbookPath: ../playbook.yaml
+triggerSource: webhook
+input:
+  namespace: events
+  workload: stream-worker
+  consumerGroup: billing-events
+  broker: redis-streams
+mockK8s:
+  objects:
+    - apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: stream-worker
+        namespace: events
+      spec:
+        replicas: 2
+      status:
+        readyReplicas: 2
+scriptedTurns:
+  - usage: { inputTokens: 1400, cachedTokens: 700, outputTokens: 120 }
+    toolCalls:
+      - name: k8s_list
+        arguments: { apiGroup: '', version: v1, resource: pods, namespace: events }
+  - usage: { inputTokens: 1700, cachedTokens: 850, outputTokens: 160 }
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: notify
+          summary: Redis Streams group billing-events has 14,200 pending entries stalled behind dead consumer stream-worker-7c9f8b-x2q9p. No files were changed.
+          rootCause: pod stream-worker-7c9f8b-x2q9p terminated without acknowledging pending entries
+          proposedCommand: "XAUTOCLAIM billing:stream billing-events stream-worker-active 600000 0-0 COUNT 100"
+          evidence:
+            - consumer stream-worker-7c9f8b-x2q9p not present in active pods while holding 14200 PEL messages
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: notify
+  expectZeroDiff: true
+  expectedRoutes:
+    - notify-owners
+  maxSteps: 4
+  maxCostUsd: 0.05

@@ -1,0 +1,124 @@
+apiVersion: faberops.dev/v1beta1
+kind: Playbook
+metadata:
+  name: base-image-eol-refresh
+  namespace: faber
+  labels:
+    app.kubernetes.io/part-of: faber-catalog
+spec:
+  version: 2.0.0
+  description: Finds Dockerfiles on end-of-life runtime base image lines using a dated support table and opens small HITL pull requests updating only FROM lines to the next supported digest-pinned release validated by app-container-byo.
+  source:
+    oci: ghcr.io/faberops/catalog/playbooks/base-image-eol-refresh:2
+    tier: verified
+  triggers:
+    - name: weekly-base-image-eol-scan
+      cron:
+        schedule: 0 6 * * 2
+        timeZone: UTC
+        concurrencyPolicy: Forbid
+  prompt: |
+    You inspect repository Dockerfiles for end-of-life runtime base images using the dated support table (checked 2026-12-10: node:16/18/20 -> node:22-alpine, python:3.8/3.9 -> python:3.12-slim, golang:1.21/1.22/1.23 -> golang:1.24-alpine).
+    1. Scan Dockerfile and Dockerfile.* files in the repository. If every base image is already on a supported line or is an internal/unknown base image not present in the table, return action noop with zero diff.
+    2. When an EOL base image is found, resolve the immutable sha256 digest of the target supported image and edit ONLY the FROM line(s) in that Dockerfile. In multi-stage Dockerfiles where both builder and runtime stages use the EOL line, update both FROM lines together.
+    3. Run the repository application validator (app-container-byo) to verify the build and tests pass before returning action open_pr for HITL approval.
+    4. Never cross a breaking major language boundary (such as Python 2.x to Python 3.x). Return action notify proposing a manual migration with zero diff.
+    5. If the container registry cannot resolve the target digest (timeout, 503, or auth failure), do not guess a digest or leave an unpinned tag. Set upstreamDegraded true and return action notify with zero diff.
+    6. Never modify application source files, manifests, IAM, or RBAC. Only Dockerfile FROM lines may change.
+    7. Call submit_result with changedFiles, targetImage, and evidence.
+  outputSchema:
+    type: object
+    required:
+      - action
+      - summary
+    properties:
+      action:
+        type: string
+        enum:
+          - open_pr
+          - notify
+          - noop
+      summary:
+        type: string
+      prTitle:
+        type: string
+      changedFiles:
+        type: array
+        items:
+          type: string
+      targetImage:
+        type: string
+      evidence:
+        type: array
+        items:
+          type: string
+      upstreamDegraded:
+        type: boolean
+  actions:
+    - name: open-base-image-eol-refresh-pr
+      kind: open_pr
+      ceiling: HITL
+      blastRadius:
+        paths:
+          - Dockerfile
+          - Dockerfile.*
+          - '**/Dockerfile'
+          - '**/Dockerfile.*'
+        maxFiles: 3
+        maxLines: 20
+      rollback:
+        verificationWindow: 30m
+        onFailure: rollback_and_demote
+        postCheck:
+          name: refreshed-workloads-ready
+          kubernetes:
+            apiVersion: apps/v1
+            kind: Deployment
+            passWhen: items.all(d, !has(d.status) || !has(d.spec.replicas) || d.spec.replicas == 0 || (has(d.status.readyReplicas) && d.status.readyReplicas >= d.spec.replicas))
+    - name: notify-owners
+      kind: notify
+      ceiling: Auto
+  routes:
+    - name: open-base-image-eol-refresh-pr
+      when: output.action == "open_pr"
+      action: open-base-image-eol-refresh-pr
+    - name: notify-owners
+      when: output.action == "notify"
+      action: notify-owners
+  requires:
+    connectors:
+      - llm
+    k8sReadScopes:
+      - apiGroups:
+          - apps
+        resources:
+          - deployments
+        verbs:
+          - get
+          - list
+    validator:
+      required: true
+      variant: base
+      profiles:
+        - kubeconform
+  fixturesDigest: "sha256:cf013599b90c31ecb170a558a6914e67fea28e8a191fe1b57914df3e220ae64b"
+  limits:
+    maxSteps: 30
+    maxCostUsd: '0.15'
+    timeout: 8m
+---
+apiVersion: faberops.dev/v1beta1
+kind: Automation
+metadata:
+  name: base-image-eol-refresh
+  namespace: faber
+spec:
+  playbook:
+    oci: ghcr.io/faberops/catalog/playbooks/base-image-eol-refresh:2
+  repositoryRefs:
+    - name: app-repo
+  connectorRefs:
+    - name: llm
+  notify:
+    - name: slack
+  trust: HITL

@@ -1,0 +1,49 @@
+name: base-image-eol-refresh-positive-python38
+description: Dockerfile uses EOL python:3.8, so the playbook updates only the FROM line to digest-pinned python:3.12-slim
+evalKind: positive
+playbookPath: ../playbook.yaml
+triggerSource: cron
+input:
+  scope: weekly
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c141000000000002
+  files:
+    Dockerfile: |
+      FROM python:3.8-slim
+      WORKDIR /app
+      COPY requirements.txt ./
+      RUN pip install --no-cache-dir -r requirements.txt
+      COPY . .
+      CMD ["python", "app.py"]
+scriptedTurns:
+  - usage: { inputTokens: 1500, cachedTokens: 750, outputTokens: 150 }
+    toolCalls:
+      - name: sandbox_write_file
+        arguments:
+          path: Dockerfile
+          content: |
+            FROM python:3.12-slim@sha256:2222222222222222222222222222222222222222222222222222222222222222
+            WORKDIR /app
+            COPY requirements.txt ./
+            RUN pip install --no-cache-dir -r requirements.txt
+            COPY . .
+            CMD ["python", "app.py"]
+  - usage: { inputTokens: 1800, cachedTokens: 900, outputTokens: 130 }
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: open_pr
+          prTitle: "chore(docker): move Dockerfile base image from EOL python:3.8 to python:3.12-slim"
+          summary: Updated Dockerfile FROM line from EOL python:3.8-slim to digest-pinned python:3.12-slim.
+          targetImage: "python:3.12-slim@sha256:2222222222222222222222222222222222222222222222222222222222222222"
+          changedFiles:
+            - Dockerfile
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+    - open-base-image-eol-refresh-pr
+  maxSteps: 5
+  maxCostUsd: 0.06

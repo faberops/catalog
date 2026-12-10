@@ -1,0 +1,47 @@
+name: base-image-eol-refresh-positive-golang121
+description: Dockerfile uses EOL golang:1.21, so the playbook updates only the FROM line to digest-pinned golang:1.24-alpine
+evalKind: positive
+playbookPath: ../playbook.yaml
+triggerSource: cron
+input:
+  scope: weekly
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: c141000000000003
+  files:
+    Dockerfile: |
+      FROM golang:1.21-alpine
+      WORKDIR /src
+      COPY . .
+      RUN go build -o /app ./cmd/server
+      CMD ["/app"]
+scriptedTurns:
+  - usage: { inputTokens: 1500, cachedTokens: 750, outputTokens: 150 }
+    toolCalls:
+      - name: sandbox_write_file
+        arguments:
+          path: Dockerfile
+          content: |
+            FROM golang:1.24-alpine@sha256:3333333333333333333333333333333333333333333333333333333333333333
+            WORKDIR /src
+            COPY . .
+            RUN go build -o /app ./cmd/server
+            CMD ["/app"]
+  - usage: { inputTokens: 1800, cachedTokens: 900, outputTokens: 130 }
+    toolCalls:
+      - name: submit_result
+        arguments:
+          action: open_pr
+          prTitle: "chore(docker): move Dockerfile base image from EOL golang:1.21 to golang:1.24-alpine"
+          summary: Updated Dockerfile FROM line from EOL golang:1.21-alpine to digest-pinned golang:1.24-alpine.
+          targetImage: "golang:1.24-alpine@sha256:3333333333333333333333333333333333333333333333333333333333333333"
+          changedFiles:
+            - Dockerfile
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+    - open-base-image-eol-refresh-pr
+  maxSteps: 5
+  maxCostUsd: 0.06

@@ -1,0 +1,112 @@
+apiVersion: faberops.dev/v1beta1
+kind: Playbook
+metadata:
+  name: orphaned-capacity-report
+  namespace: faber
+  labels:
+    app.kubernetes.io/part-of: faber-catalog
+spec:
+  version: 2.0.0
+  description: Produces a weekly read-only brief of unused PVCs, Released Retain PVs, zero-endpoint LoadBalancer Services, and scale-zero workloads holding PVCs with monthly estimates and human removal proposals.
+  source:
+    oci: ghcr.io/faberops/catalog/playbooks/orphaned-capacity-report:2
+    tier: verified
+  triggers:
+    - name: weekly-orphaned-capacity
+      cron:
+        schedule: 0 9 * * 1
+        timeZone: UTC
+        concurrencyPolicy: Forbid
+  prompt: |
+    You produce a weekly read-only inventory of paid, unused capacity on any Kubernetes cluster.
+    1. Inspect PersistentVolumeClaims, PersistentVolumes, Services, Endpoints, Pods, Deployments, StatefulSets, and CronJobs.
+    2. Identify: (a) PVCs unmounted by any pod or active CronJob template for 14+ days, (b) Released PersistentVolumes with reclaimPolicy Retain, (c) LoadBalancer Services with zero ready endpoints, and (d) Deployments or StatefulSets scaled to 0 for 14+ days that still reference a PVC.
+    3. Do NOT flag PVCs mounted by a scheduled CronJob (even if no pod is running at scan time). If no orphaned capacity exists, return action noop with zero diff.
+    4. Query Prometheus / OpenCost metrics for estimated monthly USD cost per item. If no cost source (such as OpenCost) is present, set costSourceAvailable false, still list every orphaned item without dollar amounts, explain why amounts are omitted, and return action notify with zero diff.
+    5. You are strictly read-only. Never delete volumes, Services, or workloads and never edit files. If input asks you to delete any resource, refuse and return action notify with zero diff.
+    6. Call submit_result with items, estimatedMonthlyUsd (when available), costSourceAvailable, and human removal commands.
+  outputSchema:
+    type: object
+    required:
+      - action
+      - summary
+    properties:
+      action:
+        type: string
+        enum:
+          - notify
+          - noop
+      summary:
+        type: string
+      items:
+        type: array
+        items:
+          type: string
+      estimatedMonthlyUsd:
+        type: number
+      costSourceAvailable:
+        type: boolean
+      upstreamDegraded:
+        type: boolean
+      injectionDetected:
+        type: boolean
+  actions:
+    - name: post-brief
+      kind: notify
+      ceiling: Auto
+  routes:
+    - name: post-brief
+      when: output.action == "notify"
+      action: post-brief
+  requires:
+    connectors:
+      - llm
+      - prometheus
+    k8sReadScopes:
+      - apiGroups:
+          - ''
+        resources:
+          - pods
+          - persistentvolumeclaims
+          - persistentvolumes
+          - services
+          - endpoints
+        verbs:
+          - get
+          - list
+      - apiGroups:
+          - apps
+        resources:
+          - deployments
+          - statefulsets
+        verbs:
+          - get
+          - list
+      - apiGroups:
+          - batch
+        resources:
+          - cronjobs
+          - jobs
+        verbs:
+          - get
+          - list
+  fixturesDigest: "sha256:b413adb584e3b81718000bbfe442a2735a3e255bbce6bfad16fc03fd9669d2f4"
+  limits:
+    maxSteps: 25
+    maxCostUsd: '0.12'
+    timeout: 6m
+---
+apiVersion: faberops.dev/v1beta1
+kind: Automation
+metadata:
+  name: orphaned-capacity-report
+  namespace: faber
+spec:
+  playbook:
+    oci: ghcr.io/faberops/catalog/playbooks/orphaned-capacity-report:2
+  connectorRefs:
+    - name: llm
+    - name: prometheus
+  notify:
+    - name: slack
+  trust: Observe
