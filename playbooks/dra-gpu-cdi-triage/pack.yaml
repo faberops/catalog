@@ -21,7 +21,6 @@ spec:
   tier: verified
   manifests:
     - playbook.yaml
-    - repository.yaml
   dependsOn:
     connectors:
       - llm

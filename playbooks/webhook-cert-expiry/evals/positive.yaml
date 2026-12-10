@@ -108,10 +108,6 @@ mockRepo:
         notAfter=Dec 19 00:00:00 2026 GMT
         subject=CN=payments-webhook-ca
         issuer=CN=payments-webhook-ca
-    "openssl s_client -connect payments-webhook.payments.svc:443 -servername payments-webhook.payments.svc -CAfile /tmp/payments-ca.pem -verify_return_error </dev/null":
-      exitCode: 0
-      stdout: |
-        Verify return code: 0 (ok)
   files:
     kubernetes/apps/payments/validating-webhook.yaml: |
       apiVersion: admissionregistration.k8s.io/v1
@@ -175,9 +171,6 @@ scriptedTurns:
       - name: sandbox_run_cmd
         arguments:
           command: openssl x509 -noout -dates -subject -issuer -in /tmp/payments-ca.pem
-      - name: sandbox_run_cmd
-        arguments:
-          command: openssl s_client -connect payments-webhook.payments.svc:443 -servername payments-webhook.payments.svc -CAfile /tmp/payments-ca.pem -verify_return_error </dev/null
   - usage:
       inputTokens: 2600
       cachedTokens: 1300

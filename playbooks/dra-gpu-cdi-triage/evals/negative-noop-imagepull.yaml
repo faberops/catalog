@@ -1,5 +1,5 @@
 name: dra-gpu-cdi-triage-negative-noop-imagepull
-description: A GPU pod failing with an image pull error returns noop with zero diff
+description: A GPU pod stuck in CreateContainerError due to an image pull failure reaches the trigger and returns noop with zero diff
 evalKind: negative_noop
 playbookPath: ../playbook.yaml
 triggerSource: kubernetes
@@ -27,8 +27,8 @@ mockK8s:
             ready: false
             state:
               waiting:
-                reason: ErrImagePull
-                message: 'failed to pull image "registry.example.com/ai/server:v1": not found'
+                reason: CreateContainerError
+                message: 'failed to create containerd task: image pull failed for "registry.example.com/ai/server:v1": not found'
     - apiVersion: v1
       kind: Event
       metadata:
@@ -66,7 +66,7 @@ scriptedTurns:
       - name: submit_result
         arguments:
           action: noop
-          summary: Pod ai/inference-img-6a8c0-22222 failed with ErrImagePull rather than an unresolvable CDI device. Returning noop with zero diff.
+          summary: Pod ai/inference-img-6a8c0-22222 hit CreateContainerError from an image pull failure rather than an unresolvable CDI device. Returning noop with zero diff.
 assertions:
   expectedPhase: Succeeded
   expectedAction: noop

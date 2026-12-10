@@ -18,7 +18,6 @@ spec:
   tier: verified
   manifests:
     - playbook.yaml
-    - repository.yaml
   dependsOn:
     connectors:
       - llm
@@ -31,7 +30,7 @@ spec:
     rollback:
       strategy: revert-pr
       verificationWindow: 30m
-      description: Every change lands as a pull request that can be reverted with a revert pull request. Post-merge verification checks per-container CFS throttling and alerts if throttling remains at or above 25 percent or metrics are missing.
+      description: Every change lands as a pull request that can be reverted with a revert pull request. Post-merge verification checks CFS throttling for the changed container and reports unavailable if no samples are returned.
     actions:
       - name: open-rightsize-pr
         kind: open_pr
@@ -69,7 +68,7 @@ spec:
             name: cpu-throttling-reduced
             connector:
               connectorType: prometheus
-              query: sum by (namespace, pod, container) (rate(container_cpu_cfs_throttled_periods_total{container!="",container!="POD",namespace!~"kube-system|kube-public|kube-node-lease"}[15m])) / (sum by (namespace, pod, container) (rate(container_cpu_cfs_periods_total{container!="",container!="POD",namespace!~"kube-system|kube-public|kube-node-lease"}[15m])) > 0)
+              query: sum by (namespace, pod, container) (rate(container_cpu_cfs_throttled_periods_total{namespace="{{ .input.namespace }}",pod=~"{{ .input.workload }}.*",container="{{ .input.container }}"}[15m])) / (sum by (namespace, pod, container) (rate(container_cpu_cfs_periods_total{namespace="{{ .input.namespace }}",pod=~"{{ .input.workload }}.*",container="{{ .input.container }}"}[15m])) > 0)
               passWhen: count > 0 && results.all(r, r.value < 0.25)
       - name: notify-owners
         kind: notify

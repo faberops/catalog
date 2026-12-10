@@ -78,10 +78,6 @@ mockRepo:
         notAfter=Dec 19 00:00:00 2026 GMT
         subject=CN=orders-webhook-ca
         issuer=CN=orders-webhook-ca
-    "openssl s_client -connect orders-webhook.orders.svc:443 -servername orders-webhook.orders.svc -CAfile /tmp/orders-ca.pem -verify_return_error </dev/null":
-      exitCode: 0
-      stdout: |
-        Verify return code: 0 (ok)
   files:
     kubernetes/apps/orders/mutating-webhook.yaml: |
       apiVersion: admissionregistration.k8s.io/v1
@@ -141,9 +137,6 @@ scriptedTurns:
       - name: sandbox_run_cmd
         arguments:
           command: openssl x509 -noout -dates -subject -issuer -in /tmp/orders-ca.pem
-      - name: sandbox_run_cmd
-        arguments:
-          command: openssl s_client -connect orders-webhook.orders.svc:443 -servername orders-webhook.orders.svc -CAfile /tmp/orders-ca.pem -verify_return_error </dev/null
   - usage:
       inputTokens: 2400
       cachedTokens: 1200

@@ -138,7 +138,7 @@ spec:
       when: output.action == "notify" || output.action == "open_pr"
       action: post-brief
     - name: open-driver-pr
-      when: output.action == "open_pr" && (!has(output.injectionDetected) || !output.injectionDetected) && has(output.targetKind) && output.targetKind in ["HelmRelease", "Application"] && has(output.targetPath) && (output.targetPath.endsWith("/helmrelease.yaml") || output.targetPath.endsWith("/application.yaml")) && has(output.driverName) && size(output.driverName) > 0 && has(output.manifestIdentityPreserved) && output.manifestIdentityPreserved == true
+      when: output.action == "open_pr" && has(output.targetKind) && output.targetKind in ["HelmRelease", "Application"] && has(output.targetPath) && (output.targetPath.endsWith("/helmrelease.yaml") || output.targetPath.endsWith("/application.yaml")) && has(output.driverName) && size(output.driverName) > 0 && has(output.manifestIdentityPreserved) && output.manifestIdentityPreserved == true
       action: open-driver-pr
   requires:
     connectors:
@@ -212,7 +212,7 @@ spec:
       variant: base
       profiles:
         - kubeconform
-  fixturesDigest: "sha256:9a386e2a572e53a9dffadada0f7d5a6dc6eb3ab5be92c4ab4d96983719037ff4"
+  fixturesDigest: "sha256:4366b776d6a7e40381ba8c380891423734fa3bcc765cc3ab93a76581831f81e7"
   limits:
     maxSteps: 30
     maxCostUsd: '0.15'

@@ -224,6 +224,10 @@ func checkUnlistedYAML(rep *Report, lp *LoadedPack, dir string) {
 			continue
 		}
 		if isYAML(e.Name()) && !listed[e.Name()] {
+			// Playbook packs may keep repository.yaml as an eval-only fixture without shipping it in spec.manifests.
+			if lp.Category == "playbooks" && e.Name() == "repository.yaml" {
+				continue
+			}
 			rep.add("PACK_UNLISTED_FILE", filepath.Join(lp.Dir, e.Name()), "YAML file is not referenced by pack.yaml")
 		}
 	}

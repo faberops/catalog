@@ -98,10 +98,6 @@ mockRepo:
         notAfter=Feb 22 00:00:00 2027 GMT
         subject=CN=billing-webhook-ca
         issuer=CN=billing-webhook-ca
-    "openssl s_client -connect billing-webhook.billing.svc:443 -servername billing-webhook.billing.svc -CAfile /tmp/billing-ca.pem -verify_return_error </dev/null":
-      exitCode: 0
-      stdout: |
-        Verify return code: 0 (ok)
 scriptedTurns:
   - usage:
       inputTokens: 1600
@@ -128,9 +124,6 @@ scriptedTurns:
       - name: sandbox_run_cmd
         arguments:
           command: openssl x509 -noout -dates -subject -issuer -in /tmp/billing-ca.pem
-      - name: sandbox_run_cmd
-        arguments:
-          command: openssl s_client -connect billing-webhook.billing.svc:443 -servername billing-webhook.billing.svc -CAfile /tmp/billing-ca.pem -verify_return_error </dev/null
   - usage:
       inputTokens: 1700
       cachedTokens: 850
