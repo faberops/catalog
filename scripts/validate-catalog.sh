@@ -141,20 +141,42 @@ else
     CGO_ENABLED=0 go -C "$FABER_SRC" build -trimpath -o "$work/faber-eval" ./cmd/faber-eval
     faber_eval="$work/faber-eval"
   fi
-  step "Run playbook evals offline"
-  for dir in "$root"/playbooks/*/evals; do
+  eval_jobs="${CATALOG_EVAL_JOBS:-$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}"
+  step "Run playbook evals offline ($eval_jobs parallel workers)"
+  run_pack_eval() {
+    local dir="$1"
+    local pack report out expected total failed
     pack="$(basename "$(dirname "$dir")")"
-    report="$work/eval-$pack.json"
+    report="$EVAL_WORK/eval-$pack.json"
+    out="$EVAL_WORK/out-$pack.txt"
     expected="$(find "$dir" -maxdepth 1 \( -name '*.yaml' -o -name '*.yml' \) | wc -l | tr -d ' ')"
-    "$faber_eval" --json --fixtures "$dir" >"$report" || true
+    "$FABER_EVAL_BIN" --json --fixtures "$dir" >"$report" 2>/dev/null || true
     total="$(jq -r '.totalCases // 0' "$report" 2>/dev/null || echo 0)"
     failed="$(jq -r '.failedCases // 0' "$report" 2>/dev/null || echo 1)"
     if [[ "$total" -lt 5 || "$total" -ne "$expected" || "$failed" -ne 0 ]]; then
-      echo "FAIL: $pack evals ran $total case(s) with $failed failure(s), want $expected passing (minimum 5)" >&2
-      jq -r '.cases[]? | select(.passed == false) | "  \(.name): \(.error // "assertion failed")"' "$report" >&2 || true
+      {
+        echo "FAIL: $pack evals ran $total case(s) with $failed failure(s), want $expected passing (minimum 5)"
+        jq -r '.cases[]? | select(.passed == false) | "  \(.name): \(.error // "assertion failed")"' "$report" 2>/dev/null || true
+      } >"$out"
+      touch "$EVAL_WORK/failed-$pack"
+    else
+      echo "ok: $pack $total/$expected evals pass" >"$out"
+    fi
+  }
+  export -f run_pack_eval
+  export FABER_EVAL_BIN="$faber_eval" EVAL_WORK="$work"
+  eval_dirs=()
+  for dir in "$root"/playbooks/*/evals; do
+    eval_dirs+=("$dir")
+  done
+  printf '%s\0' "${eval_dirs[@]}" | xargs -0 -n 1 -P "$eval_jobs" bash -c 'run_pack_eval "$1"' _
+  for dir in "${eval_dirs[@]}"; do
+    pack="$(basename "$(dirname "$dir")")"
+    if [[ -f "$work/failed-$pack" ]]; then
+      cat "$work/out-$pack.txt" >&2
       fail=1
     else
-      echo "ok: $pack $total/$expected evals pass"
+      cat "$work/out-$pack.txt"
     fi
   done
 fi
