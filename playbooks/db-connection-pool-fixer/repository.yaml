@@ -1,0 +1,53 @@
+apiVersion: faberops.dev/v1beta1
+kind: Repository
+metadata:
+  name: gitops
+  namespace: faber
+spec:
+  kind: gitops
+  url: https://github.com/example-org/example-gitops
+  forge:
+    provider: github
+    owner: example-org
+    repo: example-gitops
+    githubApp:
+      secretRef:
+        name: faber-github-app
+        key: privateKey
+  validator:
+    mode: image
+    image: ghcr.io/faberops/faber-sandbox:2.0.0
+    profiles:
+    - kubeconform
+    timeout: 5m
+  guardrails:
+    allowPaths:
+    - kubernetes/apps/**
+    - apps/**
+    - services/**
+    - workloads/**
+    - deploy/**
+    - deployments/**
+    - charts/**
+    - helm/**
+    - overlays/**
+    - environments/**
+    - src/**
+    - config/**
+    - cmd/**
+    - internal/**
+    - pkg/**
+    - app/**
+    denyPaths:
+    - database/**
+    - db/**
+    - postgres/**
+    - mysql/**
+    - infrastructure/**
+    - talos/**
+    - .github/workflows/**
+    - flux/**
+    maxChangedFiles: 1
+    maxChangedLines: 6
+    secretScan: true
+    requireValidation: true

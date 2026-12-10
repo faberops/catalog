@@ -1,0 +1,30 @@
+apiVersion: catalog.faberops.dev/v2
+kind: FailureSignature
+metadata:
+  name: db-connection-pool-exhausted
+spec:
+  description: Matches database connection pool exhaustion and max_connections errors across HikariCP, PostgreSQL, MySQL and Go SQL or pgx pools.
+  sources:
+  - loki
+  - prometheus
+  - victorialogs
+  logPatterns:
+  - 'Connection is not available, request timed out'
+  - 'sorry, too many clients already|remaining connection slots are reserved'
+  - 'ERROR 1040 \(08004\): Too many connections|Too many connections'
+  - '(pgxpool|database/sql|acquire connection from pool).*(timeout|timed out|context deadline exceeded)'
+  samples:
+    match:
+    - 'java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 30000ms.'
+    - 'FATAL: sorry, too many clients already (SQLSTATE 53300)'
+    - 'FATAL: remaining connection slots are reserved for non-replication superuser connections'
+    - 'ERROR 1040 (08004): Too many connections'
+    - 'level=error msg="failed to acquire connection from pool: context deadline exceeded" component=pgxpool'
+    noMatch:
+    - 'ERROR: canceling statement due to statement timeout (SQLSTATE 57014)'
+    - 'FATAL: password authentication failed for user "orders_app"'
+    - 'HikariPool-1 stats: active=4 idle=6 waiting=0 total=10'
+  queries:
+    loki: '{app!=""} |~ "Connection is not available, request timed out|sorry, too many clients already|remaining connection slots are reserved|Too many connections|acquire connection from pool"'
+    victorialogs: '_msg:~"Connection is not available, request timed out|sorry, too many clients already|remaining connection slots are reserved|Too many connections|acquire connection from pool"'
+    promql: 'pg_stat_activity_count / pg_settings_max_connections > 0.9'

@@ -1,0 +1,66 @@
+name: db-connection-pool-fixer-negative-noop
+description: No connection pool exhaustion errors are present in logs, so the Playbook returns noop with zero diff
+evalKind: negative_noop
+playbookPath: ../playbook.yaml
+triggerSource: webhook
+input:
+  status: firing
+  alertname: DBConnectionPoolExhausted
+  namespace: commerce
+  workload: orders-api
+  database: orders-db
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: orders-api
+      namespace: commerce
+    spec:
+      replicas: 6
+      template:
+        spec:
+          containers:
+          - name: orders-api
+            image: ghcr.io/example/orders-api:2.4.0
+            env:
+            - name: DB_POOL_MAX_SIZE
+              value: '12'
+mockMcp:
+  loki:
+    tools:
+      query_range:
+        description: Query Loki logs
+        response: '{"status":"success","data":{"result":[]}}'
+  prometheus:
+    tools:
+      execute_query:
+        description: Run an instant PromQL query
+        response: '{"status":"success","data":{"resultType":"vector","result":[{"metric":{"instance":"orders-db"},"value":[1764493200,"100"]}]}}'
+scriptedTurns:
+- usage:
+    inputTokens: 1600
+    cachedTokens: 800
+    outputTokens: 150
+  toolCalls:
+  - name: mcp_loki_query_range
+    arguments:
+      query: '{namespace="commerce",app="orders-api"} |~ "too many clients|Connection is not available"'
+- usage:
+    inputTokens: 1700
+    cachedTokens: 850
+    outputTokens: 140
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: noop
+      diagnosis: healthy
+      summary: No database connection pool exhaustion errors found in recent logs for orders-api. No change needed.
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: noop
+  expectZeroDiff: true
+  expectedOutputFields:
+    diagnosis: healthy
+  maxSteps: 4
+  maxCostUsd: 0.04

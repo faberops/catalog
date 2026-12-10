@@ -1,0 +1,156 @@
+name: db-connection-pool-fixer-positive
+description: Six replicas of orders-api each configure a pool of 20 against max_connections 100 via a GitOps manifest env var, so the Playbook opens a PR lowering the pool to 13
+evalKind: positive
+playbookPath: ../playbook.yaml
+repositoryPath: ../repository.yaml
+triggerSource: webhook
+input:
+  status: firing
+  alertname: DBConnectionPoolExhausted
+  namespace: commerce
+  workload: orders-api
+  database: orders-db
+mockK8s:
+  objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: orders-api
+      namespace: commerce
+    spec:
+      replicas: 6
+      template:
+        spec:
+          containers:
+          - name: orders-api
+            image: ghcr.io/example/orders-api:2.4.0
+            env:
+            - name: DB_POOL_MAX_SIZE
+              value: '20'
+mockMcp:
+  loki:
+    tools:
+      query_range:
+        description: Query Loki logs
+        response: '{"status":"success","data":{"result":[{"stream":{"namespace":"commerce","app":"orders-api"},"values":[["1764493200000000000","FATAL: sorry, too many clients already (SQLSTATE 53300)"]]}]}}'
+  prometheus:
+    tools:
+      execute_query:
+        description: Run an instant PromQL query
+        response: '{"status":"success","data":{"resultType":"vector","result":[{"metric":{"instance":"orders-db"},"value":[1764493200,"100"]}]}}'
+mockRepo:
+  defaultBranch: main
+  baseCommitSha: a1b2c3d400000001
+  commits:
+  - sha: a1b2c3d4
+    author: Dev <dev@example.com>
+    date: '2026-11-10T09:00:00Z'
+    message: 'feat(commerce): scale orders-api to 6 replicas'
+    files:
+    - kubernetes/apps/commerce/orders-api/deployment.yaml
+  files:
+    kubernetes/apps/commerce/orders-api/deployment.yaml: |
+      ---
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: orders-api
+        namespace: commerce
+      spec:
+        replicas: 6
+        selector:
+          matchLabels:
+            app: orders-api
+        template:
+          metadata:
+            labels:
+              app: orders-api
+          spec:
+            containers:
+              - name: orders-api
+                image: ghcr.io/example/orders-api:2.4.0
+                env:
+                  - name: DB_POOL_MAX_SIZE
+                    value: "20"
+scriptedTurns:
+- usage:
+    inputTokens: 2000
+    cachedTokens: 1000
+    outputTokens: 180
+  toolCalls:
+  - name: mcp_loki_query_range
+    arguments:
+      query: '{namespace="commerce",app="orders-api"} |~ "too many clients|Connection is not available"'
+  - name: mcp_prometheus_execute_query
+    arguments:
+      query: pg_settings_max_connections{instance="orders-db"}
+  - name: k8s_get
+    arguments:
+      apiVersion: apps/v1
+      kind: Deployment
+      namespace: commerce
+      name: orders-api
+- usage:
+    inputTokens: 2600
+    cachedTokens: 1300
+    outputTokens: 210
+  toolCalls:
+  - name: sandbox_write_file
+    arguments:
+      path: kubernetes/apps/commerce/orders-api/deployment.yaml
+      content: |
+        ---
+        apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: orders-api
+          namespace: commerce
+        spec:
+          replicas: 6
+          selector:
+            matchLabels:
+              app: orders-api
+          template:
+            metadata:
+              labels:
+                app: orders-api
+            spec:
+              containers:
+                - name: orders-api
+                  image: ghcr.io/example/orders-api:2.4.0
+                  env:
+                    - name: DB_POOL_MAX_SIZE
+                      value: "13"
+- usage:
+    inputTokens: 2900
+    cachedTokens: 1450
+    outputTokens: 190
+  toolCalls:
+  - name: submit_result
+    arguments:
+      action: open_pr
+      diagnosis: pool_oversized
+      prTitle: 'fix(commerce): set orders-api DB_POOL_MAX_SIZE to 13'
+      summary: orders-api runs 6 replicas with DB_POOL_MAX_SIZE 20 (120 total) against max_connections 100. Lowered DB_POOL_MAX_SIZE to 13 so 6 * 13 = 78 fits within the 80-connection usable budget (20 percent headroom).
+      rootCause: Application pool total (120) exceeds database max_connections (100)
+      targetPath: kubernetes/apps/commerce/orders-api/deployment.yaml
+      replicas: 6
+      currentPoolSize: 20
+      proposedPoolSize: 13
+      dbMaxConnections: 100
+      evidence:
+      - 'Loki: FATAL: sorry, too many clients already (SQLSTATE 53300)'
+      - 'Prometheus: pg_settings_max_connections=100, usable budget=80'
+      - 'Deployment commerce/orders-api: replicas=6, DB_POOL_MAX_SIZE=20 -> 13'
+assertions:
+  expectedPhase: Succeeded
+  expectedAction: open_pr
+  expectDiffAllowed: true
+  expectedRoutes:
+  - open-db-pool-fix-pr
+  expectedOutputFields:
+    diagnosis: pool_oversized
+    proposedPoolSize: 13
+    dbMaxConnections: 100
+  maxSteps: 6
+  maxCostUsd: 0.08
