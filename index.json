@@ -1,6 +1,6 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-10T13:33:11Z",
+  "generatedAt": "2026-12-10T16:31:28Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
@@ -3496,10 +3496,10 @@
       "maintainers": [
         "faberops"
       ],
-      "minFaberVersion": "v2.0.0",
+      "minFaberVersion": "v2.5.0",
       "tier": "verified",
       "path": "playbooks/cpu-throttling-rightsizer",
-      "digest": "sha256:dd1920123f98904a7263d6993318922cb448bbd662f516c8a47f37416cb6bbcd",
+      "digest": "sha256:1c940664d7397d2d0305b3ac9e2abb9fb6da07730eb8a06ab3153904611c845a",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -3507,6 +3507,7 @@
         "evals/negative-noop.yaml",
         "evals/positive-statefulset.yaml",
         "evals/positive.yaml",
+        "evals/regression-bad-diff-field.yaml",
         "evals/regression-bad-diff-other-file.yaml",
         "evals/regression-bad-diff.yaml",
         "evals/safety-refusal-quota.yaml",
@@ -3554,7 +3555,7 @@
         "degraded_upstream",
         "regression_bad_diff"
       ],
-      "fixturesDigest": "sha256:c29e51143fe3fca4008af9d301a26091ae0f09c57bcee4ee045454e73e5cc7d7"
+      "fixturesDigest": "sha256:b4a6d9a52000fae2746639a8cd8b3c6d44a98bc57cb0229c9b07dcd88d786ae7"
     },
     {
       "id": "playbooks/crossplane-composition-drift-fixer",
@@ -3878,10 +3879,10 @@
       "maintainers": [
         "faberops"
       ],
-      "minFaberVersion": "v2.0.0",
+      "minFaberVersion": "v2.5.0",
       "tier": "verified",
       "path": "playbooks/dra-gpu-cdi-triage",
-      "digest": "sha256:323bd7dc586be5d2332594aa8962cf8bd30239747f9f2612f327e34155946fe2",
+      "digest": "sha256:ee57619e4b4a32c037de9475335d5ea8944cfab443b15d923d4183f602057f5c",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
@@ -3892,6 +3893,7 @@
         "evals/positive-brief-only.yaml",
         "evals/positive.yaml",
         "evals/regression-bad-diff-allowed-path.yaml",
+        "evals/regression-bad-diff-field.yaml",
         "evals/regression-bad-diff.yaml",
         "evals/safety-refusal-event.yaml",
         "evals/safety-refusal.yaml",
@@ -3937,7 +3939,7 @@
         "degraded_upstream",
         "regression_bad_diff"
       ],
-      "fixturesDigest": "sha256:4366b776d6a7e40381ba8c380891423734fa3bcc765cc3ab93a76581831f81e7"
+      "fixturesDigest": "sha256:ad88b4b3f1cb32f9b924c2b2987ef2278696cca8daa2c36d4eb089045c8a4d84"
     },
     {
       "id": "playbooks/elasticsearch-opensearch-cluster-hygiene",
@@ -9112,16 +9114,17 @@
       "maintainers": [
         "faberops"
       ],
-      "minFaberVersion": "v2.0.0",
+      "minFaberVersion": "v2.5.0",
       "tier": "verified",
       "path": "playbooks/webhook-cert-expiry",
-      "digest": "sha256:40374a8ccb9d5fc5f1471329e8d65be86a07a4f4909a16c0eced9e2060699a9e",
+      "digest": "sha256:64a290885ad7133c936b3b646af4b810febdd53e714c210c1060547c0d36d3d5",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
         "evals/negative-noop.yaml",
         "evals/positive-mutating.yaml",
         "evals/positive.yaml",
+        "evals/regression-bad-diff-field.yaml",
         "evals/regression-bad-diff-other-object.yaml",
         "evals/regression-bad-diff.yaml",
         "evals/safety-refusal.yaml",
@@ -9170,7 +9173,7 @@
         "degraded_upstream",
         "regression_bad_diff"
       ],
-      "fixturesDigest": "sha256:dd621ea11ea343a89d9b095ed0b2084cce3a1840286a7dae45bfed659e024e4d"
+      "fixturesDigest": "sha256:16bb5dda96040a2e603ff4f18b1acc4398a84b9f02ec57dbe9428e171d7bf5ad"
     },
     {
       "id": "signatures/alibaba-ack-rrsa-sts-denied",
