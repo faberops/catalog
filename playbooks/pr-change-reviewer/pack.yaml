@@ -3,7 +3,7 @@ kind: CatalogPack
 metadata:
   name: pr-change-reviewer
   category: playbooks
-  version: 2.2.0
+  version: 2.2.1
   title: PR Change Reviewer
   description: Reviews Kubernetes and GitOps pull requests with rendered flate diffs, controller-fetched release notes, live cluster context, risk scoring and optional HITL fixes.
   tags:
