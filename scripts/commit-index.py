@@ -8,27 +8,11 @@ import base64
 import json
 import os
 import subprocess
-import urllib.error
-import urllib.request
 from pathlib import Path
 
+import github_commit
+
 DEFAULT_HEADLINE = "chore(catalog): restamp index"
-
-CREATE_COMMIT_MUTATION = """\
-mutation($input: CreateCommitOnBranchInput!) {
-  createCommitOnBranch(input: $input) {
-    commit {
-      oid
-      url
-      signature {
-        isValid
-        state
-      }
-    }
-  }
-}
-"""
-
 
 def index_changed_ignoring_generated_at(old_raw: bytes | None, new_raw: bytes) -> bool:
     """Return True when new_raw differs from old_raw ignoring generatedAt."""
@@ -70,29 +54,6 @@ def read_head_oid(catalog_root: Path) -> str:
     return res.stdout.strip()
 
 
-def graphql_request(url: str, token: str, payload: dict) -> tuple[int, dict]:
-    """Send a JSON GraphQL request to the GitHub API."""
-    headers = {
-        "Accept": "application/vnd.github+json",
-        "Authorization": f"Bearer {token}",
-        "Content-Type": "application/json",
-        "User-Agent": "faberops-catalog-restamp",
-    }
-    data = json.dumps(payload).encode("utf-8")
-    request = urllib.request.Request(url, data=data, headers=headers, method="POST")
-    try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            body = response.read().decode("utf-8")
-            return response.status, json.loads(body) if body else {}
-    except urllib.error.HTTPError as exc:
-        body = exc.read().decode("utf-8", errors="replace")
-        try:
-            parsed = json.loads(body) if body else {}
-        except json.JSONDecodeError:
-            parsed = {"message": body}
-        return exc.code, parsed
-
-
 def commit_restamped_index(
     catalog_root: Path,
     repo: str,
@@ -130,51 +91,24 @@ def commit_restamped_index(
             "bytes": len(new_raw),
         }
 
-    if not token:
-        raise ValueError("GH_TOKEN is required unless --dry-run is set")
-
-    rest_base = (os.environ.get("GITHUB_API_URL") or "https://api.github.com").rstrip("/")
-    gql_url = (graphql_url or os.environ.get("GITHUB_GRAPHQL_URL") or f"{rest_base}/graphql").rstrip("/")
-
-    payload = {
-        "query": CREATE_COMMIT_MUTATION,
-        "variables": {
-            "input": {
-                "branch": {
-                    "repositoryNameWithOwner": repo,
-                    "branchName": branch,
-                },
-                "message": {
-                    "headline": headline,
-                },
-                "fileChanges": {
-                    "additions": [
-                        {
-                            "path": "index.json",
-                            "contents": encoded,
-                        }
-                    ]
-                },
-                "expectedHeadOid": head_oid,
-            }
-        },
-    }
-
-    status, resp = graphql_request(gql_url, token, payload)
-    if status != 200 or not isinstance(resp, dict) or resp.get("errors"):
-        raise RuntimeError(f"createCommitOnBranch failed ({status}): {resp}")
-
-    commit = resp["data"]["createCommitOnBranch"]["commit"]
-    signature = commit.get("signature") or {}
+    token = github_commit.require_token(token)
+    _, gql_url = github_commit.resolve_github_urls(graphql_url=graphql_url)
+    commit = github_commit.create_signed_commit(
+        gql_url,
+        token,
+        repo=repo,
+        branch=branch,
+        headline=headline,
+        file_changes={"additions": [{"path": "index.json", "contents": encoded}]},
+        expected_head_oid=head_oid,
+        user_agent="faberops-catalog-restamp",
+    )
     return {
         "status": "committed",
         "repo": repo,
         "branch": branch,
         "headline": headline,
-        "commit_oid": commit["oid"],
-        "commit_url": commit["url"],
-        "commit_signed": bool(signature.get("isValid")),
-        "commit_signature_state": signature.get("state", ""),
+        **commit,
     }
 
 
