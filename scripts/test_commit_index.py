@@ -3,36 +3,20 @@
 from __future__ import annotations
 
 import base64
-import importlib.util
 import json
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
-SCRIPT_PATH = Path(__file__).resolve().parent / "commit-index.py"
-SPEC = importlib.util.spec_from_file_location("commit_index", SCRIPT_PATH)
-assert SPEC and SPEC.loader
-commit_index = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(commit_index)
+import github_commit
+from script_test_helpers import init_git_repo, load_script_module, run_git
 
-
-def run_git(repo: Path, *args: str) -> str:
-    res = subprocess.run(
-        ["git", "-C", str(repo), *args],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    return res.stdout.strip()
+commit_index = load_script_module("commit-index.py")
 
 
 def init_repo_with_index(repo: Path, index_doc: dict) -> str:
-    repo.mkdir(parents=True, exist_ok=True)
-    run_git(repo, "init")
-    run_git(repo, "config", "user.name", "Test")
-    run_git(repo, "config", "user.email", "test@example.com")
+    init_git_repo(repo)
     (repo / "index.json").write_text(json.dumps(index_doc, indent=2) + "\n", encoding="utf-8")
     run_git(repo, "add", "index.json")
     run_git(repo, "commit", "--no-gpg-sign", "-m", "initial")
@@ -49,7 +33,7 @@ class CommitIndexTest(unittest.TestCase):
                 + "\n",
                 encoding="utf-8",
             )
-            with mock.patch.object(commit_index, "graphql_request") as mock_gql:
+            with mock.patch.object(github_commit, "github_request") as mock_gql:
                 result = commit_index.commit_restamped_index(
                     catalog_root=repo,
                     repo="faberops/catalog",
@@ -67,7 +51,7 @@ class CommitIndexTest(unittest.TestCase):
                 + "\n",
                 encoding="utf-8",
             )
-            with mock.patch.object(commit_index, "graphql_request") as mock_gql:
+            with mock.patch.object(github_commit, "github_request") as mock_gql:
                 result = commit_index.commit_restamped_index(
                     catalog_root=repo,
                     repo="faberops/catalog",
@@ -90,7 +74,8 @@ class CommitIndexTest(unittest.TestCase):
 
             captured: list[dict] = []
 
-            def fake_gql(url: str, token: str, payload: dict):
+            def fake_gql(url: str, token: str, *, method: str, payload: dict, user_agent: str):
+                self.assertEqual((url, method, user_agent), ("https://api.example.test/graphql", "POST", "faberops-catalog-restamp"))
                 captured.append(payload)
                 return 200, {
                     "data": {
@@ -104,7 +89,7 @@ class CommitIndexTest(unittest.TestCase):
                     }
                 }
 
-            with mock.patch.object(commit_index, "graphql_request", side_effect=fake_gql):
+            with mock.patch.object(github_commit, "github_request", side_effect=fake_gql):
                 result = commit_index.commit_restamped_index(
                     catalog_root=repo,
                     repo="faberops/catalog",
@@ -118,7 +103,7 @@ class CommitIndexTest(unittest.TestCase):
             gql_input = captured[0]["variables"]["input"]
             self.assertEqual(gql_input["expectedHeadOid"], head)
             self.assertEqual(gql_input["branch"]["branchName"], "main")
-            self.assertEqual(gql_input["message"]["headline"], "chore(catalog): restamp index")
+            self.assertEqual(gql_input["message"], {"headline": "chore(catalog): restamp index"})
             additions = gql_input["fileChanges"]["additions"]
             self.assertEqual(len(additions), 1)
             self.assertEqual(additions[0]["path"], "index.json")

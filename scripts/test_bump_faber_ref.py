@@ -3,18 +3,15 @@
 from __future__ import annotations
 
 import base64
-import importlib.util
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
-SCRIPT_PATH = Path(__file__).resolve().parent / "bump-faber-ref.py"
-SPEC = importlib.util.spec_from_file_location("bump_faber_ref", SCRIPT_PATH)
-assert SPEC and SPEC.loader
-bump = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(bump)
+import github_commit
+from script_test_helpers import init_git_repo, load_script_module, run_git
+
+bump = load_script_module("bump-faber-ref.py")
 
 VALIDATE_TEMPLATE = """\
 name: Validate Catalog
@@ -29,15 +26,6 @@ env:
 """
 
 
-def run_git(repo: Path, *args: str) -> None:
-    subprocess.run(
-        ["git", "-C", str(repo), *args],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-
-
 def init_catalog(root: Path, validate_text: str = VALIDATE_TEMPLATE, release_text: str = RELEASE_TEMPLATE) -> None:
     workflows = root / ".github" / "workflows"
     workflows.mkdir(parents=True, exist_ok=True)
@@ -50,10 +38,7 @@ def init_catalog(root: Path, validate_text: str = VALIDATE_TEMPLATE, release_tex
 
 
 def init_faber_repo(repo: Path) -> None:
-    repo.mkdir(parents=True, exist_ok=True)
-    run_git(repo, "init")
-    run_git(repo, "config", "user.name", "Test")
-    run_git(repo, "config", "user.email", "test@example.com")
+    init_git_repo(repo)
 
     (repo / "config" / "crd" / "bases").mkdir(parents=True)
     (repo / "cmd" / "faber-eval").mkdir(parents=True)
@@ -255,7 +240,7 @@ class BumpFaberRefTest(unittest.TestCase):
             run_git(faber, "tag", "v2.5.0")
 
             report = bump.apply_bump(catalog, faber, "v2.4.6", "v2.5.0")
-            with mock.patch.object(bump, "github_request") as mock_req:
+            with mock.patch.object(github_commit, "github_request") as mock_req:
                 result = bump.publish_bump_pr(
                     catalog_root=catalog,
                     report=report,
@@ -288,7 +273,8 @@ class BumpFaberRefTest(unittest.TestCase):
             report = bump.apply_bump(catalog, faber, "v2.4.6", "v2.4.7")
             calls: list[tuple[str, str, dict | None]] = []
 
-            def fake_request(url: str, token: str, method: str = "GET", payload: dict | None = None):
+            def fake_request(url: str, token: str, method: str = "GET", payload: dict | None = None, *, user_agent: str):
+                self.assertEqual(user_agent, "faberops-catalog-bump")
                 calls.append((method, url, payload))
                 if method == "GET" and "/pulls?" in url:
                     return 200, []
@@ -314,7 +300,7 @@ class BumpFaberRefTest(unittest.TestCase):
                     return 201, {"number": 42, "html_url": "https://example.com/pull/42"}
                 raise AssertionError(f"unexpected request: {method} {url}")
 
-            with mock.patch.object(bump, "github_request", side_effect=fake_request):
+            with mock.patch.object(github_commit, "github_request", side_effect=fake_request):
                 result = bump.publish_bump_pr(
                     catalog_root=catalog,
                     report=report,
@@ -333,6 +319,7 @@ class BumpFaberRefTest(unittest.TestCase):
             gql_call = [c for c in calls if c[1].endswith("/graphql")][0]
             gql_input = gql_call[2]["variables"]["input"]
             self.assertEqual(gql_input["expectedHeadOid"], "abc123base")
+            self.assertEqual(gql_input["message"]["body"], "Bumps FABER_REF from v2.4.6 to v2.4.7.")
             self.assertEqual(gql_input["branch"]["branchName"], "chore/bump-faber-ref-v2.4.7")
             self.assertEqual(
                 [a["path"] for a in gql_input["fileChanges"]["additions"]],
@@ -352,7 +339,7 @@ class BumpFaberRefTest(unittest.TestCase):
                 "updated_files": [".github/workflows/validate.yaml"],
             }
             with mock.patch.object(
-                bump,
+                github_commit,
                 "github_request",
                 return_value=(200, [{"number": 99, "html_url": "https://example.com/pull/99"}]),
             ) as mock_req:

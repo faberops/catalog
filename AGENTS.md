@@ -1,6 +1,6 @@
 # catalog
 
-The FaberOps Catalog: playbook, connector, signature and validator packs for Faber. `CONTRIBUTING.md` is the full contract for every pack kind, and CI enforces it.
+The FaberOps Catalog: playbook, connector and validator packs for Faber. `CONTRIBUTING.md` is the full contract for every pack kind, and CI enforces it.
 
 ## Commands
 
@@ -13,7 +13,7 @@ Full validation needs Go 1.27, Python 3, `jq` and a checkout of `faberops/faber`
 | Rebuild and verify `index.json` locally (automated on `main` after merge) | `FABER_SRC=../faber scripts/validate-catalog.sh --write-index` |
 | Check `index.json` matches a rebuild (as `release.yaml` does) | `FABER_SRC=../faber scripts/validate-catalog.sh --check-index` |
 | The checker only, without evals | `scripts/validate-catalog.sh --skip-evals` |
-| Copy lint, with `faberops/actions` checked out next to this one at the copylint SHA pinned in `.github/workflows/validate.yaml` | `node ../actions/copylint/copy-lint.mjs --root . --paths README.md CONTRIBUTING.md playbooks connectors signatures validators` |
+| Copy lint, with `faberops/actions` checked out next to this one at the copylint SHA pinned in `.github/workflows/validate.yaml` | `node ../actions/copylint/copy-lint.mjs --root . --paths README.md CONTRIBUTING.md playbooks connectors validators` |
 
 CI validates against the faber revision in `FABER_REF` in `.github/workflows/validate.yaml`. Check out that revision in `../faber` to reproduce a CI result.
 

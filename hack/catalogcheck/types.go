@@ -7,7 +7,6 @@ import "encoding/json"
 const (
 	packAPIVersion = "catalog.faberops.dev/v2"
 	packKind       = "CatalogPack"
-	signatureKind  = "FailureSignature"
 )
 
 // Categories map 1:1 to the v1beta1 domain model.
@@ -148,36 +147,4 @@ type ValidatorInfo struct {
 	Profiles  []string `json:"profiles,omitempty"`
 	Tools     []string `json:"tools"`
 	Languages []string `json:"languages,omitempty"`
-}
-
-// FailureSignature is the signature.yaml document carried by signatures/ packs.
-type FailureSignature struct {
-	APIVersion string         `json:"apiVersion"`
-	Kind       string         `json:"kind"`
-	Metadata   SignatureMeta  `json:"metadata"`
-	Spec       FailureSigSpec `json:"spec"`
-}
-
-type SignatureMeta struct {
-	Name string `json:"name"`
-}
-
-type FailureSigSpec struct {
-	Description string            `json:"description"`
-	Sources     []string          `json:"sources"`
-	LogPatterns []string          `json:"logPatterns,omitempty"`
-	Queries     map[string]string `json:"queries,omitempty"`
-	Kubernetes  []SignatureK8s    `json:"kubernetes,omitempty"`
-	Samples     SignatureSamples  `json:"samples"`
-}
-
-type SignatureK8s struct {
-	APIVersion string `json:"apiVersion"`
-	Kind       string `json:"kind"`
-	Match      string `json:"match"`
-}
-
-type SignatureSamples struct {
-	Match   []string `json:"match"`
-	NoMatch []string `json:"noMatch"`
 }

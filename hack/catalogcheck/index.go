@@ -48,7 +48,6 @@ type IndexEntry struct {
 	ConnectorType    string         `json:"connectorType,omitempty"`
 	Priority         string         `json:"priority,omitempty"`
 	Capabilities     []string       `json:"capabilities,omitempty"`
-	SignatureSources []string       `json:"signatureSources,omitempty"`
 	ValidatorVariant string         `json:"validatorVariant,omitempty"`
 	ValidatorImage   string         `json:"validatorImage,omitempty"`
 	Profiles         []string       `json:"profiles,omitempty"`
@@ -125,10 +124,6 @@ func BuildIndex(cat *Catalog, generatedAt string) (*Index, error) {
 		case "connectors":
 			if c := lp.Pack.Spec.Connector; c != nil {
 				e.ConnectorType, e.Priority, e.Capabilities = c.Type, c.Priority, c.Capabilities
-			}
-		case "signatures":
-			if s := lp.Pack.Spec.Signature; s != nil {
-				e.SignatureSources = s.Sources
 			}
 		case "validators":
 			if v := lp.Pack.Spec.Validator; v != nil {

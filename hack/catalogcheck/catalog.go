@@ -56,15 +56,14 @@ type manifestDoc struct {
 
 // LoadedPack is one parsed pack directory.
 type LoadedPack struct {
-	ID        string
-	Category  string
-	Name      string
-	Dir       string // relative to the catalog root
-	Pack      *Pack
-	Docs      []manifestDoc
-	Playbook  map[string]any
-	Signature *FailureSignature
-	dirAbs    string
+	ID       string
+	Category string
+	Name     string
+	Dir      string // relative to the catalog root
+	Pack     *Pack
+	Docs     []manifestDoc
+	Playbook map[string]any
+	dirAbs   string
 }
 
 // Catalog is a fully loaded Catalog v2 repository.
@@ -194,8 +193,6 @@ func loadPack(ctx context.Context, cat *Catalog, rep *Report, category, name str
 		checkPlaybookPack(ctx, cat, rep, lp)
 	case "connectors":
 		checkConnectorPack(rep, lp)
-	case "signatures":
-		checkSignaturePack(rep, lp, dir)
 	case "validators":
 		checkValidatorPack(rep, lp)
 	}
@@ -367,21 +364,6 @@ var builtinSignaturePacks = map[string]bool{
 	"tls-cert-expiry":            true,
 	"cilium-hubble-drops":        true,
 	"tetragon-runtime":           true,
-}
-
-func dependsOnList(p *LoadedPack, kind string) []string {
-	d := p.Pack.Spec.DependsOn
-	if d == nil {
-		return nil
-	}
-	switch kind {
-	case "connectors":
-		return d.Connectors
-	case "signatures":
-		return d.Signatures
-	default:
-		return d.Validators
-	}
 }
 
 func signatureRefs(spec map[string]any) []string {

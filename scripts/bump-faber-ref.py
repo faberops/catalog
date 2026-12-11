@@ -10,10 +10,14 @@ import os
 import re
 import subprocess
 import sys
-import urllib.error
 import urllib.parse
 import urllib.request
+from functools import partial
 from pathlib import Path
+
+import github_commit
+
+USER_AGENT = "faberops-catalog-bump"
 
 WORKFLOW_FILES = (
     ".github/workflows/validate.yaml",
@@ -68,7 +72,7 @@ def fetch_latest_release_tag(
     url = f"{base}/repos/{repo}/releases/latest"
     headers = {
         "Accept": "application/vnd.github+json",
-        "User-Agent": "faberops-catalog-bump",
+        "User-Agent": USER_AGENT,
     }
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -270,53 +274,6 @@ def build_file_changes(catalog_root: Path, updated_files: list[str]) -> dict[str
     return changes
 
 
-def github_request(
-    url: str,
-    token: str,
-    method: str = "GET",
-    payload: dict | None = None,
-) -> tuple[int, dict | list]:
-    """Perform a JSON request against the GitHub REST or GraphQL API."""
-    headers = {
-        "Accept": "application/vnd.github+json",
-        "Authorization": f"Bearer {token}",
-        "User-Agent": "faberops-catalog-bump",
-    }
-    data = None
-    if payload is not None:
-        headers["Content-Type"] = "application/json"
-        data = json.dumps(payload).encode("utf-8")
-
-    request = urllib.request.Request(url, data=data, headers=headers, method=method)
-    try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            body = response.read().decode("utf-8")
-            return response.status, json.loads(body) if body else {}
-    except urllib.error.HTTPError as exc:
-        body = exc.read().decode("utf-8", errors="replace")
-        try:
-            parsed = json.loads(body) if body else {}
-        except json.JSONDecodeError:
-            parsed = {"message": body}
-        return exc.code, parsed
-
-
-CREATE_COMMIT_MUTATION = """\
-mutation($input: CreateCommitOnBranchInput!) {
-  createCommitOnBranch(input: $input) {
-    commit {
-      oid
-      url
-      signature {
-        isValid
-        state
-      }
-    }
-  }
-}
-"""
-
-
 def publish_bump_pr(
     catalog_root: Path,
     report: dict,
@@ -356,11 +313,9 @@ def publish_bump_pr(
             "pr_body": pr_body,
         }
 
-    if not token:
-        raise ValueError("GH_TOKEN is required unless --dry-run is set")
-
-    rest_base = (api_url or os.environ.get("GITHUB_API_URL") or "https://api.github.com").rstrip("/")
-    gql_url = (graphql_url or os.environ.get("GITHUB_GRAPHQL_URL") or f"{rest_base}/graphql").rstrip("/")
+    token = github_commit.require_token(token)
+    rest_base, gql_url = github_commit.resolve_github_urls(api_url, graphql_url)
+    github_request = partial(github_commit.github_request, user_agent=USER_AGENT)
     owner = repo.split("/", 1)[0]
 
     query = urllib.parse.urlencode({"state": "open", "head": f"{owner}:{branch}", "base": base_branch})
@@ -405,29 +360,17 @@ def publish_bump_pr(
     else:
         raise RuntimeError(f"failed to check branch {branch} ({status})")
 
-    gql_payload = {
-        "query": CREATE_COMMIT_MUTATION,
-        "variables": {
-            "input": {
-                "branch": {
-                    "repositoryNameWithOwner": repo,
-                    "branchName": branch,
-                },
-                "message": {
-                    "headline": title,
-                    "body": commit_body,
-                },
-                "fileChanges": file_changes,
-                "expectedHeadOid": base_oid,
-            }
-        },
-    }
-    gql_status, gql_resp = github_request(gql_url, token, method="POST", payload=gql_payload)
-    if gql_status != 200 or not isinstance(gql_resp, dict) or gql_resp.get("errors"):
-        raise RuntimeError(f"createCommitOnBranch failed ({gql_status}): {gql_resp}")
-
-    commit = gql_resp["data"]["createCommitOnBranch"]["commit"]
-    signature = commit.get("signature") or {}
+    commit = github_commit.create_signed_commit(
+        gql_url,
+        token,
+        repo=repo,
+        branch=branch,
+        headline=title,
+        body=commit_body,
+        file_changes=file_changes,
+        expected_head_oid=base_oid,
+        user_agent=USER_AGENT,
+    )
 
     pr_status, pr_resp = github_request(
         f"{rest_base}/repos/{repo}/pulls",
@@ -446,10 +389,7 @@ def publish_bump_pr(
     return {
         "status": "created",
         "branch": branch,
-        "commit_oid": commit["oid"],
-        "commit_url": commit["url"],
-        "commit_signed": bool(signature.get("isValid")),
-        "commit_signature_state": signature.get("state", ""),
+        **commit,
         "pr_number": pr_resp["number"],
         "pr_url": pr_resp["html_url"],
     }
