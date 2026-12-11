@@ -1,13 +1,9 @@
 package main
 
 import (
-	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
-
-	sigsyaml "sigs.k8s.io/yaml"
 )
 
 var connectorPriorities = map[string]bool{"P0": true, "P1": true, "P2": true}
@@ -104,108 +100,6 @@ func placeholderURL(u string) bool {
 		return true
 	case host == "slack.com", host == "hooks.slack.com", host == "events.pagerduty.com", host == "api.anthropic.com", host == "api.openai.com", host == "api.github.com", host == "grafana.com", host == "factory.talos.dev", strings.HasSuffix(host, ".pkg.dev"), host == "monitoring.googleapis.com", host == "logging.googleapis.com", host == "hub.docker.com", host == "registry-1.docker.io", host == "pypi.org", host == "registry.npmjs.org", host == "registry.terraform.io":
 		return true
-	}
-	return false
-}
-
-var signatureSources = map[string]bool{
-	"kubernetes": true, "prometheus": true, "loki": true, "victorialogs": true,
-	"alertmanager": true, "grafana": true, "hubble": true, "tetragon": true,
-}
-
-func checkSignaturePack(rep *Report, lp *LoadedPack, dir string) {
-	path := filepath.Join(lp.Dir, "pack.yaml")
-	info := lp.Pack.Spec.Signature
-	if info == nil || info.File != "signature.yaml" {
-		rep.add("SIGNATURE_INFO_MISSING", path, "signature packs must set spec.signature.file: signature.yaml and sources")
-		return
-	}
-	if len(lp.Pack.Spec.Manifests) > 0 || lp.Pack.Spec.Safety != nil || len(lp.Pack.Spec.Evals) > 0 {
-		rep.add("PACK_SPEC_CATEGORY", path, "signature packs carry data only, no manifests, safety or evals")
-	}
-	spath := filepath.Join(lp.Dir, info.File)
-	raw, err := os.ReadFile(filepath.Join(dir, info.File)) // #nosec G304 -- catalog content
-	if err != nil {
-		rep.add("SIGNATURE_FILE_MISSING", spath, "%v", err)
-		return
-	}
-	var sig FailureSignature
-	if err := sigsyaml.UnmarshalStrict(raw, &sig); err != nil {
-		rep.add("SIGNATURE_INVALID", spath, "strict decode failed: %v", err)
-		return
-	}
-	lp.Signature = &sig
-	if sig.APIVersion != packAPIVersion || sig.Kind != signatureKind || sig.Metadata.Name != lp.Name {
-		rep.add("SIGNATURE_INVALID", spath, "want apiVersion %s kind %s metadata.name %s", packAPIVersion, signatureKind, lp.Name)
-	}
-	checkProse(rep, spath, "spec.description", sig.Spec.Description)
-	srcs := append([]string(nil), sig.Spec.Sources...)
-	pinfo := append([]string(nil), info.Sources...)
-	sort.Strings(srcs)
-	sort.Strings(pinfo)
-	if strings.Join(srcs, ",") != strings.Join(pinfo, ",") || len(srcs) == 0 {
-		rep.add("SIGNATURE_SOURCES", spath, "spec.sources %v must be non-empty and equal pack spec.signature.sources %v", srcs, pinfo)
-	}
-	for _, s := range srcs {
-		if !signatureSources[s] {
-			rep.add("SIGNATURE_SOURCES", spath, "source %q is not a supported signature source", s)
-		}
-	}
-	if len(sig.Spec.LogPatterns) == 0 && len(sig.Spec.Kubernetes) == 0 && len(sig.Spec.Queries) == 0 {
-		rep.add("SIGNATURE_EMPTY", spath, "a signature needs logPatterns, kubernetes matchers or queries")
-	}
-	var compiled []*regexp.Regexp
-	for _, p := range sig.Spec.LogPatterns {
-		if len(p) > 512 {
-			rep.add("SIGNATURE_PATTERN", spath, "pattern exceeds 512 characters")
-			continue
-		}
-		re, err := regexp.Compile(p)
-		if err != nil {
-			rep.add("SIGNATURE_PATTERN", spath, "pattern %q is not valid RE2: %v", p, err)
-			continue
-		}
-		compiled = append(compiled, re)
-	}
-	if len(compiled) > 0 {
-		if len(sig.Spec.Samples.Match) == 0 || len(sig.Spec.Samples.NoMatch) == 0 {
-			rep.add("SIGNATURE_SAMPLES", spath, "signatures with logPatterns must ship samples.match and samples.noMatch lines")
-		}
-		for _, line := range sig.Spec.Samples.Match {
-			if !anyMatch(compiled, line) {
-				rep.add("SIGNATURE_SAMPLES", spath, "sample %q should match but no pattern matches it", line)
-			}
-		}
-		for _, line := range sig.Spec.Samples.NoMatch {
-			if anyMatch(compiled, line) {
-				rep.add("SIGNATURE_SAMPLES", spath, "sample %q must not match but a pattern does", line)
-			}
-		}
-	}
-	for q := range sig.Spec.Queries {
-		if !containsString([]string{"victorialogs", "loki", "promql", "hubble", "tetragon"}, q) {
-			rep.add("SIGNATURE_QUERY", spath, "query key %q must be victorialogs, loki, promql, hubble or tetragon", q)
-		}
-	}
-	for i, k := range sig.Spec.Kubernetes {
-		if k.APIVersion == "" || k.Kind == "" || k.Match == "" {
-			rep.add("SIGNATURE_K8S", spath, "kubernetes[%d] needs apiVersion, kind and match", i)
-			continue
-		}
-		if strings.EqualFold(k.Kind, "Secret") {
-			rep.add("SIGNATURE_K8S", spath, "kubernetes[%d] must not match Secret objects", i)
-		}
-		if err := compileCEL(k.Match); err != nil {
-			rep.add("CEL_INVALID", spath, "kubernetes[%d].match: %v", i, err)
-		}
-	}
-}
-
-func anyMatch(res []*regexp.Regexp, line string) bool {
-	for _, re := range res {
-		if re.MatchString(line) {
-			return true
-		}
 	}
 	return false
 }

@@ -298,6 +298,30 @@ func TestRejectsUnknownDependency(t *testing.T) {
 	expectCode(t, validate(t, root), "DEPENDENCY_MISSING")
 }
 
+func TestRejectsUnknownSignatureDependency(t *testing.T) {
+	root := copyCatalog(t)
+	path := filepath.Join(root, "playbooks", "hubble-drop-triage", "pack.yaml")
+	edit(t, path, "  dependsOn:\n", "  dependsOn:\n    signatures:\n      - does-not-exist\n")
+	expectCode(t, validate(t, root), "DEPENDENCY_MISSING")
+}
+
+func TestRejectsUnknownTriggerSignature(t *testing.T) {
+	root := copyCatalog(t)
+	path := filepath.Join(root, "playbooks", "hubble-drop-triage", "playbook.yaml")
+	edit(t, path, "        connectorType: hubble\n", "        connectorType: hubble\n        signaturePack: does-not-exist\n")
+	expectCode(t, validate(t, root), "SIGNATURE_UNKNOWN")
+}
+
+func TestRejectsSignatureSpecInOtherCategories(t *testing.T) {
+	for _, path := range []string{"playbooks/hubble-drop-triage/pack.yaml", "connectors/slack/pack.yaml"} {
+		t.Run(path, func(t *testing.T) {
+			root := copyCatalog(t)
+			edit(t, filepath.Join(root, path), "spec:\n", "spec:\n  signature:\n    file: signature.yaml\n")
+			expectCode(t, validate(t, root), "PACK_SPEC_CATEGORY")
+		})
+	}
+}
+
 func TestRejectsStaleFixturesDigest(t *testing.T) {
 	root := copyCatalog(t)
 	edit(t, filepath.Join(root, "playbooks", "ops-hygiene", "evals", "positive.yaml"), "maxCostUsd: 0.08", "maxCostUsd: 0.09")
