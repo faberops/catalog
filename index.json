@@ -1,6 +1,6 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-12T10:07:12Z",
+  "generatedAt": "2026-12-12T11:47:34Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
@@ -4722,7 +4722,7 @@
       "minFaberVersion": "v2.2.0",
       "tier": "verified",
       "path": "playbooks/gitops-dependency-upgrader",
-      "digest": "sha256:adfb388364fe5910ec59d13f89ef26b08ccc0fa0b02ebf30919556423add66c5",
+      "digest": "sha256:d201598bf4d5b8b5843ae23d3606498825cdef12ae05a5ed88b7a40c63103bc7",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
