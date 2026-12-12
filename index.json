@@ -1,6 +1,6 @@
 {
   "schemaVersion": "v2",
-  "generatedAt": "2026-12-11T16:47:26Z",
+  "generatedAt": "2026-12-12T10:07:12Z",
   "catalogName": "catalog",
   "apiVersion": "faberops.dev/v1beta1",
   "categories": {
@@ -9448,7 +9448,7 @@
       "minFaberVersion": "v2.5.0",
       "tier": "verified",
       "path": "playbooks/webhook-cert-expiry",
-      "digest": "sha256:6e2de066aaa9814f36ec3eae8ae82be2e39cabb1550e5da8ec367f44cca04871",
+      "digest": "sha256:a9ffe846ee0746909b406190e2178cc15f866b3b510d73cb3aaf328e6f0a8ae0",
       "files": [
         "README.md",
         "evals/degraded-upstream.yaml",
